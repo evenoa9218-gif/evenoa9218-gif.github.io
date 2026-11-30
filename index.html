@@ -158,6 +158,11 @@ table.sub th{text-align:left;font-weight:500;color:var(--tx3);font-size:11.5px;
 table.sub td{padding:8px;border-bottom:1px solid var(--bd2);color:var(--tx2)}
 table.sub td:first-child{color:var(--tx);font-weight:600}
 table.sub th:not(:first-child),table.sub td:not(:first-child){text-align:right}
+/* 점수판 — 주간 실전 세트 */
+table.sub td .btn{padding:6px 11px;font-size:12.5px}
+.meter{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:var(--bd2);margin-left:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold)}
+@media(max-width:520px){.meter{display:none}}
 </style>
 </head>
 <body>
@@ -191,6 +196,10 @@ table.sub th:not(:first-child),table.sub td:not(:first-child){text-align:right}
   </div>
 
   <div class="wrap">
+    <div class="card">
+      <div class="title">점수판 · 주간 실전 세트</div>
+      <div id="score"></div>
+    </div>
     <div class="card">
       <div class="title">학습 현황</div>
       <div id="dash"><div class="muted">집계 중...</div></div>
@@ -297,7 +306,7 @@ function renderPick(uid){
     node.appendChild(el('div','d', a.desc));
     sceneCard.appendChild(node);
   }
-  const more = el('button','glass-btn','학습 현황 보기');
+  const more = el('button','glass-btn','점수판 · 학습 현황 보기');
   more.style.marginTop = '6px';
   more.addEventListener('click', ()=>{ showScene('hub'); });
   sceneCard.appendChild(more);
@@ -386,6 +395,107 @@ function renderDashboard(records){
   dash.appendChild(tbl);
 }
 
+// ── 점수판 · 주간 실전 세트 ───────────────────────────
+// 주 1회, 한 영역에서 5지 20문과 사례 1문을 시간을 재고 푼다. 「공부한 양」이 아니라 「실제 점수」를 본다.
+// 문항은 그 주 동안 같다(주 이름이 씨앗이다) — 그래서 그 주의 **첫 응시**만 점수로 친다.
+// 주문은 선택형에는 localStorage(lawmj_order_v1), 사례형에는 주소 인자로 넘기고,
+// 결과는 두 앱이 lawmj_scores_v1 에 적는다(같은 주소 아래라 같이 본다).
+const ORDER_KEY = 'lawmj_order_v1', SCORES_KEY = 'lawmj_scores_v1';
+const AREAS = [
+  { key:'민사', track:'민사법', page:'' },
+  { key:'형사', track:'형사법', page:'criminal.html' },
+  { key:'공법', track:'공법',   page:'public-law.html' },
+];
+const areaOf = a => ({ 민사법:'민사', 형사법:'형사' })[a] || a;
+function weekOf(ts){          // ISO 주 — 월요일에 바뀐다
+  const d = new Date(ts); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const w1 = new Date(d.getFullYear(), 0, 4);
+  const n = 1 + Math.round(((d - w1) / 86400000 - 3 + (w1.getDay() + 6) % 7) / 7);
+  return d.getFullYear() + '-W' + pad(n);
+}
+function seedRand(seed){
+  let h = 2166136261; const t = String(seed);
+  for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ()=>{ h += 0x6D2B79F5; let x = h; x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+function readScores(){ try{ return JSON.parse(localStorage.getItem(SCORES_KEY) || '[]') || []; }catch(e){ return []; } }
+
+function startMcq(area, week){
+  try{ localStorage.setItem(ORDER_KEY, JSON.stringify({ to:'mcq', page:area.page, pick:20, seed:week + '|' + area.key, set:week,
+    label:'주간 실전 세트 ' + week + ' · ' + area.key + ' 5지 20문', at:Date.now() })); }catch(e){ return; }
+  location.href = '/MCQ/' + area.page;
+}
+// 사례는 기출·모의 가운데 한 문항(15~60점)을 고른다. 고르려면 회차 파일을 열어 봐야 해서 누를 때 받는다.
+async function startCase(area, week, btn){
+  btn.disabled = true; btn.textContent = '고르는 중…';
+  try{
+    const base = '/CASE_Practice/data/' + encodeURIComponent(area.track) + '/';
+    const ix = await (await fetch(base + 'index.json')).json();
+    const pool = (ix.exams || []).filter(e => e.examType === '실제기출' || e.examType === '모의고사');
+    const rnd = seedRand(week + '|' + area.key + '|case');
+    const ex = pool[Math.floor(rnd() * pool.length)];
+    const d = await (await fetch(base + 'exams/' + encodeURIComponent(ex.id) + '.json')).json();
+    const all = d.groups || [], fit = all.filter(g => g.points >= 15 && g.points <= 60);
+    const from = fit.length ? fit : all;
+    const g = from.length ? from[Math.floor(rnd() * from.length)] : null;
+    location.href = '/CASE_Practice/?exam=' + encodeURIComponent(ex.id) + (g ? '&group=' + encodeURIComponent(g.key) : '')
+      + '&timed=1&set=' + encodeURIComponent(week);
+  }catch(e){ btn.disabled = false; btn.textContent = '다시 시도'; }
+}
+function renderScore(){
+  const box = document.getElementById('score');
+  if(!box) return;
+  box.textContent = '';
+  const week = weekOf(Date.now());
+  const all = readScores().filter(r => r && r.set);
+  const first = (wk, ak, k) => all.find(r => r.set === wk && areaOf(r.area) === ak && r.k === k) || null;
+  const pctOf = r => r.k === 'mcq' ? (r.n ? r.ok / r.n : 0) : (r.max ? r.score / r.max : 0);
+  const cell = (r, td) => {
+    td.appendChild(document.createTextNode(r.k === 'mcq' ? r.ok + ' / ' + r.n : r.score + ' / ' + r.max));
+    const sp = el('span','muted',' ' + Math.round(pctOf(r) * 100) + '%' + (r.sec ? ' · ' + fmtDuration(r.sec) : '')); td.appendChild(sp);
+    const m = el('span','meter'), i = document.createElement('i'); i.style.width = Math.round(pctOf(r) * 100) + '%'; m.appendChild(i); td.appendChild(m);
+  };
+  box.appendChild(el('div','muted','이번 주(' + week + ') 세트입니다. 한 영역을 골라 5지선다 20문과 사례 1문을 풉니다. 둘 다 시간을 재며, 그 주의 첫 응시만 점수로 남습니다.'));
+  const tbl = el('table','sub'), thead = el('thead'), htr = el('tr');
+  ['영역','5지선다 20문','사례 1문'].forEach(h => htr.appendChild(el('th',null,h)));
+  thead.appendChild(htr); tbl.appendChild(thead);
+  const tbody = el('tbody');
+  for(const a of AREAS){
+    const tr = el('tr'); tr.appendChild(el('td',null,a.key));
+    const m = first(week, a.key, 'mcq'), c = first(week, a.key, 'case');
+    const td1 = el('td'), td2 = el('td');
+    if(m) cell(m, td1);
+    else { const b = el('button','btn pri','시작'); b.addEventListener('click', ()=>startMcq(a, week)); td1.appendChild(b); }
+    if(c) cell(c, td2);
+    else { const b = el('button','btn pri','시작'); b.addEventListener('click', ()=>startCase(a, week, b)); td2.appendChild(b); }
+    tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody); box.appendChild(tbl);
+
+  // 점수 추이 — 지난 세트(주·영역마다 한 줄, 새 것이 위)
+  const keys = [];
+  all.forEach(r => { const k = r.set + '|' + areaOf(r.area); if(r.set !== week && keys.indexOf(k) < 0) keys.push(k); });
+  keys.sort().reverse();
+  const t = el('div','title','점수 추이'); t.style.marginTop = '18px'; box.appendChild(t);
+  if(!keys.length){ box.appendChild(el('div','muted','지난 세트가 아직 없습니다. 세트를 풀면 주마다 한 줄씩 쌓입니다.')); return; }
+  const t2 = el('table','sub'), th2 = el('thead'), h2 = el('tr');
+  ['주 · 영역','5지선다','사례'].forEach(h => h2.appendChild(el('th',null,h)));
+  th2.appendChild(h2); t2.appendChild(th2);
+  const b2 = el('tbody');
+  keys.slice(0, 12).forEach(k => {
+    const [wk, ak] = k.split('|'), tr = el('tr');
+    tr.appendChild(el('td',null, wk + ' · ' + ak));
+    ['mcq','case'].forEach(kind => { const td = el('td'), r = first(wk, ak, kind); if(r) cell(r, td); else td.appendChild(el('span','muted','—')); tr.appendChild(td); });
+    b2.appendChild(tr);
+  });
+  t2.appendChild(b2); box.appendChild(t2);
+}
+// 다른 앱에서 풀고 돌아오면 점수가 바로 보이게 다시 그린다
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderScore(); });
+window.addEventListener('pageshow', renderScore);
+
 userBtn.addEventListener('click', ()=>{ setUser(null); boot(); });
 document.getElementById('pickBtn').addEventListener('click', ()=>{
   // 저장소가 막힌 상태에서는 Store.getUser() 가 던지거나 빈 값을 준다.
@@ -435,7 +545,9 @@ async function boot(){
   hdSub.textContent = `${uid} · 기록 ${records.length}건`;
   userBtn.hidden = false;
   renderDashboard(records);
+  renderScore();
   renderPick(uid);   // 로그인 상태의 첫 화면은 앱 선택
+  if(location.hash === '#score') showScene('hub');   // 세트를 풀고 돌아오는 길은 점수판으로
 }
 
 boot();
