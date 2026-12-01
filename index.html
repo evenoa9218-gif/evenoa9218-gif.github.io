@@ -160,6 +160,9 @@ table.sub td:first-child{color:var(--tx);font-weight:600}
 table.sub th:not(:first-child),table.sub td:not(:first-child){text-align:right}
 /* 점수판 — 주간 실전 세트 */
 table.sub td .btn{padding:6px 11px;font-size:12.5px}
+/* 점수판은 칸이 넷이라 폰에서 좁다 — 영역 이름과 단추 글자가 세로로 꺾이지 않게 */
+#score table.sub th,#score table.sub td:first-child,#score table.sub td .btn{white-space:nowrap}
+@media (max-width:420px){ #score table.sub th,#score table.sub td{padding-left:4px;padding-right:4px} #score table.sub td .btn{padding:6px 9px} }
 .meter{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:var(--bd2);margin-left:8px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--gold)}
 @media(max-width:520px){.meter{display:none}}
@@ -444,6 +447,18 @@ async function startCase(area, week, btn){
       + '&timed=1&set=' + encodeURIComponent(week);
   }catch(e){ btn.disabled = false; btn.textContent = '다시 시도'; }
 }
+// 기록형은 채점 근거(기준표나 해설)가 있는 회차의 서면 하나를 고른다. 서면까지 골라 주소로 넘긴다.
+async function startRecord(area, week, btn){
+  btn.disabled = true; btn.textContent = '고르는 중…';
+  try{
+    const ix = await (await fetch('/RECORD_Practice/data/' + encodeURIComponent(area.track) + '/index.json')).json();
+    const pool = (ix.exams || []).filter(e => (e.hasRubric || e.hasCommentary) && (e.tasks || []).some(t => t.points));
+    const rnd = seedRand(week + '|' + area.key + '|record');
+    const ex = pool[Math.floor(rnd() * pool.length)];
+    const ts = ex.tasks.filter(t => t.points), t = ts[Math.floor(rnd() * ts.length)];
+    location.href = '/RECORD_Practice/?exam=' + encodeURIComponent(ex.id) + '&task=' + t.no + '&set=' + encodeURIComponent(week);
+  }catch(e){ btn.disabled = false; btn.textContent = '다시 시도'; }
+}
 function renderScore(){
   const box = document.getElementById('score');
   if(!box) return;
@@ -457,20 +472,22 @@ function renderScore(){
     const sp = el('span','muted',' ' + Math.round(pctOf(r) * 100) + '%' + (r.sec ? ' · ' + fmtDuration(r.sec) : '')); td.appendChild(sp);
     const m = el('span','meter'), i = document.createElement('i'); i.style.width = Math.round(pctOf(r) * 100) + '%'; m.appendChild(i); td.appendChild(m);
   };
-  box.appendChild(el('div','muted','이번 주(' + week + ') 세트입니다. 한 영역을 골라 5지선다 20문과 사례 1문을 풉니다. 둘 다 시간을 재며, 그 주의 첫 응시만 점수로 남습니다.'));
+  box.appendChild(el('div','muted','이번 주(' + week + ') 세트입니다. 한 영역을 골라 5지선다 20문과 사례 1문을 풉니다. 기록형 1건은 여유가 있을 때 더합니다(AI 첨삭 점수가 남습니다). 모두 시간을 재며, 그 주의 첫 응시만 점수로 남습니다.'));
   const tbl = el('table','sub'), thead = el('thead'), htr = el('tr');
-  ['영역','5지선다 20문','사례 1문'].forEach(h => htr.appendChild(el('th',null,h)));
+  ['영역','5지 20문','사례 1문','기록 1건'].forEach(h => htr.appendChild(el('th',null,h)));
   thead.appendChild(htr); tbl.appendChild(thead);
   const tbody = el('tbody');
   for(const a of AREAS){
     const tr = el('tr'); tr.appendChild(el('td',null,a.key));
-    const m = first(week, a.key, 'mcq'), c = first(week, a.key, 'case');
-    const td1 = el('td'), td2 = el('td');
+    const m = first(week, a.key, 'mcq'), c = first(week, a.key, 'case'), rc = first(week, a.key, 'record');
+    const td1 = el('td'), td2 = el('td'), td3 = el('td');
     if(m) cell(m, td1);
     else { const b = el('button','btn pri','시작'); b.addEventListener('click', ()=>startMcq(a, week)); td1.appendChild(b); }
     if(c) cell(c, td2);
     else { const b = el('button','btn pri','시작'); b.addEventListener('click', ()=>startCase(a, week, b)); td2.appendChild(b); }
-    tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
+    if(rc) cell(rc, td3);
+    else { const b = el('button','btn','시작'); b.addEventListener('click', ()=>startRecord(a, week, b)); td3.appendChild(b); }
+    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tbody.appendChild(tr);
   }
   tbl.appendChild(tbody); box.appendChild(tbl);
 
@@ -481,13 +498,13 @@ function renderScore(){
   const t = el('div','title','점수 추이'); t.style.marginTop = '18px'; box.appendChild(t);
   if(!keys.length){ box.appendChild(el('div','muted','지난 세트가 아직 없습니다. 세트를 풀면 주마다 한 줄씩 쌓입니다.')); return; }
   const t2 = el('table','sub'), th2 = el('thead'), h2 = el('tr');
-  ['주 · 영역','5지선다','사례'].forEach(h => h2.appendChild(el('th',null,h)));
+  ['주 · 영역','5지선다','사례','기록형'].forEach(h => h2.appendChild(el('th',null,h)));
   th2.appendChild(h2); t2.appendChild(th2);
   const b2 = el('tbody');
   keys.slice(0, 12).forEach(k => {
     const [wk, ak] = k.split('|'), tr = el('tr');
     tr.appendChild(el('td',null, wk + ' · ' + ak));
-    ['mcq','case'].forEach(kind => { const td = el('td'), r = first(wk, ak, kind); if(r) cell(r, td); else td.appendChild(el('span','muted','—')); tr.appendChild(td); });
+    ['mcq','case','record'].forEach(kind => { const td = el('td'), r = first(wk, ak, kind); if(r) cell(r, td); else td.appendChild(el('span','muted','—')); tr.appendChild(td); });
     b2.appendChild(tr);
   });
   t2.appendChild(b2); box.appendChild(t2);
