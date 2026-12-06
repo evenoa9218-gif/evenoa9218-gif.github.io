@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'v5';   // v5: 의견함 웹 푸시
+const VERSION = 'v6';   // v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
 const SHELL_CACHE   = `lawhub-shell-${VERSION}`;
 const RUNTIME_CACHE = `lawhub-runtime-${VERSION}`;
 const DATA_CACHE    = `lawhub-data-${VERSION}`;
