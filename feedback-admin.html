@@ -101,7 +101,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 
   <section id="tab-usr" hidden>
-    <div class="muted" style="margin-bottom:10px">가입한 사람과 이용 기록. 실명은 이 화면에서만 보입니다. 전에 쓰던 아이디를 이어받는 가입은 「승인」해야 그 사람이 들어올 수 있습니다.</div>
+    <div class="muted" style="margin-bottom:10px">가입한 사람과 이용 기록. 실명은 이 화면에서만 보입니다. 가입하면 바로 이용됩니다. 전에 쓰던 아이디를 이어받은 가입은 「옛 아이디」로 표시되니, 본인이 아니면 「이용 중지」해 주세요.</div>
     <div id="usrBody"><div class="empty">불러오는 중…</div></div>
   </section>
 
@@ -442,11 +442,11 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
       if(!users.length) box.appendChild(el('div','empty','아직 가입한 사람이 없습니다.'));
       else box.appendChild(tbl(['아이디','실명','상태','가입','마지막 접속','#7일 요청','#기록 줄'], users.map(function(u){
         var a = el('button','btn sm', u.id + (u.admin ? ' ★' : '')); a.onclick = function(){ openUser(u.id); };
-        return [a, u.name, ST[u.status] || u.status, A.kst(u.created), u.last_seen ? A.kst(u.last_seen) : '-', u.n7, u.rows];
+        return [a, u.name, (ST[u.status] || u.status) + (u.legacy ? ' · 옛 아이디' : ''), A.kst(u.created), u.last_seen ? A.kst(u.last_seen) : '-', u.n7, u.rows];
       })));
       if(orphans.length){
         box.appendChild(el('h2','sec','가입 전 아이디의 기록 ' + orphans.length + '개'));
-        box.appendChild(el('div','muted','로그인이 생기기 전에 쓰던 아이디입니다. 주인이 같은 아이디로 가입하면 「승인 대기」에 뜨고, 승인하면 기록이 이어집니다.'));
+        box.appendChild(el('div','muted','로그인이 생기기 전에 쓰던 아이디입니다. 주인이 같은 아이디로 가입하면 기록이 바로 이어지고, 이용자 표에 「옛 아이디」로 표시됩니다.'));
         box.appendChild(tbl(['아이디','#기록 줄','마지막 수정',''], orphans.map(function(o){
           var a = el('button','btn sm','기록 보기'); a.onclick = function(){ openUser(o.uid); };
           return [o.uid, o.rows, ms(o.t), a];
@@ -489,7 +489,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
         var mb = el('button','btn sm','메모 저장'); mb.onclick = function(){ patchUser({id: id, memo: mi.value}, null, function(){ mb.textContent = '저장됨'; }); };
         memo.appendChild(mi); memo.appendChild(mb); card.appendChild(memo);
         var del = el('div','acts');
-        var d1 = el('button','btn sm','계정만 삭제(기록 남김)'); d1.onclick = function(){ patchUser({id: id, del: 'account'}, '「' + id + '」 계정을 지울까요? 기록은 남고, 같은 아이디로 다시 가입하면 승인 뒤 이어집니다.', loadUsr); };
+        var d1 = el('button','btn sm','계정만 삭제(기록 남김)'); d1.onclick = function(){ patchUser({id: id, del: 'account'}, '「' + id + '」 계정을 지울까요? 기록은 남고, 같은 아이디로 다시 가입하면 이어집니다.', loadUsr); };
         var d2 = el('button','btn sm','계정과 기록 모두 삭제'); d2.style.color = 'var(--no)';
         d2.onclick = function(){ if(prompt('되돌릴 수 없습니다. 지우려면 아이디 「' + id + '」를 그대로 적어 주세요.') === id) patchUser({id: id, del: 'all'}, null, loadUsr); };
         del.appendChild(d1); del.appendChild(d2); card.appendChild(del);
