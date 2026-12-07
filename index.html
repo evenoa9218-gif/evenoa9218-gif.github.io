@@ -16,6 +16,7 @@
 <link rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>변호사시험 대비.zip</title>
+<script src="/auth.js?v=1"></script>
 <script src="core/store.js"></script>
 <script>
 // 테마: 허브는 lawhub_theme을 쓰되, 없으면 CASE_Practice의 cp_theme을 물려받는다.
@@ -194,7 +195,8 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
     <div class="row">
       <button class="btn ghost" id="pickBtn" title="앱 선택으로">앱 선택</button>
       <button class="btn ghost" id="themeBtn" title="테마 전환">🌙</button>
-      <button class="btn ghost" id="userBtn" hidden>나가기</button>
+      <button class="btn ghost" id="acctBtn" title="비밀번호 변경·로그아웃">내 계정</button>
+      <button class="btn ghost" id="userBtn" hidden>로그아웃</button>
     </div>
   </div>
 
@@ -313,26 +315,20 @@ function renderPick(uid){
   more.style.marginTop = '6px';
   more.addEventListener('click', ()=>{ showScene('hub'); });
   sceneCard.appendChild(more);
-  sceneNote.textContent = '네 앱이 같은 기록을 공유합니다 · 같은 ID면 다른 기기에서도 이어집니다';
+  sceneNote.textContent = '네 앱이 같은 기록을 공유합니다 · 로그인하면 다른 기기에서도 이어집니다 · ';
+  const acct = el('button', null, '내 계정');
+  acct.style.cssText = 'background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer';
+  acct.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
+  sceneNote.appendChild(acct);
 }
 
 function renderLogin(){
+  // 로그인·가입 창은 다섯 앱이 함께 쓰는 /auth.js 가 화면을 덮어 띄운다 (2026-12-07 아이디·비밀번호 로그인)
   showScene('login');
-  // 로그인 화면에서는 부제만 둔다 — 여기에 한 줄 더 넣으면 같은 말이 두 번 나온다
   sceneDesc.hidden = true;
   sceneCard.textContent = '';
-  sceneCard.appendChild(el('div','glass-label','사용자 ID'));
-  const input = document.createElement('input');
-  input.type = 'text'; input.className = 'glass-input';
-  input.placeholder = '아이디를 입력하세요'; input.autocomplete = 'username';
-  const btn = el('button','glass-btn','시작하기');
-  const submit = ()=>{ const v = input.value.trim(); if(!v) return; setUser(v); boot(); };
-  btn.addEventListener('click', submit);
-  input.addEventListener('keydown', e=>{ if(e.key === 'Enter') submit(); });
-  sceneCard.appendChild(input);
-  sceneCard.appendChild(btn);
-  sceneNote.textContent = '네 앱이 같은 사용자 ID를 공유합니다 · 같은 ID로 들어오면 다른 기기의 기록이 이어집니다';
-  input.focus();
+  if(window.LawAuth){ LawAuth.show(); sceneNote.textContent = ''; }
+  else sceneNote.textContent = '로그인 창을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.';
 }
 
 // 과목별 학습량 집계 — 푼 문제 수 · 총 학습시간 · 최근 학습일
@@ -513,7 +509,8 @@ function renderScore(){
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderScore(); });
 window.addEventListener('pageshow', renderScore);
 
-userBtn.addEventListener('click', ()=>{ setUser(null); boot(); });
+userBtn.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.logout(); else { setUser(null); boot(); } });
+document.getElementById('acctBtn').addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
 document.getElementById('pickBtn').addEventListener('click', ()=>{
   // 저장소가 막힌 상태에서는 Store.getUser() 가 던지거나 빈 값을 준다.
   // 그렇다고 앱 선택을 막으면 앱에 아예 못 들어간다 — 이름 없이라도 보여준다.
@@ -544,14 +541,9 @@ async function boot(){
     return;
   }
 
-  // 허브를 거치지 않고 MCQ에서 먼저 로그인했다면 그 ID를 이어받는다
-  if(!uid){
-    let prior = null;
-    try{ prior = localStorage.getItem(MCQ_UID_KEY); }catch(e){}
-    if(prior){ Store.setUser(prior); uid = prior; }
-  }
-  if(!uid){ renderLogin(); return; }
-  syncUid(uid);
+  // 아이디는 로그인(/auth.js)으로만 정해진다 — 로그인하면 auth.js 가 두 열쇠(lawhub_uid·hub_last_uid)를 맞춰 둔다
+  if(!window.LawAuth || !LawAuth.uid){ renderLogin(); return; }
+  if(uid !== LawAuth.uid){ Store.setUser(LawAuth.uid); uid = LawAuth.uid; }
 
   let records = [];
   try{

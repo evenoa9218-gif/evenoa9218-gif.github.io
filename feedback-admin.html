@@ -91,13 +91,19 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <main>
   <h1>관리자</h1>
-  <div class="muted">변시대비 통합사이트 — 의견 · 반영 자료 · 채점 사용량 · 알림 기기</div>
+  <div class="muted">변시대비 통합사이트 — 의견 · 이용자 · 반영 자료 · 채점 사용량 · 알림 기기</div>
   <div class="tabs" id="tabs">
     <button data-t="fb" class="on">의견<span id="fbDot" class="dot" hidden></span></button>
+    <button data-t="usr">이용자<span id="usrDot" class="dot" hidden></span></button>
     <button data-t="inv">반영 자료</button>
     <button data-t="use">채점 사용량</button>
     <button data-t="dev">알림 기기<span id="devDot" class="dot" hidden></span></button>
   </div>
+
+  <section id="tab-usr" hidden>
+    <div class="muted" style="margin-bottom:10px">가입한 사람과 이용 기록. 실명은 이 화면에서만 보입니다. 전에 쓰던 아이디를 이어받는 가입은 「승인」해야 그 사람이 들어올 수 있습니다.</div>
+    <div id="usrBody"><div class="empty">불러오는 중…</div></div>
+  </section>
 
   <section id="tab-inv" hidden>
     <div class="muted" id="invMeta"></div>
@@ -152,7 +158,8 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 (function(){
   'use strict';
-  var ENDPOINT = 'https://case-grader.bar-exam.workers.dev/feedback';
+  // 내 PC 에서 시험할 때(worker/scripts/devsite.js)는 대리 길을 쓴다
+  var ENDPOINT = (location.hostname === 'localhost' ? '/__api' : 'https://case-grader.bar-exam.workers.dev') + '/feedback';
   var KEY = 'law_fb_admin_key';
   var $ = function(id){ return document.getElementById(id); };
   var filter = 'new';
@@ -307,12 +314,13 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
     box.textContent = ''; box.appendChild(el('div','err', e.message));
   }
   function show(t){
-    ['fb','inv','use','dev'].forEach(function(x){ $('tab-' + x).hidden = x !== t; });
+    ['fb','usr','inv','use','dev'].forEach(function(x){ $('tab-' + x).hidden = x !== t; });
     document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); });
     try{ history.replaceState(null, '', '#' + t); }catch(e){}
     if(t === 'inv') loadInv();
     if(t === 'use') loadUse();
     if(t === 'dev') loadDev();
+    if(t === 'usr') loadUsr();
   }
   $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-t]'); if(b) show(b.dataset.t); });
 
@@ -379,6 +387,217 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
     }).catch(function(e){ fail(box, e); });
   }
 
+
+  // ── 이용자 — 가입한 사람·승인·이용 기록 (워커 account.js) ──
+  var ST = { active: '이용 중', pending: '승인 대기', blocked: '중지' };
+  var APPN = { HUB: '허브', MCQ: '선택형', CASE: '사례형', RECORD: '기록형', NOTES: '암기장' };
+  function usrDot(users){
+    var n = users.filter(function(u){ return u.status === 'pending'; }).length;
+    $('usrDot').hidden = !n; $('usrDot').textContent = n || '';
+  }
+  function ms(t){ return t ? new Date(Number(t)).toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}) : '-'; }
+  function patchUser(u, ask, then){
+    if(ask && !confirm(ask)) return;
+    A.call('PATCH', {user: u}).then(then).catch(function(e){ alert(e.message); });
+  }
+  function tbl(heads, rows){
+    var t = el('table','t'), tr = el('tr');
+    heads.forEach(function(h){ tr.appendChild(el('th', /^#/.test(h) ? 'r' : null, h.replace(/^#/,''))); });
+    t.appendChild(tr);
+    rows.forEach(function(r){
+      var x = el('tr');
+      r.forEach(function(c, i){ x.appendChild(c && c.nodeType ? (function(){ var td = el('td'); td.appendChild(c); return td; })() : el('td', /^#/.test(heads[i]) ? 'r' : null, c == null ? '' : String(c))); });
+      t.appendChild(x);
+    });
+    var w = el('div'); w.style.overflowX = 'auto'; w.appendChild(t);
+    return w;
+  }
+  function loadUsr(){
+    var box = $('usrBody');
+    if(!A.key()){ needKey(box); return; }
+    A.call('GET', null, '?view=users').then(function(d){
+      box.textContent = '';
+      var users = d.users || [], orphans = d.orphans || [];
+      usrDot(users);
+      var pend = users.filter(function(u){ return u.status === 'pending'; });
+      if(pend.length){
+        box.appendChild(el('h2','sec','승인 대기 ' + pend.length));
+        pend.forEach(function(u){
+          var card = el('div','card new');
+          var head = el('div','head');
+          head.appendChild(el('span','tag', u.id));
+          head.appendChild(el('b', null, u.name));
+          head.appendChild(el('span', null, '가입 ' + A.kst(u.created)));
+          card.appendChild(head);
+          card.appendChild(el('div','muted', '전에 쓰던 아이디 「' + u.id + '」의 기록 ' + u.rows + '줄을 이어받는 가입입니다. 본인이 맞는지 확인한 뒤 승인해 주세요.'));
+          var acts = el('div','acts');
+          var ok = el('button','btn sm on','승인'); ok.onclick = function(){ patchUser({id: u.id, status: 'active'}, null, loadUsr); };
+          var no = el('button','btn sm','거절(가입 지움 · 기록은 남김)'); no.onclick = function(){ patchUser({id: u.id, del: 'account'}, '「' + u.id + '」 가입 신청을 지울까요? 기록은 그대로 남습니다.', loadUsr); };
+          var see = el('button','btn sm','기록 보기'); see.onclick = function(){ openUser(u.id); };
+          acts.appendChild(ok); acts.appendChild(no); acts.appendChild(see);
+          card.appendChild(acts); box.appendChild(card);
+        });
+      }
+      box.appendChild(el('h2','sec','이용자 ' + users.length + '명'));
+      if(!users.length) box.appendChild(el('div','empty','아직 가입한 사람이 없습니다.'));
+      else box.appendChild(tbl(['아이디','실명','상태','가입','마지막 접속','#7일 요청','#기록 줄'], users.map(function(u){
+        var a = el('button','btn sm', u.id + (u.admin ? ' ★' : '')); a.onclick = function(){ openUser(u.id); };
+        return [a, u.name, ST[u.status] || u.status, A.kst(u.created), u.last_seen ? A.kst(u.last_seen) : '-', u.n7, u.rows];
+      })));
+      if(orphans.length){
+        box.appendChild(el('h2','sec','가입 전 아이디의 기록 ' + orphans.length + '개'));
+        box.appendChild(el('div','muted','로그인이 생기기 전에 쓰던 아이디입니다. 주인이 같은 아이디로 가입하면 「승인 대기」에 뜨고, 승인하면 기록이 이어집니다.'));
+        box.appendChild(tbl(['아이디','#기록 줄','마지막 수정',''], orphans.map(function(o){
+          var a = el('button','btn sm','기록 보기'); a.onclick = function(){ openUser(o.uid); };
+          return [o.uid, o.rows, ms(o.t), a];
+        })));
+      }
+    }).catch(function(e){ fail(box, e); });
+  }
+
+  function openUser(id){
+    var box = $('usrBody');
+    box.textContent = ''; box.appendChild(el('div','empty','불러오는 중…'));
+    A.call('GET', null, '?view=user&id=' + encodeURIComponent(id)).then(function(d){
+      box.textContent = '';
+      var back = el('button','btn sm','← 이용자 목록'); back.onclick = loadUsr; box.appendChild(back);
+      var a = d.account, card = el('div','card'); card.style.marginTop = '10px';
+      var head = el('div','head');
+      head.appendChild(el('span','tag', id));
+      if(a){
+        head.appendChild(el('b', null, a.name));
+        head.appendChild(el('span', a.status === 'active' ? 'okc' : 'warn', ST[a.status] || a.status));
+        if(a.admin) head.appendChild(el('span','tag','관리자 권한'));
+        if(a.legacy) head.appendChild(el('span', null, '옛 아이디 이어받음'));
+        card.appendChild(head);
+        card.appendChild(el('div','muted','가입 ' + A.kst(a.created) + ' · 마지막 접속 ' + (a.last_seen ? A.kst(a.last_seen) : '-')));
+        var acts = el('div','acts');
+        var btn = function(label, u, ask, cls){ var b = el('button','btn sm' + (cls || ''), label); b.onclick = function(){ patchUser(u, ask, function(){ openUser(id); }); }; acts.appendChild(b); };
+        if(a.status !== 'active') btn(a.status === 'pending' ? '승인' : '중지 풀기', {id: id, status: 'active'}, null, ' on');
+        if(a.status !== 'blocked') btn('이용 중지', {id: id, status: 'blocked'}, '「' + id + '」의 이용을 중지할까요? 바로 로그아웃됩니다.');
+        var pw = el('button','btn sm','임시 비밀번호 정하기');
+        pw.onclick = function(){
+          var v = prompt('「' + id + '」의 새 비밀번호(6자 이상). 본인에게 따로 알려 주세요. 모든 기기에서 로그아웃됩니다.');
+          if(v) patchUser({id: id, pw: v}, null, function(){ alert('바꿨습니다.'); openUser(id); });
+        };
+        acts.appendChild(pw);
+        btn('모든 기기 로그아웃', {id: id, logout: true}, '「' + id + '」를 모든 기기에서 로그아웃시킬까요?');
+        btn(a.admin ? '관리자 권한 거두기' : '관리자 권한 주기', {id: id, admin: !a.admin}, a.admin ? null : '관리자 권한을 주면 이 계정이 선택형 앱에서 다른 사람의 기록을 볼 수 있습니다. 줄까요?');
+        card.appendChild(acts);
+        var memo = el('div','acts');
+        var mi = el('input'); mi.placeholder = '메모(나만 봄)'; mi.value = a.memo || '';
+        var mb = el('button','btn sm','메모 저장'); mb.onclick = function(){ patchUser({id: id, memo: mi.value}, null, function(){ mb.textContent = '저장됨'; }); };
+        memo.appendChild(mi); memo.appendChild(mb); card.appendChild(memo);
+        var del = el('div','acts');
+        var d1 = el('button','btn sm','계정만 삭제(기록 남김)'); d1.onclick = function(){ patchUser({id: id, del: 'account'}, '「' + id + '」 계정을 지울까요? 기록은 남고, 같은 아이디로 다시 가입하면 승인 뒤 이어집니다.', loadUsr); };
+        var d2 = el('button','btn sm','계정과 기록 모두 삭제'); d2.style.color = 'var(--no)';
+        d2.onclick = function(){ if(prompt('되돌릴 수 없습니다. 지우려면 아이디 「' + id + '」를 그대로 적어 주세요.') === id) patchUser({id: id, del: 'all'}, null, loadUsr); };
+        del.appendChild(d1); del.appendChild(d2); card.appendChild(del);
+      } else {
+        head.appendChild(el('span','warn','가입 전 아이디'));
+        card.appendChild(head);
+        card.appendChild(el('div','muted','아직 아무도 이 아이디로 가입하지 않았습니다. 기록만 있습니다.'));
+        var del0 = el('div','acts');
+        var d0 = el('button','btn sm','이 아이디의 기록 삭제'); d0.style.color = 'var(--no)';
+        d0.onclick = function(){ if(prompt('되돌릴 수 없습니다. 지우려면 아이디 「' + id + '」를 그대로 적어 주세요.') === id) patchUser({id: id, del: 'data'}, null, loadUsr); };
+        del0.appendChild(d0); card.appendChild(del0);
+      }
+      box.appendChild(card);
+
+      // 접속 기록 — 날마다 앱별 요청 수(그중 저장 수)
+      box.appendChild(el('h2','sec','접속 기록 (최근 90일)'));
+      var days = {}, order = [];
+      (d.activity || []).forEach(function(r){ if(!days[r.day]){ days[r.day] = {}; order.push(r.day); } days[r.day][r.app] = r; });
+      if(!order.length) box.appendChild(el('div','muted','로그인이 생긴 뒤의 접속 기록이 아직 없습니다.'));
+      else {
+        var apps = ['HUB','MCQ','CASE','RECORD','NOTES'];
+        if((d.activity || []).some(function(r){ return apps.indexOf(r.app) < 0; })) apps.push('기타');
+        box.appendChild(tbl(['날짜'].concat(apps.map(function(x){ return '#' + (APPN[x] || x); })), order.map(function(day){
+          return [day].concat(apps.map(function(x){ var r = days[day][x]; return r ? r.n + (r.w ? ' (저장 ' + r.w + ')' : '') : ''; }));
+        })));
+        box.appendChild(el('div','muted','숫자는 그날 그 앱이 서버와 주고받은 횟수입니다(괄호는 그중 저장한 횟수).'));
+      }
+      if((d.sessions || []).length){
+        box.appendChild(el('h2','sec','로그인한 기기'));
+        box.appendChild(tbl(['로그인','마지막 사용','기기'], d.sessions.map(function(x){ return [A.kst(x.created), x.seen ? A.kst(x.seen) : '-', (x.ua || '').replace(/Mozilla\/5\.0 /,'').slice(0, 90)]; })));
+      }
+
+      // 앱별 기록 — 뿌리마다 필요할 때 받아 요약한다
+      var roots = {}; (d.data || []).forEach(function(r){ (roots[r.root] = roots[r.root] || []).push(r); });
+      var NAMES = [['users','선택형 · 민사법'], ['criminal/users','선택형 · 형사법'], ['public/users','선택형 · 공법'], ['case_users','사례형·기록형'], ['notes_users','암기장']];
+      box.appendChild(el('h2','sec','학습 기록'));
+      if(!(d.data || []).length) box.appendChild(el('div','muted','저장된 학습 기록이 없습니다.'));
+      NAMES.forEach(function(nm){
+        var rows = roots[nm[0]]; if(!rows) return;
+        var c = el('div','card');
+        var last = Math.max.apply(null, rows.map(function(r){ return r.t; }));
+        var size = rows.reduce(function(n, r){ return n + r.size; }, 0);
+        var hd = el('div','head'); hd.appendChild(el('b', null, nm[1])); hd.appendChild(el('span', null, rows.length + '줄 · ' + Math.round(size / 1024) + 'KB · 마지막 저장 ' + ms(last)));
+        c.appendChild(hd);
+        var body = el('div');
+        var b = el('button','btn sm','펼쳐 보기');
+        b.onclick = function(){
+          b.disabled = true; b.textContent = '불러오는 중…';
+          A.call('GET', null, '?view=userdata&id=' + encodeURIComponent(id) + '&root=' + encodeURIComponent(nm[0])).then(function(x){
+            b.remove(); drawData(body, nm[0], x.value || {});
+          }).catch(function(e){ b.disabled = false; b.textContent = '펼쳐 보기'; alert(e.message); });
+        };
+        c.appendChild(b); c.appendChild(body); box.appendChild(c);
+      });
+    }).catch(function(e){ fail(box, e); });
+  }
+
+  var len = function(v){ return Array.isArray(v) ? v.filter(function(x){ return x != null; }).length : (v && typeof v === 'object' ? Object.keys(v).length : 0); };
+  function drawData(box, root, v){
+    if(root === 'case_users'){
+      // 사례형·기록형 — 쓴 답안과 AI 첨삭. body 는 {text, feedback} 을 한 줄로 실은 글이다(store.js pack)
+      var recs = Object.keys(v.records || {}).map(function(at){ var r = v.records[at], b = {}; try{ b = JSON.parse(r.body || '{}') || {}; }catch(e){} return {at: Number(at), r: r, text: b.text || '', fb: b.feedback}; })
+        .sort(function(a, b){ return b.at - a.at; });
+      box.appendChild(el('div','muted','답안 ' + recs.length + '건 · 지운 기록 ' + len(v.gone) + ' · 형광펜·고침이 있는 문서 ' + len(v.notes)));
+      if(recs.length) box.appendChild(tbl(['쓴 때','앱','과목','시험','#점수','#글자',''], recs.map(function(x){
+        var r = x.r, open = el('button','btn sm','답안·첨삭');
+        open.onclick = function(){
+          var w = open.closest('tr'), nx = w.nextSibling;
+          if(nx && nx.dataset && nx.dataset.detail){ nx.remove(); return; }
+          var tr = el('tr'), td = el('td'); tr.dataset.detail = '1'; td.colSpan = 7;
+          td.appendChild(el('div','rlab','답안')); td.appendChild(el('div','rtext', x.text || '(답안 글 없음)'));
+          if(x.fb){ td.appendChild(el('div','rlab','첨삭')); td.appendChild(el('div','rtext', typeof x.fb === 'string' ? x.fb : (typeof x.fb.text === 'string' ? x.fb.text : JSON.stringify(x.fb, null, 1)))); }
+          tr.appendChild(td); w.parentNode.insertBefore(tr, w.nextSibling);
+        };
+        return [ms(x.at), ({case:'사례형', record:'기록형', mcq:'선택형', memo:'암기'})[r.mode] || r.mode || '', r.subject || '', r.label || r.examId || '', r.score != null ? r.score + (r.maxScore != null ? '/' + r.maxScore : '') : '', x.text.length, open];
+      })));
+      var prog = v.progress || {}, pr = [];
+      Object.keys(prog).forEach(function(subj){ Object.keys(prog[subj] || {}).forEach(function(rk){ pr.push([subj, rk.replace(/^r/,'') + '회독', len(prog[subj][rk])]); }); });
+      if(pr.length){ box.appendChild(el('div','rlab','진도')); box.appendChild(tbl(['과목','회독','#완료 표시'], pr)); }
+      return;
+    }
+    if(root === 'notes_users'){
+      var dump = v.dump || {}, keys = dump.keys || dump.data || dump;
+      box.appendChild(el('div','muted','암기장은 기기의 학습 표시를 통째로 올립니다. 아래는 항목별 크기입니다.'));
+      box.appendChild(tbl(['항목','#크기'], Object.keys(keys).map(function(k){
+        var x = keys[k], n = typeof x === 'string' ? x.length : JSON.stringify(x).length;
+        var cnt = ''; try{ var o = typeof x === 'string' ? JSON.parse(x) : x; if(o && typeof o === 'object') cnt = ' · ' + len(o) + '개'; }catch(e){}
+        return [k, Math.max(1, Math.round(n / 1024)) + 'KB' + cnt];
+      })));
+      return;
+    }
+    // 선택형 — 모듈·회독마다 푼 문항·정답·오답
+    var info = v.info || {}, st = v.stats || {}, rows = [];
+    if(info.lastSeen) box.appendChild(el('div','muted','선택형 마지막 접속 ' + ms(info.lastSeen)));
+    Object.keys(st).sort().forEach(function(mid){
+      var m = st[mid] || {}, rounds = [];
+      Object.keys(m).forEach(function(k){ var x = /^prog_(.+)$/.exec(k); if(x) rounds.push(x[1]); });
+      var dayKeys = Object.keys(m.days || {}).sort();
+      if(!rounds.length) rows.push([mid, '', '', '', '', dayKeys.length ? dayKeys[dayKeys.length - 1] : '', (m.session && m.session.label) || '']);
+      rounds.sort().forEach(function(r){
+        var p = m['prog_' + r] || {};
+        rows.push([mid, r, len(p.answered), len(p.correct), len(p.wrong), dayKeys.length ? dayKeys[dayKeys.length - 1] + ' (' + dayKeys.length + '일)' : '', (m.session && m.session.label) || '']);
+      });
+    });
+    if(!rows.length){ box.appendChild(el('div','muted','푼 기록이 없습니다.')); return; }
+    box.appendChild(tbl(['모듈','회독','#푼 문항','#정답','#오답','최근 학습일','하던 세션'], rows));
+  }
+
   // ── 알림 기기 ──
   function loadDev(){
     var box = $('devBody');
@@ -417,7 +636,9 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   var h = (location.hash || '').replace('#','');
-  if(['inv','use','dev'].indexOf(h) >= 0) show(h);
+  if(['usr','inv','use','dev'].indexOf(h) >= 0) show(h);
+  // 승인을 기다리는 가입이 있으면 탭에 점을 찍는다
+  if(A.key()) A.call('GET', null, '?view=users').then(function(d){ usrDot(d.users || []); }).catch(function(){});
   // 대기 중인 기기가 있으면 탭에 점을 찍는다
   if(A.key()) A.call('GET', null, '?view=push').then(function(d){
     var n = (d.subs || []).filter(function(s){ return s.status !== 'active'; }).length;
