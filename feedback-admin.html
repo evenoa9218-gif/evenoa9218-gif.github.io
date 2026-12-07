@@ -477,7 +477,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
         if(a.status !== 'blocked') btn('이용 중지', {id: id, status: 'blocked'}, '「' + id + '」의 이용을 중지할까요? 바로 로그아웃됩니다.');
         var pw = el('button','btn sm','임시 비밀번호 정하기');
         pw.onclick = function(){
-          var v = prompt('「' + id + '」의 새 비밀번호(6자 이상). 본인에게 따로 알려 주세요. 모든 기기에서 로그아웃됩니다.');
+          var v = prompt('「' + id + '」의 새 비밀번호(4자 이상). 본인에게 따로 알려 주세요. 모든 기기에서 로그아웃됩니다.');
           if(v) patchUser({id: id, pw: v}, null, function(){ alert('바꿨습니다.'); openUser(id); });
         };
         acts.appendChild(pw);

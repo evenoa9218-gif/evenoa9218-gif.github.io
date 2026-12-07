@@ -196,7 +196,7 @@
       form.textContent = '';
       var id = field(form, '아이디', 'text', 'username', mode === 'join' ? '한글·영문·숫자 2~20자' : '');
       if (hint) id.value = hint;
-      var pw = field(form, '비밀번호', 'password', mode === 'join' ? 'new-password' : 'current-password', mode === 'join' ? '6자 이상' : '');
+      var pw = field(form, '비밀번호', 'password', mode === 'join' ? 'new-password' : 'current-password', mode === 'join' ? '4자 이상' : '');
       var pw2 = null, name = null, agree = null;
       if (mode === 'join') {
         pw2 = field(form, '비밀번호 확인', 'password', 'new-password');
@@ -222,7 +222,7 @@
         var body = { id: vid, pw: vpw };
         if (mode === 'join') {
           if (!/^[A-Za-z0-9가-힣_-]{2,20}$/.test(vid)) return say('아이디는 한글·영문·숫자·_·- 로 2~20자여야 합니다.', 'err');
-          if (vpw.length < 6) return say('비밀번호는 6자 이상이어야 합니다.', 'err');
+          if (vpw.length < 4) return say('비밀번호는 4자 이상이어야 합니다.', 'err');
           if (vpw !== pw2.value) return say('비밀번호 확인이 맞지 않습니다.', 'err');
           if (name.value.trim().length < 2) return say('실명을 적어 주세요.', 'err');
           if (!agree.checked) return say('개인정보 수집·이용에 동의해 주세요.', 'err');
@@ -263,14 +263,14 @@
     var form = el('form'); form.noValidate = true; card.appendChild(form);
     var u = el('input'); u.type = 'text'; u.autocomplete = 'username'; u.value = s.uid; u.hidden = true; form.appendChild(u);
     var old = field(form, '지금 비밀번호', 'password', 'current-password');
-    var pw = field(form, '새 비밀번호', 'password', 'new-password', '6자 이상');
+    var pw = field(form, '새 비밀번호', 'password', 'new-password', '4자 이상');
     var pw2 = field(form, '새 비밀번호 확인', 'password', 'new-password');
     var go = el('button', 'go', '비밀번호 바꾸기'); go.type = 'submit'; form.appendChild(go);
     var m = el('div', 'msg'); form.appendChild(m);
     var say = function (t, c) { m.className = 'msg' + (c ? ' ' + c : ''); m.textContent = t; };
     form.onsubmit = function (e) {
       e.preventDefault();
-      if (pw.value.length < 6) return say('새 비밀번호는 6자 이상이어야 합니다.', 'err');
+      if (pw.value.length < 4) return say('새 비밀번호는 4자 이상이어야 합니다.', 'err');
       if (pw.value !== pw2.value) return say('새 비밀번호 확인이 맞지 않습니다.', 'err');
       go.disabled = true;
       api('/auth/password', { method: 'POST', body: { old: old.value, pw: pw.value } }).then(function (r) {

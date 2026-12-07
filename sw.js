@@ -14,14 +14,14 @@
  */
 'use strict';
 
-const VERSION = 'v7';   // v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
+const VERSION = 'v8';   // v8: 비밀번호 4자 이상 · v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
 const SHELL_CACHE   = `lawhub-shell-${VERSION}`;
 const RUNTIME_CACHE = `lawhub-runtime-${VERSION}`;
 const DATA_CACHE    = `lawhub-data-${VERSION}`;
 const KEEP = new Set([SHELL_CACHE, RUNTIME_CACHE, DATA_CACHE]);
 
 // 허브 자신의 셸만 precache한다. 위성앱·데이터는 절대 넣지 않는다.
-const SHELL = ['./', './index.html', './auth.js?v=1', './core/store.js', './manifest.json', './icon.svg'];
+const SHELL = ['./', './index.html', './auth.js?v=2', './core/store.js', './manifest.json', './icon.svg'];
 
 const SATELLITE_RE = /^\/(MCQ|CASE_Practice|Core_Notes|RECORD_Practice)\//;
 const isDataJson = (p) => p.includes('/data/') && p.endsWith('.json');
