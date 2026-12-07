@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'v8';   // v8: 비밀번호 4자 이상 · v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
+const VERSION = 'v9';   // v9: 관리자 앱 이름 「운영실」·가입 알림은 이용자 탭으로 · v8: 비밀번호 4자 이상 · v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
 const SHELL_CACHE   = `lawhub-shell-${VERSION}`;
 const RUNTIME_CACHE = `lawhub-runtime-${VERSION}`;
 const DATA_CACHE    = `lawhub-data-${VERSION}`;
@@ -162,16 +162,18 @@ async function fbInboxAdd(item) {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { text: e.data ? e.data.text() : '' }; }
-  const title = `의견함 #${d.id ?? '?'} · ${d.app || ''} ${d.kind || ''}`.trim();
+  // 의견은 번호가 있다. 번호 없는 알림(가입·승인 요청)은 운영실 이름으로 띄우고 이용자 탭을 연다.
+  const isFb = d.id != null;
+  const title = isFb ? `의견 #${d.id} · ${d.app || ''} ${d.kind || ''}`.trim() : `운영실 · ${d.kind || '알림'}`;
   const tail = [d.user && `보낸 이 ${d.user}`, d.where].filter(Boolean).join(' · ');
   e.waitUntil(Promise.all([
-    fbInboxAdd(Object.assign({ got: new Date().toISOString() }, d)).catch(() => {}),
+    isFb ? fbInboxAdd(Object.assign({ got: new Date().toISOString() }, d)).catch(() => {}) : null,
     self.registration.showNotification(title, {
       body: (d.text || '(내용 없음)') + (tail ? `\n— ${tail}` : ''),
       tag: `fb-${d.id ?? Date.now()}`,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      data: { url: '/feedback-admin.html#inbox' },
+      data: { url: isFb ? '/feedback-admin.html#inbox' : '/feedback-admin.html#usr' },
     }),
   ]));
 });

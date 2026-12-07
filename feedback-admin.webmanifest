@@ -1,7 +1,7 @@
 {
-  "name": "변시대비 관리자",
-  "short_name": "관리자",
-  "description": "변시대비 통합사이트 관리자 — 의견·반영 자료·채점 사용량",
+  "name": "변시대비 운영실",
+  "short_name": "운영실",
+  "description": "변시대비 통합사이트 운영실 — 의견·이용자·반영 자료·채점 사용량·알림 기기",
   "lang": "ko",
   "id": "/feedback-admin.html",
   "start_url": "/feedback-admin.html",

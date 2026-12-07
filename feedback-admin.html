@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>관리자 — 변시대비</title>
+<title>운영실 — 변시대비</title>
 <link rel="icon" href="/icon-256.png" type="image/png">
-<!-- 이 쪽만 따로 「의견함」 앱으로 홈 화면에 올릴 수 있게 — 아이폰은 홈 화면 앱이어야 웹 푸시가 온다 -->
+<!-- 이 쪽만 따로 「운영실」 앱으로 홈 화면에 올릴 수 있게 — 아이폰은 홈 화면 앱이어야 웹 푸시가 온다 -->
 <link rel="manifest" href="/feedback-admin.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="관리자">
+<meta name="apple-mobile-web-app-title" content="운영실">
 <!--
   의견함(관리자용). 앱의 「의견 보내기」로 들어온 글을 읽고, 읽음·처리함을 표시한다.
 
@@ -90,7 +90,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
 </head>
 <body>
 <main>
-  <h1>관리자</h1>
+  <h1>운영실</h1>
   <div class="muted">변시대비 통합사이트 — 의견 · 이용자 · 반영 자료 · 채점 사용량 · 알림 기기</div>
   <div class="tabs" id="tabs">
     <button data-t="fb" class="on">의견<span id="fbDot" class="dot" hidden></span></button>
@@ -203,7 +203,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
       $('gate').hidden = true; $('app').hidden = false;
       var c = {}; (d.counts||[]).forEach(function(r){ c[r.status] = r.n; });
       $('counts').textContent = '새 것 ' + (c.new||0) + ' · 읽음 ' + (c.seen||0) + ' · 처리함 ' + (c.done||0);
-      document.title = ((c.new||0) ? '(' + c.new + ') ' : '') + '관리자 — 변시대비';
+      document.title = ((c.new||0) ? '(' + c.new + ') ' : '') + '운영실 — 변시대비';
       var dot = $('fbDot'); dot.hidden = !(c.new||0); dot.textContent = c.new || '';
       render(d.rows||[]);
     }).catch(function(e){
@@ -683,7 +683,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
   function setup(){
     if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)){
       state(iOS && !standalone
-        ? '아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 「의견함」 앱을 만든 뒤, 그 앱을 열어 여기서 켜세요.'
+        ? '아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 「운영실」 앱을 만든 뒤, 그 앱을 열어 여기서 켜세요.'
         : '이 브라우저는 웹 푸시를 지원하지 않습니다. (안드로이드 크롬, 아이폰 홈 화면 앱에서 됩니다)', 'warn');
       return;
     }
