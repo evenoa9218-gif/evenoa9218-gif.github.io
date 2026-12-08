@@ -1,4 +1,4 @@
-// 홈 화면 아이콘 — 연한 바탕 위에 둥근 타일이 떠 있고, 그 위에 흰 그림이 얹힌 한 벌.
+// 홈 화면 아이콘 — 청회색 바탕 하나가 꽉 차고(바깥 띠 없음), 그 위에 흰 입체 그림이 얹힌 한 벌.
 //   허브 「변호사시험 대비.zip」 = 저울  → icon-*.png, apple-touch-icon.png
 //   「관리실」                  = 신전  → admin-*.png
 // 앱들은 저마다 제 저장소에 한 벌을 둔다(그림 이름과 폴더를 준다):
@@ -40,44 +40,45 @@ const GLYPH = {
     <rect x="174" y="164" width="164" height="204" rx="20" fill="#fff"/>
     <rect x="220" y="146" width="72" height="38" rx="11" fill="#fff"/>
     <circle cx="256" cy="148" r="14" fill="#fff"/>`,
-  accentClipboard: `<path d="M224 186H288" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M200 226l9 9 17-19M200 268l9 9 17-19M200 310l9 9 17-19" fill="none" stroke="#a3aeca" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M246 228H312M246 270H312M246 312H312" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
+  accentClipboard: `<path d="M224 186H288" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M200 226l9 9 17-19M200 268l9 9 17-19M200 310l9 9 17-19" fill="none" stroke="#7f8db3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M246 228H312M246 270H312M246 312H312" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/>`,
   pencil: `
     <g transform="rotate(45 256 256) translate(0 14)">
       <path d="M206 290V176L252 130V290a23 23 0 0 1-46 0Z" fill="#fff"/>
       <path d="M260 290V122L306 76V290a23 23 0 0 1-46 0Z" fill="#fff"/>
       <path d="M232 338H280L256 384Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
     </g>`,
-  accentPencil: `<g transform="rotate(45 256 256) translate(0 14)"><path d="M206 194L252 148M260 140L306 94" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/></g>`,
+  accentPencil: `<g transform="rotate(45 256 256) translate(0 14)"><path d="M206 194L252 148M260 140L306 94" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/></g>`,
   doc: `
     <path d="M192 148H294L340 194V346a18 18 0 0 1-18 18H192a18 18 0 0 1-18-18V166a18 18 0 0 1 18-18Z" fill="#fff"/>`,
-  accentDoc: `<path d="M294 150V194H338" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <g filter="url(#sa)" fill="#bcc6dc" stroke="#bcc6dc" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 226) scale(.74) translate(-256 -240)">
+  accentDoc: `<path d="M294 150V194H338" fill="none" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g filter="url(#sa)" fill="#a5b0cc" stroke="#a5b0cc" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 226) scale(.74) translate(-256 -240)">
       <path d="M256 206V274M222 216Q239 209 256 214Q273 209 290 216" fill="none" stroke-width="9"/>
       <path d="M222 218L208 250M222 218L236 250M290 218L276 250M290 218L304 250" fill="none" stroke-width="4"/>
       <path d="M204 250H240A18 14 0 0 1 204 250ZM272 250H308A18 14 0 0 1 272 250Z" stroke-width="5"/>
       <path d="M240 278H272" fill="none" stroke-width="10"/>
       <circle cx="256" cy="202" r="6" stroke="none"/>
     </g>
-    <path d="M204 282H308M204 302H308M204 322H308M204 342H270" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
-  accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
+    <path d="M204 282H308M204 302H308M204 322H308M204 342H270" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/>`,
+  accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#8e9bbd" stroke-width="4"/>`,
 };
 
 function svg(kind, inner = 1) {
   const acc = GLYPH['accent' + kind[0].toUpperCase() + kind.slice(1)];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e9f4"/><stop offset="1" stop-color="#dbe1ef"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cbd3ea"/><stop offset="1" stop-color="#aab6d6"/></linearGradient>
+    <radialGradient id="hl" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5fa"/><stop offset="1" stop-color="#e4e8f2"/></linearGradient>
     <filter id="st" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#8f9fc4" flood-opacity=".42"/></filter>
     <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cce0"/><stop offset="1" stop-color="#8f9dc0"/></linearGradient>
     <filter id="sa" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3.5" stdDeviation="2.6" flood-color="#7486b3" flood-opacity=".4"/><feDropShadow dx="0" dy="-1.2" stdDeviation=".6" flood-color="#ffffff" flood-opacity=".9"/></filter>
-    <filter id="sg" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#8394bd" flood-opacity=".5"/></filter>
+    <filter id="sg" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#5d6f9e" flood-opacity=".55"/></filter>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="translate(256 256) scale(${inner}) translate(-256 -256)">
-    <rect x="68" y="68" width="376" height="376" rx="102" fill="url(#tile)" stroke="#fff" stroke-width="4.5" filter="url(#st)"/>
+  <rect width="512" height="512" fill="url(#hl)"/>
+  <g transform="translate(256 256) scale(${inner * 1.12}) translate(-256 -256)">
     <g filter="url(#sg)">${GLYPH[kind]}</g>
     ${acc}
   </g>
