@@ -1,0 +1,66 @@
+// 홈 화면 아이콘 — 연한 바탕 위에 둥근 타일이 떠 있고, 그 위에 흰 그림이 얹힌 한 벌.
+//   허브 「변호사시험 대비.zip」 = 저울  → icon-*.png, apple-touch-icon.png
+//   「관리실」                  = 신전  → admin-*.png
+// 쓰는 법:  node make_icons.js   (playwright 필요 — SVG 를 크로미움으로 찍는다)
+// 모서리는 iOS·안드로이드가 알아서 깎으므로 바깥 사각은 깎지 않는다.
+const { chromium } = require('playwright');
+const path = require('path');
+
+const GLYPH = {
+  scale: `
+    <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M256 170V338" stroke-width="17"/>
+      <path d="M172 204Q214 188 256 198Q298 188 340 204" stroke-width="14"/>
+      <path d="M174 206L146 274M174 206L202 274M338 206L310 274M338 206L366 274" stroke-width="7"/>
+      <path d="M210 346H302" stroke-width="20"/>
+    </g>
+    <circle cx="256" cy="160" r="12" fill="#fff"/>
+    <path d="M134 274H214A40 30 0 0 1 134 274Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M298 274H378A40 30 0 0 1 298 274Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>`,
+  accentScale: `<path d="M142 274H206M306 274H370" stroke="#b6c0d6" stroke-width="4" stroke-linecap="round"/>`,
+  temple: `
+    <path d="M256 154L352 212H160Z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+    <rect x="166" y="230" width="180" height="15" rx="7.5" fill="#fff"/>
+    <rect x="182" y="255" width="28" height="68" rx="9" fill="#fff"/>
+    <rect x="242" y="255" width="28" height="68" rx="9" fill="#fff"/>
+    <rect x="302" y="255" width="28" height="68" rx="9" fill="#fff"/>
+    <rect x="166" y="333" width="180" height="15" rx="7.5" fill="#fff"/>
+    <rect x="150" y="355" width="212" height="17" rx="8.5" fill="#fff"/>`,
+  accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
+};
+
+function svg(kind, inner = 1) {
+  const acc = kind === 'scale' ? GLYPH.accentScale : GLYPH.accentTemple;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e9f4"/><stop offset="1" stop-color="#dbe1ef"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5fa"/><stop offset="1" stop-color="#e4e8f2"/></linearGradient>
+    <filter id="st" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#8f9fc4" flood-opacity=".42"/></filter>
+    <filter id="sg" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#8394bd" flood-opacity=".5"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(${inner}) translate(-256 -256)">
+    <rect x="68" y="68" width="376" height="376" rx="102" fill="url(#tile)" stroke="#fff" stroke-width="4.5" filter="url(#st)"/>
+    <g filter="url(#sg)">${GLYPH[kind]}</g>
+    ${acc}
+  </g>
+</svg>`;
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const out = [
+    ['scale', 'apple-touch-icon.png', 180, 1], ['scale', 'icon-192.png', 192, 1], ['scale', 'icon-256.png', 256, 1],
+    ['scale', 'icon-512.png', 512, 1], ['scale', 'icon-maskable-512.png', 512, 0.84],
+    ['temple', 'admin-apple-touch-icon.png', 180, 1], ['temple', 'admin-icon-192.png', 192, 1], ['temple', 'admin-icon-256.png', 256, 1],
+    ['temple', 'admin-icon-512.png', 512, 1], ['temple', 'admin-icon-maskable-512.png', 512, 0.84],
+  ];
+  for (const [kind, name, size, inner] of out) {
+    const p = await b.newPage({ viewport: { width: size, height: size } });
+    await p.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>` + svg(kind, inner));
+    await p.screenshot({ path: path.join(__dirname, name) });
+    await p.close();
+    console.log(' ', name, size);
+  }
+  await b.close();
+})();
