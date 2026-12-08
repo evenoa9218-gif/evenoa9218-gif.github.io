@@ -2,10 +2,10 @@
 //   허브 「변호사시험 대비.zip」 = 저울  → icon-*.png, apple-touch-icon.png
 //   「관리실」                  = 신전  → admin-*.png
 // 앱들은 저마다 제 저장소에 한 벌을 둔다(그림 이름과 폴더를 준다):
-//   객관식 = 두루마리 OX → node make_icons.js scroll ../MCQ
-//   암기장 = LAW 책      → node make_icons.js book   ../Core_Notes
-//   사례형 = 연필        → node make_icons.js pencil ../CASE_Practice
-//   기록형 = 법봉        → node make_icons.js gavel  ../RECORD_Practice
+//   객관식 = 점검표 판(클립보드) → node make_icons.js clipboard ../MCQ
+//   암기장 = 펼친 책             → node make_icons.js book      ../Core_Notes
+//   사례형 = 책 두 권으로 된 연필 → node make_icons.js pencil    ../CASE_Practice
+//   기록형 = 저울이 그려진 문서   → node make_icons.js doc       ../RECORD_Practice
 // 쓰는 법:  node make_icons.js   (playwright 필요 — SVG 를 크로미움으로 찍는다)
 // 모서리는 iOS·안드로이드가 알아서 깎으므로 바깥 사각은 깎지 않는다.
 const { chromium } = require('playwright');
@@ -32,33 +32,33 @@ const GLYPH = {
     <rect x="166" y="333" width="180" height="15" rx="7.5" fill="#fff"/>
     <rect x="150" y="355" width="212" height="17" rx="8.5" fill="#fff"/>`,
   book: `
-    <path d="M196 146H332a12 12 0 0 1 12 12V354a12 12 0 0 1-12 12H196a28 28 0 0 1-28-28V174a28 28 0 0 1 28-28Z" fill="#fff"/>`,
-  accentBook: `<path d="M344 322H198a22 22 0 0 0 0 44M206 344H336" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
-    <text x="258" y="252" text-anchor="middle" font-family="Inter, 'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="3" fill="#a3aeca">LAW</text>`,
-  scroll: `
-    <rect x="190" y="162" width="136" height="186" fill="#fff"/>
-    <rect x="164" y="142" width="162" height="38" rx="19" fill="#fff"/>
-    <rect x="190" y="330" width="162" height="38" rx="19" fill="#fff"/>`,
-  accentScroll: `<path d="M190 180H326M190 330H326" stroke="#b6c0d6" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="183" cy="161" r="7" fill="none" stroke="#b6c0d6" stroke-width="4"/>
-    <circle cx="333" cy="349" r="7" fill="none" stroke="#b6c0d6" stroke-width="4"/>
-    <circle cx="230" cy="255" r="22" fill="none" stroke="#a3aeca" stroke-width="9"/>
-    <path d="M268 236L306 274M306 236L268 274" stroke="#a3aeca" stroke-width="9" stroke-linecap="round"/>`,
+    <path d="M162 196Q206 172 250 196V346Q206 322 162 346Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M250 346Q300 322 350 346V204" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M276 210L318 172V282L276 320Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>`,
+  accentBook: ``,
+  clipboard: `
+    <rect x="174" y="164" width="164" height="204" rx="20" fill="#fff"/>
+    <rect x="220" y="146" width="72" height="38" rx="11" fill="#fff"/>
+    <circle cx="256" cy="148" r="14" fill="#fff"/>`,
+  accentClipboard: `<path d="M224 186H288" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M200 226l9 9 17-19M200 268l9 9 17-19M200 310l9 9 17-19" fill="none" stroke="#a3aeca" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M246 228H312M246 270H312M246 312H312" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
   pencil: `
-    <g transform="rotate(45 256 256)">
-      <rect x="236" y="120" width="40" height="46" rx="12" fill="#fff"/>
-      <rect x="236" y="150" width="40" height="150" fill="#fff"/>
-      <path d="M236 300H276L256 346Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <g transform="rotate(45 256 256) translate(0 14)">
+      <path d="M206 290V176L252 130V290a23 23 0 0 1-46 0Z" fill="#fff"/>
+      <path d="M260 290V122L306 76V290a23 23 0 0 1-46 0Z" fill="#fff"/>
+      <path d="M232 338H280L256 384Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    </g>`,
+  accentPencil: `<g transform="rotate(45 256 256) translate(0 14)"><path d="M206 194L252 148M260 140L306 94" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/></g>`,
+  doc: `
+    <path d="M192 148H294L340 194V346a18 18 0 0 1-18 18H192a18 18 0 0 1-18-18V166a18 18 0 0 1 18-18Z" fill="#fff"/>`,
+  accentDoc: `<path d="M294 150V194H338" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="none" stroke="#a3aeca" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 204V274M224 214H288M244 276H268"/>
+      <path d="M224 214L210 246M224 214L238 246M288 214L274 246M288 214L302 246"/>
+      <path d="M208 248H240A16 12 0 0 1 208 248ZM272 248H304A16 12 0 0 1 272 248Z"/>
     </g>
-    <rect x="262" y="340" width="110" height="26" rx="13" fill="#fff"/>`,
-  accentPencil: `<g transform="rotate(45 256 256)"><path d="M236 172H276M236 290H276" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/></g>`,
-  gavel: `
-    <g transform="translate(-8 0) rotate(45 256 256)">
-      <rect x="194" y="146" width="124" height="60" rx="15" fill="#fff"/>
-      <rect x="243" y="196" width="26" height="176" rx="13" fill="#fff"/>
-    </g>
-    <rect x="262" y="340" width="112" height="28" rx="14" fill="#fff"/>`,
-  accentGavel: `<g transform="translate(-8 0) rotate(45 256 256)"><path d="M222 150V202M290 150V202" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/></g>`,
+    <path d="M206 308H306M206 332H306" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
   accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
 };
 
