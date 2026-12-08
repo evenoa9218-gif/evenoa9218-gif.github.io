@@ -194,6 +194,7 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
     </div>
     <div class="row">
       <button class="btn ghost" id="pickBtn" title="앱 선택으로">앱 선택</button>
+      <button class="btn ghost" id="installBtn" title="홈 화면에 앱으로 추가하는 방법">앱 설치</button>
       <button class="btn ghost" id="themeBtn" title="테마 전환">🌙</button>
       <button class="btn ghost" id="acctBtn" title="비밀번호 변경·로그아웃">내 계정</button>
       <button class="btn ghost" id="userBtn" hidden>로그아웃</button>
@@ -320,6 +321,14 @@ function renderPick(uid){
   acct.style.cssText = 'background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer';
   acct.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
   sceneNote.appendChild(acct);
+  // 홈 화면 추가 안내(/install-guide.js) — 이미 홈 화면 앱으로 열었으면 굳이 보이지 않는다
+  if(!(window.InstallGuide && InstallGuide.standalone)){
+    sceneNote.appendChild(document.createTextNode(' · '));
+    const ig = el('button', null, '홈 화면에 앱 추가');
+    ig.style.cssText = acct.style.cssText;
+    ig.addEventListener('click', ()=>{ if(window.InstallGuide) InstallGuide.open(); });
+    sceneNote.appendChild(ig);
+  }
 }
 
 function renderLogin(){
@@ -511,6 +520,7 @@ window.addEventListener('pageshow', renderScore);
 
 userBtn.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.logout(); else { setUser(null); boot(); } });
 document.getElementById('acctBtn').addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
+document.getElementById('installBtn').addEventListener('click', ()=>{ if(window.InstallGuide) InstallGuide.open(); });
 document.getElementById('pickBtn').addEventListener('click', ()=>{
   // 저장소가 막힌 상태에서는 Store.getUser() 가 던지거나 빈 값을 준다.
   // 그렇다고 앱 선택을 막으면 앱에 아예 못 들어간다 — 이름 없이라도 보여준다.
@@ -593,5 +603,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 <script src="/feedback.js?v=3" defer data-app="HUB"></script>
+<script src="/install-guide.js?v=1" defer></script>
 </body>
 </html>
