@@ -22,7 +22,7 @@ const GLYPH = {
     <circle cx="256" cy="160" r="12" fill="#fff"/>
     <path d="M134 274H214A40 30 0 0 1 134 274Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
     <path d="M298 274H378A40 30 0 0 1 298 274Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>`,
-  accentScale: `<path d="M142 274H206M306 274H370" stroke="#b6c0d6" stroke-width="4" stroke-linecap="round"/>`,
+  accentScale: `<g filter="url(#sa)"><rect x="140" y="270" width="68" height="9" rx="4.5" fill="url(#ink)"/><rect x="304" y="270" width="68" height="9" rx="4.5" fill="url(#ink)"/></g>`,
   temple: `
     <path d="M256 154L352 212H160Z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
     <rect x="166" y="230" width="180" height="15" rx="7.5" fill="#fff"/>
@@ -53,12 +53,14 @@ const GLYPH = {
   doc: `
     <path d="M192 148H294L340 194V346a18 18 0 0 1-18 18H192a18 18 0 0 1-18-18V166a18 18 0 0 1 18-18Z" fill="#fff"/>`,
   accentDoc: `<path d="M294 150V194H338" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <g fill="none" stroke="#a3aeca" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M256 204V274M224 214H288M244 276H268"/>
-      <path d="M224 214L210 246M224 214L238 246M288 214L274 246M288 214L302 246"/>
-      <path d="M208 248H240A16 12 0 0 1 208 248ZM272 248H304A16 12 0 0 1 272 248Z"/>
+    <g filter="url(#sa)" fill="#a2aeca" stroke="#a2aeca" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 206V274M222 216Q239 209 256 214Q273 209 290 216" fill="none" stroke-width="9"/>
+      <path d="M222 218L208 250M222 218L236 250M290 218L276 250M290 218L304 250" fill="none" stroke-width="4"/>
+      <path d="M204 250H240A18 14 0 0 1 204 250ZM272 250H308A18 14 0 0 1 272 250Z" stroke-width="5"/>
+      <path d="M240 278H272" fill="none" stroke-width="10"/>
+      <circle cx="256" cy="202" r="6" stroke="none"/>
     </g>
-    <path d="M206 308H306M206 332H306" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
+    <path d="M206 314H306M206 336H306" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
   accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
 };
 
@@ -69,6 +71,8 @@ function svg(kind, inner = 1) {
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e9f4"/><stop offset="1" stop-color="#dbe1ef"/></linearGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5fa"/><stop offset="1" stop-color="#e4e8f2"/></linearGradient>
     <filter id="st" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#8f9fc4" flood-opacity=".42"/></filter>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cce0"/><stop offset="1" stop-color="#8f9dc0"/></linearGradient>
+    <filter id="sa" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3.5" stdDeviation="2.6" flood-color="#7486b3" flood-opacity=".55"/><feDropShadow dx="0" dy="-1.2" stdDeviation=".6" flood-color="#ffffff" flood-opacity=".9"/></filter>
     <filter id="sg" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#8394bd" flood-opacity=".5"/></filter>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
