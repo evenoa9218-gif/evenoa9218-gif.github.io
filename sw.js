@@ -171,8 +171,8 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(title, {
       body: (d.text || '(내용 없음)') + (tail ? `\n— ${tail}` : ''),
       tag: `fb-${d.id ?? Date.now()}`,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/admin-icon-192.png',
+      badge: '/admin-icon-192.png',
       data: { url: isFb ? '/feedback-admin.html#inbox' : '/feedback-admin.html#usr' },
     }),
   ]));
