@@ -1,6 +1,9 @@
 // 홈 화면 아이콘 — 연한 바탕 위에 둥근 타일이 떠 있고, 그 위에 흰 그림이 얹힌 한 벌.
 //   허브 「변호사시험 대비.zip」 = 저울  → icon-*.png, apple-touch-icon.png
 //   「관리실」                  = 신전  → admin-*.png
+//   암기장(Core_Notes)        = 책    → node make_icons.js book ../Core_Notes
+//   객관식(MCQ)은 쪽들이 허브 아이콘(/icon-256.png 등)을 그대로 쓴다. 저장소 안 사본만 맞춰 둔다:
+//                                      node make_icons.js scale ../MCQ
 // 쓰는 법:  node make_icons.js   (playwright 필요 — SVG 를 크로미움으로 찍는다)
 // 모서리는 iOS·안드로이드가 알아서 깎으므로 바깥 사각은 깎지 않는다.
 const { chromium } = require('playwright');
@@ -26,11 +29,14 @@ const GLYPH = {
     <rect x="302" y="255" width="28" height="68" rx="9" fill="#fff"/>
     <rect x="166" y="333" width="180" height="15" rx="7.5" fill="#fff"/>
     <rect x="150" y="355" width="212" height="17" rx="8.5" fill="#fff"/>`,
+  book: `
+    <rect x="172" y="150" width="172" height="212" rx="20" fill="#fff"/>`,
+  accentBook: `<path d="M204 166V314M204 330H330M238 206H312M238 232H290" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
   accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
 };
 
 function svg(kind, inner = 1) {
-  const acc = kind === 'scale' ? GLYPH.accentScale : GLYPH.accentTemple;
+  const acc = GLYPH['accent' + kind[0].toUpperCase() + kind.slice(1)];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e9f4"/><stop offset="1" stop-color="#dbe1ef"/></linearGradient>
@@ -49,16 +55,15 @@ function svg(kind, inner = 1) {
 
 (async () => {
   const b = await chromium.launch();
-  const out = [
-    ['scale', 'apple-touch-icon.png', 180, 1], ['scale', 'icon-192.png', 192, 1], ['scale', 'icon-256.png', 256, 1],
-    ['scale', 'icon-512.png', 512, 1], ['scale', 'icon-maskable-512.png', 512, 0.84],
-    ['temple', 'admin-apple-touch-icon.png', 180, 1], ['temple', 'admin-icon-192.png', 192, 1], ['temple', 'admin-icon-256.png', 256, 1],
-    ['temple', 'admin-icon-512.png', 512, 1], ['temple', 'admin-icon-maskable-512.png', 512, 0.84],
-  ];
+  const set = (kind, pre) => [[kind, pre + 'apple-touch-icon.png', 180, 1], [kind, pre + 'icon-192.png', 192, 1],
+    [kind, pre + 'icon-256.png', 256, 1], [kind, pre + 'icon-512.png', 512, 1], [kind, pre + 'icon-maskable-512.png', 512, 0.84]];
+  const [only, dir] = process.argv.slice(2);          // 다른 저장소용: node make_icons.js <그림> <폴더>
+  const OUT = dir ? path.resolve(dir) : __dirname;
+  const out = only ? set(only, '') : [...set('scale', ''), ...set('temple', 'admin-')];
   for (const [kind, name, size, inner] of out) {
     const p = await b.newPage({ viewport: { width: size, height: size } });
     await p.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>` + svg(kind, inner));
-    await p.screenshot({ path: path.join(__dirname, name) });
+    await p.screenshot({ path: path.join(OUT, name) });
     await p.close();
     console.log(' ', name, size);
   }
