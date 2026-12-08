@@ -36,12 +36,12 @@ const GLYPH = {
   accentBook: `<path d="M204 166V314M204 332H330" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M228 222V262H246M256 262L270 222L284 262M261 250H279M292 222L301 262L310 234L319 262L328 222" fill="none" stroke="#a9b4cd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
   scroll: `
-    <rect x="184" y="160" width="144" height="192" fill="#fff"/>
-    <rect x="160" y="144" width="192" height="34" rx="17" fill="#fff"/>
-    <rect x="160" y="334" width="192" height="34" rx="17" fill="#fff"/>`,
-  accentScroll: `<path d="M184 180H328M184 332H328" stroke="#b6c0d6" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="225" cy="256" r="21" fill="none" stroke="#a9b4cd" stroke-width="8"/>
-    <path d="M270 237L308 275M308 237L270 275" stroke="#a9b4cd" stroke-width="8" stroke-linecap="round"/>`,
+    <path d="M186 162H306a16 16 0 0 1 16 16V350H186Z" fill="#fff"/>
+    <rect x="156" y="146" width="76" height="34" rx="17" fill="#fff"/>
+    <rect x="198" y="334" width="160" height="34" rx="17" fill="#fff"/>`,
+  accentScroll: `<path d="M186 180H228M210 334H322M212 206H298M212 228H298M212 250H262" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="270" cy="292" r="21" fill="#fff" stroke="#a9b4cd" stroke-width="8"/>
+    <path d="M309 274L345 310M345 274L309 310" stroke="#a9b4cd" stroke-width="8" stroke-linecap="round"/>`,
   pencil: `
     <g transform="rotate(45 256 256)">
       <rect x="236" y="120" width="40" height="46" rx="12" fill="#fff"/>
