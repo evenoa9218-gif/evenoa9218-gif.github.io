@@ -152,7 +152,7 @@
     var html = '<h2>사용 설명서</h2>' +
       '<p class="lead">' + (standalone ? '지금은 홈 화면 앱으로 열려 있어요. 다른 앱도 따로 홈 화면에 올릴 수 있어요.'
         : '홈 화면에 추가하면 주소창 없이 앱처럼 바로 열려요. 다섯 앱을 하나씩 따로 올릴 수 있어요.') + '</p>' +
-      '<h3>홈 화면에 앱으로 추가하기</h3>' +
+      '<h3>홈 화면에 추가해서 앱으로 쓰기</h3>' +
       '<ol>' + steps().map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>' +
       '<h3>앱별 기능</h3><div class="apps">';
     APPS.forEach(function(a){
