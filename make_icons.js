@@ -4,7 +4,7 @@
 // 앱들은 저마다 제 저장소에 한 벌을 둔다(그림 이름과 폴더를 준다):
 //   객관식 = 점검표 판(클립보드) → node make_icons.js clipboard ../MCQ
 //   암기장 = 펼친 책             → node make_icons.js book      ../Core_Notes
-//   사례형 = 책 두 권으로 된 연필 → node make_icons.js pencil    ../CASE_Practice
+//   사례형 = 책 두 권으로 된 연필(시안 그대로, pencil-glyph.png) → node make_icons.js pencil ../CASE_Practice
 //   기록형 = 저울이 그려진 문서   → node make_icons.js doc       ../RECORD_Practice
 // 쓰는 법:  node make_icons.js   (playwright 필요 — SVG 를 크로미움으로 찍는다)
 // 모서리는 iOS·안드로이드가 알아서 깎으므로 바깥 사각은 깎지 않는다.
@@ -43,13 +43,10 @@ const GLYPH = {
   accentClipboard: `<path d="M224 186H288" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M200 226l9 9 17-19M200 268l9 9 17-19M200 310l9 9 17-19" fill="none" stroke="#7f8db3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M246 228H312M246 270H312M246 312H312" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/>`,
-  pencil: `
-    <g transform="rotate(45 256 256) translate(0 14)">
-      <path d="M206 290V176L252 130V290a23 23 0 0 1-46 0Z" fill="#fff"/>
-      <path d="M260 290V122L306 76V290a23 23 0 0 1-46 0Z" fill="#fff"/>
-      <path d="M232 338H280L256 384Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
-    </g>`,
-  accentPencil: `<g transform="rotate(45 256 256) translate(0 14)"><path d="M206 194L252 148M260 140L306 94" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round"/></g>`,
+  // 사례형 연필: 사용자가 준 시안 그림(책 두 권이 연필 몸통이 된 모양)을 변형 없이 그대로 따서 쓴다.
+  // pencil-glyph.png = 시안의 검은 부분을 흰색·투명 배경으로 옮긴 것.
+  pencil: `<image href="data:image/png;base64,${require('fs').readFileSync(path.join(__dirname, 'pencil-glyph.png')).toString('base64')}" x="131" y="146" width="250" height="220"/>`,
+  accentPencil: ``,
   doc: `
     <path d="M192 148H294L340 194V346a18 18 0 0 1-18 18H192a18 18 0 0 1-18-18V166a18 18 0 0 1 18-18Z" fill="#fff"/>`,
   accentDoc: `<path d="M294 150V194H338" fill="none" stroke="#8e9bbd" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
