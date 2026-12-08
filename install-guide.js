@@ -48,14 +48,14 @@
       '오른쪽 위(또는 아래) 메뉴에서 <b>' + (isIOS ? 'Safari로 열기' : '다른 브라우저로 열기') + '</b>를 눌러 주세요.'
     ];
     if(isAndroid) return [
-      '아래에서 올리고 싶은 앱을 눌러 열어요.',
-      '크롬 오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.',
-      '홈 화면에 생긴 아이콘으로 열면 주소창 없이 앱처럼 열려요.'
+      '올리고 싶은 앱을 <b>크롬</b>으로 열어요.',
+      '오른쪽 위 <b>⋮</b> 메뉴를 눌러요.',
+      '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.'
     ];
     if(isIOS) return [
-      '아래에서 올리고 싶은 앱을 눌러 <b>Safari</b>로 열어요.',
-      '아래쪽(아이패드는 위쪽)의 공유 단추 ' + SHARE + ' 를 눌러요.',
-      '목록을 내려 <b>홈 화면에 추가</b> ' + PLUS + ' → 오른쪽 위 <b>추가</b>를 눌러요.'
+      '올리고 싶은 앱을 <b>Safari</b>로 열어요.',
+      '공유 단추 ' + SHARE + ' 를 눌러요.',
+      '<b>홈 화면에 추가</b> ' + PLUS + ' → <b>추가</b>를 눌러요.'
     ];
     return [
       '폰에서는 Safari(아이폰) 또는 크롬(안드로이드)으로 이 주소를 열고 <b>홈 화면에 추가</b>하면 앱처럼 쓸 수 있어요.',
@@ -72,6 +72,7 @@
       'font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;animation:igUp .22s ease-out}' +
     '@media(min-width:640px){.ig{border-radius:20px}}' +
     '.ig *{box-sizing:border-box}' +
+    '.ig .lead,.ig ol li,.ig a.app li{text-align:justify;word-break:normal;line-break:strict;overflow-wrap:anywhere}' +
     '.ig h2{margin:0 0 4px;font-size:18px;letter-spacing:-.2px}' +
     '.ig .lead{margin:0 0 14px;color:#4a5f78;font-size:14px}' +
     '.ig ol{margin:0 0 16px;padding:12px 14px 12px 32px;background:#eef3fa;border-radius:12px;font-size:14px;color:#26364d}' +
