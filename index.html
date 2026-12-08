@@ -316,19 +316,16 @@ function renderPick(uid){
   more.style.marginTop = '6px';
   more.addEventListener('click', ()=>{ showScene('hub'); });
   sceneCard.appendChild(more);
+  // 사용 설명서(/install-guide.js) — 앱별 기능과 홈 화면에 추가하는 방법
+  const guide = el('button','glass-btn','사용 설명서 · 홈 화면에 추가');
+  guide.style.marginTop = '6px';
+  guide.addEventListener('click', ()=>{ if(window.InstallGuide) InstallGuide.open(); });
+  sceneCard.appendChild(guide);
   sceneNote.textContent = '네 앱이 같은 기록을 공유합니다 · 로그인하면 다른 기기에서도 이어집니다 · ';
   const acct = el('button', null, '내 계정');
   acct.style.cssText = 'background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer';
   acct.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
   sceneNote.appendChild(acct);
-  // 홈 화면 추가 안내(/install-guide.js) — 이미 홈 화면 앱으로 열었으면 굳이 보이지 않는다
-  if(!(window.InstallGuide && InstallGuide.standalone)){
-    sceneNote.appendChild(document.createTextNode(' · '));
-    const ig = el('button', null, '사용 설명서 · 홈 화면 추가');
-    ig.style.cssText = acct.style.cssText;
-    ig.addEventListener('click', ()=>{ if(window.InstallGuide) InstallGuide.open(); });
-    sceneNote.appendChild(ig);
-  }
 }
 
 function renderLogin(){
