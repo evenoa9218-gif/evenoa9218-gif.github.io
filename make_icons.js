@@ -1,9 +1,11 @@
 // 홈 화면 아이콘 — 연한 바탕 위에 둥근 타일이 떠 있고, 그 위에 흰 그림이 얹힌 한 벌.
 //   허브 「변호사시험 대비.zip」 = 저울  → icon-*.png, apple-touch-icon.png
 //   「관리실」                  = 신전  → admin-*.png
-//   암기장(Core_Notes)        = 책    → node make_icons.js book ../Core_Notes
-//   객관식(MCQ)은 쪽들이 허브 아이콘(/icon-256.png 등)을 그대로 쓴다. 저장소 안 사본만 맞춰 둔다:
-//                                      node make_icons.js scale ../MCQ
+// 앱들은 저마다 제 저장소에 한 벌을 둔다(그림 이름과 폴더를 준다):
+//   객관식 = 두루마리 OX → node make_icons.js scroll ../MCQ
+//   암기장 = LAW 책      → node make_icons.js book   ../Core_Notes
+//   사례형 = 연필        → node make_icons.js pencil ../CASE_Practice
+//   기록형 = 서류철      → node make_icons.js folder ../RECORD_Practice
 // 쓰는 법:  node make_icons.js   (playwright 필요 — SVG 를 크로미움으로 찍는다)
 // 모서리는 iOS·안드로이드가 알아서 깎으므로 바깥 사각은 깎지 않는다.
 const { chromium } = require('playwright');
@@ -31,7 +33,26 @@ const GLYPH = {
     <rect x="150" y="355" width="212" height="17" rx="8.5" fill="#fff"/>`,
   book: `
     <rect x="172" y="150" width="172" height="212" rx="20" fill="#fff"/>`,
-  accentBook: `<path d="M204 166V314M204 330H330M238 206H312M238 232H290" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
+  accentBook: `<path d="M204 166V314M204 332H330" fill="none" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M228 222V262H246M256 262L270 222L284 262M261 250H279M292 222L301 262L310 234L319 262L328 222" fill="none" stroke="#a9b4cd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  scroll: `
+    <rect x="184" y="160" width="144" height="192" fill="#fff"/>
+    <rect x="160" y="144" width="192" height="34" rx="17" fill="#fff"/>
+    <rect x="160" y="334" width="192" height="34" rx="17" fill="#fff"/>`,
+  accentScroll: `<path d="M184 180H328M184 332H328" stroke="#b6c0d6" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="225" cy="256" r="21" fill="none" stroke="#a9b4cd" stroke-width="8"/>
+    <path d="M270 237L308 275M308 237L270 275" stroke="#a9b4cd" stroke-width="8" stroke-linecap="round"/>`,
+  pencil: `
+    <g transform="rotate(45 256 256)">
+      <rect x="236" y="120" width="40" height="46" rx="12" fill="#fff"/>
+      <rect x="236" y="150" width="40" height="150" fill="#fff"/>
+      <path d="M236 300H276L256 346Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+    <rect x="262" y="340" width="110" height="26" rx="13" fill="#fff"/>`,
+  accentPencil: `<g transform="rotate(45 256 256)"><path d="M236 172H276M236 290H276" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/></g>`,
+  folder: `
+    <path d="M160 190a18 18 0 0 1 18-18h54a14 14 0 0 1 10 4l20 20h72a18 18 0 0 1 18 18v112a18 18 0 0 1-18 18H178a18 18 0 0 1-18-18Z" fill="#fff"/>`,
+  accentFolder: `<path d="M162 236H350M196 270H268M196 296H240" stroke="#b6c0d6" stroke-width="4.5" stroke-linecap="round"/>`,
   accentTemple: `<circle cx="256" cy="192" r="9" fill="none" stroke="#b6c0d6" stroke-width="4"/>`,
 };
 
