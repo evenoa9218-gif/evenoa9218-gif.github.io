@@ -74,6 +74,8 @@
     '.ig *{box-sizing:border-box}' +
     '.ig .lead,.ig ol li,.ig a.app li{text-align:justify;word-break:normal;line-break:strict;overflow-wrap:anywhere}' +
     '.ig h2{margin:0 0 4px;font-size:18px;letter-spacing:-.2px}' +
+    '.ig .one{margin:8px 0 10px;padding:11px 13px;border-radius:12px;background:#e6efe9;border:1px solid #b9d6c3;color:#1f3d2b;font-size:14px;text-align:justify;word-break:normal;line-break:strict;overflow-wrap:anywhere}' +
+    '.ig .one b{color:#16683a}' +
     '.ig .lead{margin:0 0 14px;color:#4a5f78;font-size:14px}' +
     '.ig ol{margin:0 0 16px;padding:12px 14px 12px 32px;background:#eef3fa;border-radius:12px;font-size:14px;color:#26364d}' +
     '.ig ol li{margin:3px 0}' +
@@ -116,8 +118,9 @@
     var box = document.createElement('div'); box.className = 'ig';
     var here = location.pathname.replace(/index\.html$/, '');
     var html = '<h2>사용 설명서</h2>' +
+      '<div class="one"><b>허브 하나만 설치하면 돼요.</b> 허브(변시대비)를 홈 화면에 추가하면 그 안에서 암기장·선택형·사례형·기록형을 모두 열 수 있어서, 앱 하나로 다 쓰는 통합 앱이 돼요. 자주 쓰는 앱만 따로 올려도 돼요.</div>' +
       '<p class="lead">' + (standalone ? '지금은 홈 화면 앱으로 열려 있어요. 다른 앱도 따로 홈 화면에 올릴 수 있어요.'
-        : '홈 화면에 추가하면 주소창 없이 앱처럼 열려요. 다섯 앱을 하나씩 따로 올릴 수 있어요.') + '</p>' +
+        : '홈 화면에 추가하면 주소창 없이 앱처럼 열려요.') + '</p>' +
       '<h3>홈 화면에 추가해서 앱으로 쓰기</h3>' +
       '<ol>' + steps().map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>' +
       '<h3>앱 소개</h3><div class="apps">';
