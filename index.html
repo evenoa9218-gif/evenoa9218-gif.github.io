@@ -63,6 +63,15 @@ body{margin:0;background:var(--bg);color:var(--tx);
   .hd > .row{flex-wrap:nowrap;flex-shrink:0;gap:6px}
   .hd .btn{padding:8px 10px}
 }
+/* 좁은 폰(≤520px): 단추가 다섯이라 한 줄에 두면 제목이 「변…」으로 잘렸다(2026-12-10 점검).
+   제목을 윗줄에 온전히 두고, 단추는 아랫줄에 같은 폭으로 한 줄에 놓는다. */
+@media(max-width:520px){
+  .hd{flex-wrap:wrap;row-gap:8px}
+  .hd > div:first-child{flex:1 1 100%}
+  .hd > .row{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .hd > .row > [hidden]{display:none}
+  .hd .btn{padding:8px 2px;white-space:nowrap;text-align:center;justify-content:center;font-size:12.5px}
+}
 
 .btn{background:var(--sf);color:var(--tx);border:1px solid var(--bd);
   border-radius:8px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -597,7 +606,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   });
   navigator.serviceWorker.register('sw.js', { scope: './' })
     .then(reg=>{
-      swNote.textContent = '오프라인 사용 준비됨 (scope: ' + reg.scope + ')';
+      swNote.textContent = '오프라인 사용 준비됨';
       reg.update().catch(()=>{});
     })
     .catch(err=>{ swNote.textContent = '오프라인 캐시를 켜지 못했습니다: ' + err.message; });
