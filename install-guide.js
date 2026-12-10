@@ -98,10 +98,17 @@
     '@keyframes igFade{from{opacity:0}}@keyframes igUp{from{transform:translateY(24px);opacity:.6}}';
 
   var node = null;
-  function close(never){
+  // 폰 뒤로로 닫기(2026-12-10): 열 때 history 에 한 칸을 넣고, 뒤로가 눌리면 창만 닫는다. 단추로 닫으면 그 칸을 되감는다.
+  var pushed = false;
+  window.addEventListener('popstate', function(){
+    if(!pushed || (history.state && history.state.__ig)) return;
+    pushed = false; close(false, true);
+  });
+  function close(never, fromPop){
     try{ localStorage.setItem(KEY, never ? 'never' : 'seen'); }catch(e){}
     if(node){ node.remove(); node = null; }
     document.removeEventListener('keydown', onKey);
+    if(pushed && !fromPop){ pushed = false; history.back(); }
   }
   function onKey(e){ if(e.key === 'Escape') close(false); }
 
@@ -142,6 +149,7 @@
     if(cur) cur.addEventListener('click', function(e){ e.preventDefault(); close(false); });
     document.body.appendChild(node);
     document.addEventListener('keydown', onKey);
+    try{ history.pushState({ __ig: 1 }, ''); pushed = true; }catch(e){}
   }
 
   function auto(){
