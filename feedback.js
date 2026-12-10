@@ -263,12 +263,14 @@
     '.go:disabled{opacity:.45;cursor:default}' +
     '.msg{font-size:13px;margin-top:9px;line-height:1.6}' +
     '.msg.err{color:var(--no)} .msg.ok{color:var(--ok)}' +
+    /* 폰: 글자 없는 40px 동그라미로 — 「의견」 글자 단추가 ✕ 단추·해설 글·바닥 띠 단추를 덮었다(2026-12-10 점검) */
+    '@media (max-width:560px){.fab{width:40px;padding:0;justify-content:center;right:10px;opacity:.82}.fab .lb{display:none}}' +
     '@media print{.fab,.panel{display:none!important}}' +
     '</style>' +
     '<div class="w">' +
       '<button class="fab" type="button" aria-label="의견 보내기" aria-haspopup="dialog">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>의견</button>' +
+        '<path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg><span class="lb">의견</span></button>' +
       '<div class="panel" role="dialog" aria-label="의견 보내기" hidden>' +
         '<div class="top"><b>의견 보내기</b><button class="x" type="button" aria-label="닫기">×</button></div>' +
         '<div class="kinds">' +
@@ -308,6 +310,35 @@
   window.LawFeedback.open = open;
 
   fab.addEventListener('click', function () { panel.hidden ? open() : close(); });
+
+  // 바닥에 붙은 띠(암기장 단원 화면의 ‹ ↑ O·X 기출 › 같은 것)가 있으면 그 위로 비켜 선다.
+  // 단추 바로 밑 점에서 위로 올라가며 position:fixed/sticky 인 상자를 찾는다.
+  var lift = 0;
+  function dodge() {
+    var y = innerHeight - bottom - 8, x = innerWidth - 30, h = 0;
+    host.style.visibility = 'hidden';
+    var el = document.elementFromPoint(x, y);
+    host.style.visibility = '';
+    for (var e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+      var p = getComputedStyle(e).position;
+      if (p === 'fixed' || p === 'sticky') {
+        var r = e.getBoundingClientRect();
+        if (r.bottom >= innerHeight - 2 && r.height < 200) h = Math.ceil(innerHeight - r.top);
+        break;
+      }
+    }
+    if (h !== lift) {
+      lift = h;
+      fab.style.bottom = (h ? h + 8 : bottom) + 'px';
+      panel.style.bottom = ((h ? h + 8 : bottom) + 50) + 'px';
+    }
+  }
+  var dodgeT = 0;
+  function dodgeSoon() { if (!dodgeT) dodgeT = setTimeout(function () { dodgeT = 0; dodge(); }, 150); }
+  addEventListener('scroll', dodgeSoon, { passive: true, capture: true });
+  addEventListener('resize', dodgeSoon);
+  document.addEventListener('click', dodgeSoon, true);
+  setTimeout(dodge, 600);
   $('.x').addEventListener('click', close);
   ta.addEventListener('input', sync);
   $('.kinds').addEventListener('click', function (e) {
