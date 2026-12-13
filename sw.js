@@ -14,14 +14,14 @@
  */
 'use strict';
 
-const VERSION = 'v23';   // v23: 점수판·사용 설명서에서 폰 뒤로가 앱 선택·창 닫기로(install-guide.js?v=7) · v22: 폰 의견 단추를 글자 없는 작은 동그라미로, 바닥 띠 위로 비켜 섬(feedback.js?v=4) · v21: 폰 점수판 머리 두 줄(제목 온전히·단추 같은 폭 한 줄), 개발용 scope 문구 뺌 · v20: 로그인 창을 원래의 빛나는 유리 색(검정 바탕·푸른 빛 테두리·파란 단추)으로 되살림 · v19: 관리실을 관리자 계정 로그인으로 열기(열쇠 없이) · v18: 설명서 맨 위에 「허브 하나만 설치하면 통합 앱」 · v17: 관리실 탭 다섯을 한 줄에·「‹ 허브」 · v16: 사용 설명서 양쪽 정렬·단추 작게·앱 소개 짧게·「다시 보지 않기」 뺌 · v15: 사용 설명서 단추를 큰 상자 밖 흰 단추로 · v14: 사용 설명서·홈 화면 추가 안내 창(install-guide.js) · v13: 아이콘 바깥 띠 없앰·그림 키우고 진하게 · v12: 저울 접시의 진한 선 뺌 · v11: 관리자 앱 이름 「관리실」·새 아이콘(저울·신전) · v10: 옛 아이디 가입도 바로 이용(승인제 없앰) · v9: 관리자 앱 이름 「운영실」·가입 알림은 이용자 탭으로 · v8: 비밀번호 4자 이상 · v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
+const VERSION = 'v24';   // v24: 「오늘」 카드(D-day·하루 목표·오늘의 복습 수)와 「선택형 현황」(과목별 회독·정답률·복습, 약점 단원 5곳) — dashboard.js, 앱 선택 화면에 D-day, 사용 설명서 기능 목록 갱신(install-guide.js?v=8) · v23: 점수판·사용 설명서에서 폰 뒤로가 앱 선택·창 닫기로(install-guide.js?v=7) · v22: 폰 의견 단추를 글자 없는 작은 동그라미로, 바닥 띠 위로 비켜 섬(feedback.js?v=4) · v21: 폰 점수판 머리 두 줄(제목 온전히·단추 같은 폭 한 줄), 개발용 scope 문구 뺌 · v20: 로그인 창을 원래의 빛나는 유리 색(검정 바탕·푸른 빛 테두리·파란 단추)으로 되살림 · v19: 관리실을 관리자 계정 로그인으로 열기(열쇠 없이) · v18: 설명서 맨 위에 「허브 하나만 설치하면 통합 앱」 · v17: 관리실 탭 다섯을 한 줄에·「‹ 허브」 · v16: 사용 설명서 양쪽 정렬·단추 작게·앱 소개 짧게·「다시 보지 않기」 뺌 · v15: 사용 설명서 단추를 큰 상자 밖 흰 단추로 · v14: 사용 설명서·홈 화면 추가 안내 창(install-guide.js) · v13: 아이콘 바깥 띠 없앰·그림 키우고 진하게 · v12: 저울 접시의 진한 선 뺌 · v11: 관리자 앱 이름 「관리실」·새 아이콘(저울·신전) · v10: 옛 아이디 가입도 바로 이용(승인제 없앰) · v9: 관리자 앱 이름 「운영실」·가입 알림은 이용자 탭으로 · v8: 비밀번호 4자 이상 · v7: 아이디·비밀번호 로그인(/auth.js) — 기록은 로그인한 사람만 읽고 쓴다 · v6: 아이디로 기기 잇기 · v5: 의견함 웹 푸시
 const SHELL_CACHE   = `lawhub-shell-${VERSION}`;
 const RUNTIME_CACHE = `lawhub-runtime-${VERSION}`;
 const DATA_CACHE    = `lawhub-data-${VERSION}`;
 const KEEP = new Set([SHELL_CACHE, RUNTIME_CACHE, DATA_CACHE]);
 
 // 허브 자신의 셸만 precache한다. 위성앱·데이터는 절대 넣지 않는다.
-const SHELL = ['./', './index.html', './auth.js?v=4', './core/store.js', './manifest.json', './icon.svg'];
+const SHELL = ['./', './index.html', './auth.js?v=4', './dashboard.js?v=1', './core/store.js', './manifest.json', './icon.svg'];
 
 const SATELLITE_RE = /^\/(MCQ|CASE_Practice|Core_Notes|RECORD_Practice)\//;
 const isDataJson = (p) => p.includes('/data/') && p.endsWith('.json');
