@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#16233a">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-256.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>통합 검색 · 변시대비</title>
+<script src="/auth.js?v=4"></script>
+<script>
+(function(){
+  var t = localStorage.getItem('lawhub_theme') || localStorage.getItem('cp_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style>
+:root[data-theme="dark"]{
+  --bg:#10192a; --sf:#172238; --sf2:#1d2d48; --bd:#284060; --bd2:#1e3254;
+  --gold:#7ab8d8; --gf:#2e6282; --tx:#cce6f8; --tx2:#8fbfdc; --tx3:#5f8fae;
+  --hd:#0c1424; --mark:#5a4a12; --markTx:#ffe9a6;
+}
+:root[data-theme="light"]{
+  --bg:#ecf4fb; --sf:#ffffff; --sf2:#dceef8; --bd:#b4d0e8; --bd2:#cce0f2;
+  --gold:#2464a0; --gf:#2a5f88; --tx:#192233; --tx2:#3a5870; --tx3:#5878a0;
+  --hd:#16233a; --mark:#ffe58a; --markTx:#192233;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+  line-height:1.65;-webkit-text-size-adjust:100%}
+.hd{background:var(--hd);color:#e8f2fb;padding:11px 14px;display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:30}
+.hd h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;flex:1}
+.back{background:rgba(255,255,255,.1);color:#e8f2fb;border:1px solid rgba(255,255,255,.28);border-radius:9px;
+  padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+.qrow{display:flex;gap:8px}
+.q{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--bd);border-radius:11px;
+  background:var(--sf);color:var(--tx);outline:none}
+.q:focus{border-color:var(--gold)}
+.go{font:700 14px inherit;font-family:inherit;padding:0 18px;border-radius:11px;border:0;background:var(--gf);color:#fff;cursor:pointer;white-space:nowrap}
+.chips{display:grid;gap:6px;margin-top:8px}
+.chips.c5{grid-template-columns:repeat(5,1fr)}
+.chips.c4{grid-template-columns:repeat(4,1fr)}
+.chip{font:600 12.5px inherit;font-family:inherit;height:36px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);
+  color:var(--tx2);cursor:pointer;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.on{background:var(--gf);border-color:var(--gf);color:#fff}
+.hint{font-size:12.5px;color:var(--tx3);margin:10px 2px 0;word-break:keep-all}
+.hint b{color:var(--tx2);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.note{font-size:12.5px;color:var(--tx3);margin:12px 2px 4px}
+.sec{background:var(--sf);border:1px solid var(--bd2);border-radius:13px;margin-top:12px;overflow:hidden}
+.sec h2{margin:0;font-size:14px;font-weight:700;padding:11px 14px;background:var(--sf2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sec h2 span{font-size:12px;font-weight:500;color:var(--tx3)}
+.it{display:block;padding:11px 14px;border-top:1px solid var(--bd2);color:inherit;text-decoration:none;cursor:pointer}
+.it:hover{background:rgba(120,170,220,.08)}
+.it .k{font-size:11.5px;color:var(--tx3);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.it .k i{font-style:normal;color:var(--gold);white-space:nowrap}
+.it .s{font-size:14px;color:var(--tx);margin-top:2px;word-break:break-all;overflow-wrap:anywhere}
+.it .s.sub{font-size:13px;color:var(--tx2)}
+mark{background:var(--mark);color:var(--markTx);border-radius:3px;padding:0 1px}
+.full{white-space:pre-wrap;font-size:14px;margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:9px;word-break:break-all}
+.ans{margin-top:8px;font-size:13.5px}
+.ans b{color:var(--gold)}
+.exp{white-space:pre-wrap;font-size:13.5px;color:var(--tx2);margin-top:6px;word-break:break-all;text-align:justify}
+.btn{font:600 12.5px inherit;font-family:inherit;margin-top:8px;padding:7px 12px;border-radius:9px;border:1px solid var(--bd);
+  background:var(--sf);color:var(--tx2);cursor:pointer}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--bd2);background:transparent;color:var(--gold);
+  font:600 13px inherit;font-family:inherit;padding:11px;cursor:pointer}
+.empty{padding:12px 14px;font-size:13px;color:var(--tx3);border-top:1px solid var(--bd2)}
+@media(max-width:520px){.wrap{padding:10px}.chip{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="hd">
+  <button class="back" id="back" type="button">‹ 뒤로</button>
+  <h1>통합 검색</h1>
+</div>
+<div class="wrap">
+  <form class="qrow" id="form" autocomplete="off">
+    <input class="q" id="q" type="search" enterkeyhint="search" placeholder="낱말 · 조문 · 판례 번호" aria-label="검색어">
+    <button class="go" type="submit">찾기</button>
+  </form>
+  <div class="chips c5" id="scope"></div>
+  <div class="chips c4" id="track"></div>
+  <div class="hint" id="hint">예: <b>표현대리</b> · <b>상법 제401조</b> · <b>2003다64688</b> · <b>대표권 남용 선의</b>(띄어 쓰면 모두 든 것만)</div>
+  <div class="note" id="note" hidden></div>
+  <div id="out"></div>
+</div>
+<script>
+'use strict';
+/* 통합 검색 (2026-12-13)
+ *  선택형  /MCQ/data/search/<영역>.json  — 문항 글 + 해설에서 뽑은 조문·판례 꼬리표(MCQ tools/search/build.py 로 만듦)
+ *  사례형  /CASE_Practice/data/<과목>/index.json + issues_<과목>.json  — 앱이 쓰는 목록 그대로
+ *  기록형  /RECORD_Practice/data/<과목>/index.json + issues_<과목>.json
+ *  암기장  /Core_Notes/data-*.js  — 앱이 쓰는 본문 그대로(색인을 따로 두지 않아 늘 최신)
+ * 처음 찾을 때 고른 범위의 자료만 받는다. 받은 것은 브라우저가 기억한다.
+ */
+var $ = function(id){ return document.getElementById(id); };
+var SCOPES = [['all','전체'],['mcq','선택형'],['case','사례형'],['rec','기록형'],['note','암기장']];
+var TRACKS = [['all','전 과목'],['민사','민사'],['형사','형사'],['공법','공법']];
+var NOTE_SETS = [
+  ['민법','민사','data-civil.js','CIVIL_UNITS','민법'], ['민사소송법','민사','data-minso.js','MINSO_UNITS','민사소송법'],
+  ['상법','민사','data-comm.js','COMM_UNITS','상법'], ['최신판례','민사','data-choipan.js','CHOIPAN_UNITS',''],
+  ['형법','형사','data-crim.js','CRIM_GAKRON_CONCEPT','형법'], ['형사소송법','형사','data-crimpro.js','CRIMPRO_UNITS','형사소송법'],
+  ['헌법','공법','data-const.js','CONST_UNITS','헌법'], ['행정법','공법','data-admin.js','ADMIN_UNITS',''],
+  ['행정법강성민','공법','data-admin-kang.js','ADMIN_KANG_UNITS',''], ['국제거래법','선택','data-intl.js','INTL_UNITS','']
+];
+var NOTE_NAME = { 행정법:'행정법(류정모)', 행정법강성민:'행정법(강성민)' };
+var CASE_SUBJ = [['민사법','민사'],['형사법','형사'],['공법','공법'],['국제법','선택'],['국제거래법','선택']];
+var REC_SUBJ = [['민사법','민사'],['형사법','형사'],['공법','공법']];
+var MCQ_AREAS = ['민사','형사','공법'];
+var PAGE = 15;
+
+var st = { scope:'all', track:'all', q:'' };
+var cache = {};            // 받은 자료
+var runNo = 0;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function getJSON(url){
+  if(!cache[url]) cache[url] = fetch(url).then(function(r){ if(!r.ok) throw new Error(url + ' ' + r.status); return r.json(); })
+    .catch(function(e){ delete cache[url]; throw e; });
+  return cache[url];
+}
+function getScript(file, key){
+  var url = '/Core_Notes/' + file;
+  if(!cache[url]) cache[url] = new Promise(function(res, rej){
+    if(window[key]) return res(window[key]);
+    var s = document.createElement('script'); s.src = url;
+    s.onload = function(){ res(window[key] || []); };
+    s.onerror = function(){ delete cache[url]; rej(new Error(url)); };
+    document.head.appendChild(s);
+  });
+  return cache[url];
+}
+// 목록 파일의 일부 칸은 파이썬 식 글자열로 들어 있다("[{'no': '1', …}]") — 글로만 쓴다.
+function flat(v){
+  if(v == null) return '';
+  if(typeof v === 'string') return v;
+  if(Array.isArray(v)) return v.map(flat).join(' · ');
+  if(typeof v === 'object') return Object.keys(v).map(function(k){ return flat(v[k]); }).join(' ');
+  return String(v);
+}
+function arr(v){
+  if(Array.isArray(v)) return v;
+  if(typeof v !== 'string' || v[0] !== '[') return [];
+  try { return JSON.parse(v); } catch(e){}
+  var out = [], re = /'((?:[^'\\]|\\.)*)'/g, m;      // 글자열 목록만 건진다(쟁점 id·세부 분야)
+  while((m = re.exec(v))) out.push(m[1]);
+  return out;
+}
+
+// ── 검색어 읽기 ─────────────────────────────────────────
+var LAW_ALIAS = { 형소법:'형사소송법', 민소법:'민사소송법', 민집법:'민사집행법', 헌재법:'헌법재판소법', 행소법:'행정소송법', 행심법:'행정심판법', 국배법:'국가배상법', 주임법:'주택임대차보호법' };
+function parseQuery(raw){
+  var q = raw.trim().replace(/\s+/g, ' ');
+  var m = q.match(/^([가-힣 ]*?(?:법|법률|령|규칙))\s*제?\s*(\d+)\s*조?(?:\s*의\s*(\d+))?$/);
+  if(m){
+    var law = m[1].replace(/\s+/g, ''); law = LAW_ALIAS[law] || law;
+    var art = m[2] + (m[3] ? '의' + m[3] : '');
+    // 본문에서는 「제401조」 뒤에 숫자나 「의」가 바로 붙지 않은 것만 (제401조의2 는 다른 조문)
+    return { kind:'law', law:law, art:art, token:law + '#' + art,
+      re:new RegExp('제\\s?' + m[2] + '\\s?조' + (m[3] ? '\\s?의\\s?' + m[3] + '(?!\\d)' : '(?!\\s?의\\s?\\d)(?!\\d)')),
+      label:m[1].trim() + ' 제' + m[2] + '조' + (m[3] ? '의' + m[3] : ''), terms:['제' + m[2] + '조' + (m[3] ? '의' + m[3] : '')] };
+  }
+  m = q.replace(/\s/g, '').match(/^((?:19|20)?\d{2})(헌[가-힣]|[가-힣]{1,2})(\d{1,6})$/);
+  if(m) return { kind:'case', token:m[1] + m[2] + m[3], terms:[m[1] + m[2] + m[3]], label:m[1] + m[2] + m[3] };
+  var terms = q.toLowerCase().split(' ').filter(function(t){ return t; });
+  return { kind:'text', terms:terms, label:q };
+}
+function hasAll(low, terms){
+  for(var i = 0; i < terms.length; i++) if(low.indexOf(terms[i]) < 0) return false;
+  return true;
+}
+// 본문 글 판단 — 조문 찾기는 법 이름이 같은 글에 있거나 그 과목의 기본 법일 때만
+function textHit(text, P, defLaw){
+  if(P.kind === 'law'){
+    if(!P.re.test(text)) return false;
+    return defLaw === P.law || text.replace(/\s/g, '').indexOf(P.law) > -1;
+  }
+  if(P.kind === 'case') return text.replace(/\s/g, '').indexOf(P.token) > -1;
+  return hasAll(text.toLowerCase(), P.terms);
+}
+function snippet(text, P, width){
+  width = width || 110;
+  var low = text.toLowerCase(), at = -1, i;
+  if(P.kind === 'law'){ var m = P.re.exec(text); at = m ? m.index : -1; }
+  else for(i = 0; i < P.terms.length && at < 0; i++) at = low.indexOf(P.terms[i]);
+  var from = Math.max(0, (at < 0 ? 0 : at) - Math.floor(width / 3));
+  var cut = text.slice(from, from + width);
+  return (from > 0 ? '…' : '') + paint(cut, P) + (from + width < text.length ? '…' : '');
+}
+function reEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function paint(text, P){
+  var safe = esc(text);
+  var pats = P.kind === 'law' ? [P.re.source] : P.terms.map(function(t){ return reEsc(esc(t)); });
+  try { return safe.replace(new RegExp('(' + pats.join('|') + ')', 'gi'), '<mark>$1</mark>'); } catch(e){ return safe; }
+}
+
+// ── 앱별 찾기 ───────────────────────────────────────────
+function trackOK(t){ return st.track === 'all' || st.track === t; }
+
+function searchMCQ(P){
+  var areas = MCQ_AREAS.filter(trackOK);
+  return Promise.all(areas.map(function(a){ return getJSON('/MCQ/data/search/' + encodeURIComponent(a) + '.json'); })).then(function(list){
+    var hits = [];
+    list.forEach(function(d){
+      d.rows.forEach(function(r){
+        var ok;
+        if(P.kind === 'law') ok = (' ' + r[3] + ' ').indexOf(' ' + P.token + ' ') > -1;
+        else if(P.kind === 'case') ok = r[3].indexOf(P.token) > -1 || r[2].replace(/\s/g, '').indexOf(P.token) > -1;
+        else ok = hasAll(r[2].toLowerCase(), P.terms);
+        if(ok) hits.push({ file:d.files[r[0]][0], label:d.files[r[0]][1], id:r[1], text:r[2] });
+      });
+    });
+    return { key:'mcq', title:'선택형', hits:hits, render:renderMCQ,
+      note:P.kind === 'text' ? '문제와 선지 글에서 찾음' : '해설에 나온 ' + (P.kind === 'law' ? '조문' : '판례 번호') + '까지 찾음' };
+  });
+}
+function renderMCQ(h, P){
+  var body = h.text.replace('§', '\n\n');
+  var d = document.createElement('div'); d.className = 'it';
+  d.innerHTML = '<div class="k"><span>' + esc(h.label) + ' · ' + esc(h.id) + '</span><i>펼치기</i></div>'
+    + '<div class="s">' + snippet(body.replace(/\n/g, ' '), P.kind === 'text' ? P : { kind:'text', terms:P.terms }, 130) + '</div>';
+  var open = false;
+  d.addEventListener('click', function(e){
+    if(e.target.closest('.full,.btn,.ans,.exp')) return;
+    open = !open;
+    var old = d.querySelector('.box'); if(old) old.remove();
+    d.querySelector('.k i').textContent = open ? '접기' : '펼치기';
+    if(!open) return;
+    var box = document.createElement('div'); box.className = 'box';
+    box.innerHTML = '<div class="full">' + paint(body, P.kind === 'text' ? P : { kind:'text', terms:P.terms }) + '</div>'
+      + '<button class="btn" type="button">정답·해설 보기</button>';
+    d.appendChild(box);
+    box.querySelector('.btn').addEventListener('click', function(){
+      var b = this; b.disabled = true; b.textContent = '받는 중…';
+      getJSON('/MCQ/data/' + encodeURIComponent(h.file)).then(function(rows){
+        var r = rows.filter(function(x){ return x[0] === h.id; })[0];
+        if(!r){ b.textContent = '이 문항을 찾지 못했음(색인이 옛것일 수 있음)'; return; }
+        var ans = r[2] === true ? 'O' : r[2] === false ? 'X' : String(r[2]);
+        var out = document.createElement('div');
+        out.innerHTML = '<div class="ans">정답 <b>' + esc(ans) + '</b></div><div class="exp">' + paint(String(r[3] || '해설 없음'), P) + '</div>';
+        b.replaceWith(out);
+      }).catch(function(){ b.disabled = false; b.textContent = '받지 못했음 · 다시'; });
+    });
+  });
+  return d;
+}
+
+function issueMaps(app, subj){
+  return getJSON('/' + app + '/data/issues_' + encodeURIComponent(subj) + '.json').then(function(d){
+    var m = {}; (d.issues || []).forEach(function(i){ m[i.id] = i; }); return m;
+  }).catch(function(){ return {}; });
+}
+function searchCASE(P){
+  var subs = CASE_SUBJ.filter(function(s){ return st.track === 'all' || s[1] === st.track; });
+  return Promise.all(subs.map(function(s){
+    return Promise.all([getJSON('/CASE_Practice/data/' + encodeURIComponent(s[0]) + '/index.json'), issueMaps('CASE_Practice', s[0])]).then(function(x){
+      var exams = Array.isArray(x[0]) ? x[0] : (x[0].exams || []), im = x[1], hits = [];
+      exams.forEach(function(e){
+        var ids = arr(e.issueIds), issues = ids.map(function(i){ return im[i]; }).filter(Boolean);
+        var groups = arr(e.groups), found = false;
+        // 설문(문 단위)에서 먼저 찾는다 — 그 설문으로 바로 들어가게
+        if(groups.length && typeof groups[0] === 'object') groups.forEach(function(g){
+          var t = (g.questions || []).map(function(qq){ return qq.ask || ''; }).join(' / ');
+          if(t && textHit(t, P, '')){ found = true;
+            hits.push({ href:'/CASE_Practice/?exam=' + encodeURIComponent(e.id) + '&group=' + encodeURIComponent(g.key),
+              k:s[0] + ' · ' + e.label + ' · ' + (g.label || g.key) + (g.points ? ' (' + g.points + '점)' : ''), text:t }); }
+        });
+        if(found) return;
+        var parts = [flat(arr(e.subFields).length ? arr(e.subFields) : e.subFields), e.factSummary || '', flat(e.questions),
+          issues.map(function(i){ return i.label + ' ' + (i.aliases || []).join(' '); }).join(' · ')];
+        var aux = issues.map(function(i){ return (i.statutes || []).join(' ') + ' ' + (i.cases || []).join(' '); }).join(' ');
+        var hitPart = parts.filter(function(t){ return t && textHit(t, P, ''); })[0];
+        if(!hitPart && P.kind === 'text' && hasAll((e.label + ' ' + parts.join(' ')).toLowerCase(), P.terms)) hitPart = parts.join(' · ');
+        if(!hitPart && P.kind !== 'text' && textHit(aux, P, '')) hitPart = '같은 쟁점의 회차 · 이 ' + (P.kind === 'law' ? '조문' : '판례') + '이 딸린 쟁점: '
+          + issues.filter(function(i){ return textHit((i.statutes || []).join(' ') + ' ' + (i.cases || []).join(' '), P, ''); }).map(function(i){ return i.label; }).join(' · ');
+        if(hitPart) hits.push({ href:'/CASE_Practice/?exam=' + encodeURIComponent(e.id), k:s[0] + ' · ' + e.label, text:hitPart });
+      });
+      return hits;
+    });
+  })).then(function(l){
+    return { key:'case', title:'사례형', hits:[].concat.apply([], l), render:renderLink, note:'설문·사실관계 요약·쟁점 이름에서 찾음(문제 전문은 아님)' };
+  });
+}
+function searchREC(P){
+  var subs = REC_SUBJ.filter(function(s){ return trackOK(s[1]); });
+  return Promise.all(subs.map(function(s){
+    return Promise.all([getJSON('/RECORD_Practice/data/' + encodeURIComponent(s[0]) + '/index.json'), issueMaps('RECORD_Practice', s[0])]).then(function(x){
+      var exams = Array.isArray(x[0]) ? x[0] : (x[0].exams || []), im = x[1], hits = [];
+      exams.forEach(function(e){
+        var issues = arr(e.issueIds).map(function(i){ return im[i]; }).filter(Boolean);
+        var t = [e.label, flat(e.tasks && arr(e.tasks).length ? arr(e.tasks) : e.tasks),
+          issues.map(function(i){ return i.label + ' ' + (i.aliases || []).join(' '); }).join(' · ')].join(' · ');
+        if(textHit(t, P, '')) hits.push({ href:'/RECORD_Practice/?exam=' + encodeURIComponent(e.id), k:s[0] + ' · ' + e.label,
+          text:issues.map(function(i){ return i.label; }).join(' · ') || t });
+      });
+      return hits;
+    });
+  })).then(function(l){
+    return { key:'rec', title:'기록형', hits:[].concat.apply([], l), render:renderLink, note:'회차 이름·서면 종류·쟁점 이름에서 찾음(기록 전문은 아님)' };
+  });
+}
+function renderLink(h, P){
+  var a = document.createElement('a'); a.className = 'it'; a.href = h.href;
+  a.innerHTML = '<div class="k"><span>' + esc(h.k) + '</span><i>열기 ›</i></div><div class="s">' + snippet(h.text, P, 150) + '</div>';
+  return a;
+}
+
+var LINE_RE = /<div class="cs-(?:h|li|ans-in)[^"]*"[^>]*>[\s\S]*?<\/div>/g;
+function strip(s){ return (s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim(); }
+var NOTE_IDX = {};
+function noteIndex(set){
+  if(NOTE_IDX[set[0]]) return Promise.resolve(NOTE_IDX[set[0]]);
+  return getScript(set[2], set[3]).then(function(rows){
+    var idx = (rows || []).map(function(r){
+      return { id:r[0], title:r[1] || '', lines:((r[2] || '').match(LINE_RE) || []).map(strip).filter(Boolean) };
+    });
+    NOTE_IDX[set[0]] = idx; return idx;
+  });
+}
+function searchNOTE(P){
+  var sets = NOTE_SETS.filter(function(s){ return st.track === 'all' || s[1] === st.track; });
+  return Promise.all(sets.map(function(s){
+    return noteIndex(s).then(function(idx){
+      var hits = [];
+      idx.forEach(function(u){
+        var got = u.lines.filter(function(l){ return textHit(l, P, s[4]); });
+        var inTitle = P.kind === 'text' && hasAll(u.title.toLowerCase(), P.terms);
+        // 낱말을 여럿 넣었으면 한 줄에 다 없어도 한 단원 안에 다 있으면 찾은 것으로 친다 — 그때는 낱말이 든 줄을 보여 준다
+        if(!got.length && !inTitle && P.kind === 'text' && P.terms.length > 1){
+          if(u.low == null) u.low = (u.title + '\n' + u.lines.join('\n')).toLowerCase();
+          if(hasAll(u.low, P.terms)){
+            got = u.lines.map(function(l){ var low = l.toLowerCase(); return [l, P.terms.filter(function(t){ return low.indexOf(t) > -1; }).length]; })
+              .filter(function(x){ return x[1]; }).sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return x[0]; });
+          }
+        }
+        if(!got.length && !inTitle) return;
+        hits.push({ href:'/Core_Notes/#/' + encodeURIComponent(s[0]) + '/' + encodeURIComponent(u.id),
+          k:(NOTE_NAME[s[0]] || s[0]) + ' · ' + u.title, n:got.length, lines:got.slice(0, 3), title:u.title });
+      });
+      return hits;
+    }).catch(function(){ return []; });
+  })).then(function(l){
+    return { key:'note', title:'암기장', hits:[].concat.apply([], l), render:renderNote, note:'교재 본문 줄에서 찾음 · 단원을 누르면 그 단원이 열림' };
+  });
+}
+function renderNote(h, P){
+  var a = document.createElement('a'); a.className = 'it'; a.href = h.href;
+  a.innerHTML = '<div class="k"><span>' + esc(h.k) + '</span><i>' + (h.n ? h.n + '줄 ›' : '단원 제목 ›') + '</i></div>'
+    + h.lines.map(function(l){ return '<div class="s sub">' + snippet(l, P, 120) + '</div>'; }).join('');
+  return a;
+}
+
+// ── 화면 ───────────────────────────────────────────────
+function chips(box, list, key){
+  box.innerHTML = '';
+  list.forEach(function(c){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (st[key] === c[0] ? ' on' : ''); b.textContent = c[1];
+    b.addEventListener('click', function(){ st[key] = c[0]; chips(box, list, key); if(st.q) run(true); });
+    box.appendChild(b);
+  });
+}
+function section(res, P){
+  var sec = document.createElement('div'); sec.className = 'sec';
+  sec.innerHTML = '<h2>' + res.title + ' <span>' + res.hits.length.toLocaleString() + '건 · ' + esc(res.note) + '</span></h2>';
+  if(!res.hits.length){ var e = document.createElement('div'); e.className = 'empty'; e.textContent = '찾은 것이 없음'; sec.appendChild(e); return sec; }
+  var shown = 0, more = null;
+  function add(){
+    var end = Math.min(res.hits.length, shown + PAGE);
+    for(; shown < end; shown++) sec.insertBefore(res.render(res.hits[shown], P), more);
+    if(shown >= res.hits.length){ if(more) more.remove(); }
+    else more.textContent = '더 보기 (' + (res.hits.length - shown).toLocaleString() + '건 남음)';
+  }
+  more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.addEventListener('click', add);
+  sec.appendChild(more); add();
+  return sec;
+}
+function run(replace){
+  var q = st.q, out = $('out'), note = $('note'), my = ++runNo;
+  var url = location.pathname + (q ? '?q=' + encodeURIComponent(q) + (st.scope !== 'all' ? '&in=' + st.scope : '') + (st.track !== 'all' ? '&t=' + encodeURIComponent(st.track) : '') : '');
+  try { history.replaceState(history.state, '', url); } catch(e){}
+  out.innerHTML = '';
+  if(!q){ note.hidden = true; $('hint').hidden = false; return; }
+  var P = parseQuery(q);
+  if(P.kind === 'text' && P.terms.join('').length < 2){ note.hidden = false; note.textContent = '두 글자 이상 넣어 줘.'; return; }
+  $('hint').hidden = true; note.hidden = false;
+  var jobs = [];
+  if(st.scope === 'all' || st.scope === 'mcq') jobs.push(searchMCQ);
+  if(st.scope === 'all' || st.scope === 'case') jobs.push(searchCASE);
+  if(st.scope === 'all' || st.scope === 'rec') jobs.push(searchREC);
+  if(st.scope === 'all' || st.scope === 'note') jobs.push(searchNOTE);
+  var done = 0, total = 0, slots = jobs.map(function(){ var d = document.createElement('div'); out.appendChild(d); return d; });
+  var head = P.kind === 'law' ? '조문 「' + P.label + '」' : P.kind === 'case' ? '판례 번호 「' + P.label + '」' : '「' + P.label + '」';
+  note.textContent = head + ' 찾는 중… (처음에는 자료를 받느라 조금 걸림)';
+  jobs.forEach(function(job, i){
+    job(P).then(function(res){
+      if(my !== runNo) return;
+      slots[i].appendChild(section(res, P)); total += res.hits.length;
+    }).catch(function(){
+      if(my !== runNo) return;
+      slots[i].innerHTML = '<div class="sec"><div class="empty">자료를 받지 못했음. 인터넷 연결을 확인하고 다시 찾아 줘.</div></div>';
+    }).then(function(){
+      if(my !== runNo) return;
+      if(++done === jobs.length) note.textContent = head + ' · 모두 ' + total.toLocaleString() + '건';
+    });
+  });
+}
+
+$('form').addEventListener('submit', function(e){ e.preventDefault(); st.q = $('q').value.trim(); $('q').blur(); run(); });
+$('hint').addEventListener('click', function(e){ if(e.target.tagName === 'B'){ $('q').value = e.target.textContent.replace(/\(.*$/, ''); st.q = $('q').value; run(); } });
+$('back').addEventListener('click', function(){
+  if(document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back();
+  else location.href = '/';
+});
+(function boot(){
+  var u = new URLSearchParams(location.search);
+  st.q = (u.get('q') || '').trim();
+  if(SCOPES.some(function(s){ return s[0] === u.get('in'); })) st.scope = u.get('in');
+  if(TRACKS.some(function(s){ return s[0] === u.get('t'); })) st.track = u.get('t');
+  chips($('scope'), SCOPES, 'scope'); chips($('track'), TRACKS, 'track');
+  $('q').value = st.q;
+  if(st.q) run(); else if(!('ontouchstart' in window)) $('q').focus();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+})();
+</script>
+<script src="/feedback.js?v=4" defer data-app="HUB"></script>
+</body>
+</html>
