@@ -181,6 +181,13 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
 .meter{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:var(--bd2);margin-left:8px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--gold)}
 @media(max-width:520px){.meter{display:none}}
+/* 오늘 · 선택형 현황 (dashboard.js) */
+.dbar{height:8px;border-radius:4px;background:var(--bd2);margin-top:12px;overflow:hidden}
+.dbar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.dset{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--tx3)}
+.dset input{font:inherit;font-size:13px;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;height:32px}
+.dset input[type=number]{width:76px}
+@media(max-width:639px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px 8px}.stat .n{font-size:16px}.stat .l{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -219,6 +226,14 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
 
   <div class="wrap">
     <div class="card">
+      <div class="title">오늘</div>
+      <div id="today"><div class="muted">집계 중...</div></div>
+    </div>
+    <div class="card">
+      <div class="title">선택형 현황</div>
+      <div id="mcqDash"><div class="muted">집계 중...</div></div>
+    </div>
+    <div class="card">
       <div class="title">점수판 · 주간 실전 세트</div>
       <div id="score"></div>
     </div>
@@ -230,6 +245,7 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
   </div>
 </div>
 
+<script src="/dashboard.js?v=1"></script>
 <script>
 'use strict';
 
@@ -320,6 +336,13 @@ function renderPick(uid){
   sceneDesc.hidden = false;
   // uid 가 없을 수 있다 — 저장소가 막혀 이름을 못 읽은 경우다. 「 님」이 뜨지 않게 한다.
   sceneDesc.textContent = uid ? (uid + ' 님 · 학습할 유형을 고르세요') : '학습할 유형을 고르세요';
+  // 시험까지 남은 날(dashboard.js 「오늘」 카드와 같은 날짜)
+  try{
+    const dd = JSON.parse(localStorage.getItem('lawhub_dday') || 'null') || '2027-01-12';
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    const left = Math.round((new Date(dd + 'T00:00:00') - t0) / 86400000);
+    if(left >= 0) sceneDesc.textContent += ' · ' + (left ? 'D-' + left : 'D-DAY');
+  }catch(e){}
   sceneCard.textContent = '';
   for(const a of APPS){
     const node = a.off ? el('div','pick off') : document.createElement('a');
@@ -330,7 +353,7 @@ function renderPick(uid){
     node.appendChild(el('div','d', a.desc));
     sceneCard.appendChild(node);
   }
-  const more = el('button','glass-btn','점수판 · 학습 현황 보기');
+  const more = el('button','glass-btn','오늘 · 점수판 · 학습 현황 보기');
   more.style.marginTop = '6px';
   more.addEventListener('click', ()=>{ showScene('hub'); pushDash(); });
   sceneCard.appendChild(more);
@@ -527,7 +550,7 @@ function renderScore(){
   t2.appendChild(b2); box.appendChild(t2);
 }
 // 다른 앱에서 풀고 돌아오면 점수가 바로 보이게 다시 그린다
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderScore(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ renderScore(); if(window.HubDash && !hub.hidden) HubDash.render(); } });
 window.addEventListener('pageshow', renderScore);
 
 userBtn.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.logout(); else { setUser(null); boot(); } });
@@ -587,6 +610,7 @@ async function boot(){
   userBtn.hidden = false;
   renderDashboard(records);
   renderScore();
+  if(window.HubDash) HubDash.render();
   renderPick(uid);   // 로그인 상태의 첫 화면은 앱 선택
   if(location.hash === '#score') showScene('hub');   // 세트를 풀고 돌아오는 길은 점수판으로
 }
@@ -625,6 +649,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 <script src="/feedback.js?v=4" defer data-app="HUB"></script>
-<script src="/install-guide.js?v=7" defer></script>
+<script src="/install-guide.js?v=8" defer></script>
 </body>
 </html>

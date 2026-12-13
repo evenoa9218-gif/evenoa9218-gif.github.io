@@ -14,11 +14,11 @@
   // 앱별 기능 — 사용 설명서. 한 줄씩 짧게(12-09 사용자: 길면 안 읽힘).
   var APPS = [
     { href:'/', icon:'/apple-touch-icon.png', name:'변시대비', desc:'허브', feats:[
-      '네 앱으로 들어가는 입구', '주간 실전 세트 · 점수판 · 학습 현황', '아이디 하나로 모든 기기에서 이어 하기' ]},
+      '네 앱으로 들어가는 입구', 'D-day·하루 목표 · 선택형 회독·정답률·약점 단원', '주간 실전 세트 · 점수판', '아이디 하나로 모든 기기에서 이어 하기' ]},
     { href:'/Core_Notes/', icon:'/Core_Notes/apple-touch-icon.png', name:'암기장', desc:'개념 암기', feats:[
-      '과목별 교재 읽기 · 회독 기록', '모름·중요 표시와 O·X·빈칸 확인', '형광펜 필기 · 오늘 복습' ]},
+      '과목별 교재 읽기 · 회독 기록', '모름·중요 표시와 O·X·빈칸 확인', '형광펜 필기 · 오늘 복습 · 모름 줄 간격 복습' ]},
     { href:'/MCQ/', icon:'/MCQ/apple-touch-icon.png', name:'선택형', desc:'객관식 기출', feats:[
-      '변시·모의 기출을 O·X 또는 5지선다로', '헷갈림 표시 · 오답 모아 풀기', '오답 노트 PDF' ]},
+      '변시·모의 기출을 O·X 또는 5지선다로', '오늘의 복습(틀린 문제를 1·3·7·21일 뒤에 다시)', '헷갈림 표시 · 오답 모아 풀기 · 오답 노트 PDF' ]},
     { href:'/CASE_Practice/', icon:'/CASE_Practice/apple-touch-icon.png', name:'사례형', desc:'답안 작성', feats:[
       '기출 사례 풀고 답안 쓰기', 'AI 채점 · 빠진 쟁점 확인', '쟁점별 풀기 · 사례집 보기' ]},
     { href:'/RECORD_Practice/', icon:'/RECORD_Practice/apple-touch-icon.png', name:'기록형', desc:'서면 작성', feats:[
