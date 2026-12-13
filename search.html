@@ -12,6 +12,7 @@
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>통합 검색 · 변시대비</title>
 <script src="/auth.js?v=4"></script>
+<script src="/prefs.js?v=1"></script>
 <script>
 (function(){
   var t = localStorage.getItem('lawhub_theme') || localStorage.getItem('cp_theme') || 'light';
@@ -39,7 +40,7 @@ body{margin:0;background:var(--bg);color:var(--tx);
 .hd h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;flex:1}
 .back{background:rgba(255,255,255,.1);color:#e8f2fb;border:1px solid rgba(255,255,255,.28);border-radius:9px;
   padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-.wrap{max-width:860px;margin:0 auto;padding:14px}
+.wrap{max-width:860px;margin:0 auto;padding:14px;zoom:var(--law-fs,1)}
 .qrow{display:flex;gap:8px}
 .q{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--bd);border-radius:11px;
   background:var(--sf);color:var(--tx);outline:none}
@@ -80,6 +81,7 @@ mark{background:var(--mark);color:var(--markTx);border-radius:3px;padding:0 1px}
 <div class="hd">
   <button class="back" id="back" type="button">‹ 뒤로</button>
   <h1>통합 검색</h1>
+  <button class="back" type="button" title="화면 설정 · 글자 크기·화면" onclick="window.LawPrefs&&LawPrefs.open()">가</button>
 </div>
 <div class="wrap">
   <form class="qrow" id="form" autocomplete="off">
