@@ -12,7 +12,9 @@
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>통합 검색 · 변시대비</title>
 <script src="/auth.js?v=4"></script>
-<script src="/prefs.js?v=1"></script>
+<script src="/prefs.js?v=2"></script>
+<script src="/lawgo.js?v=1"></script>
+<script>window.addEventListener('lawgo-ready', function(){ var b = document.getElementById('lawgoRow'); if(b) b.hidden = false; });</script>
 <script>
 (function(){
   var t = localStorage.getItem('lawhub_theme') || localStorage.getItem('cp_theme') || 'light';
@@ -91,6 +93,7 @@ mark{background:var(--mark);color:var(--markTx);border-radius:3px;padding:0 1px}
   <div class="chips c5" id="scope"></div>
   <div class="chips c4" id="track"></div>
   <div class="hint" id="hint">예: <b>표현대리</b> · <b>상법 제401조</b> · <b>2003다64688</b> · <b>대표권 남용 선의</b>(띄어 쓰면 모두 든 것만)</div>
+  <div class="hint" id="lawgoRow" hidden style="margin-top:6px"><button type="button" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--bd,#b4d0e8);background:transparent;color:var(--tx2,#3a5878);font:600 13px inherit;cursor:pointer" onclick="window.LawGo&&LawGo.open(document.getElementById('q').value.trim())">법제처에서 현행 조문·판례 원문 찾기</button></div>
   <div class="note" id="note" hidden></div>
   <div id="out"></div>
 </div>
