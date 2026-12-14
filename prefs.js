@@ -140,6 +140,10 @@
       h += row('인터넷 없이 쓰기 · 자료 미리 받기', P.map(function(p){ return [p.name, p.name + (done[APP + '|' + p.name] ? ' ✓' : '')]; }), '', 'pack', Math.min(P.length, 3));
       h += '<div class="lp-n" id="lp-say">과목을 누르면 그 자료를 모두 받아 둠(와이파이 권장). 한 번 받아 두면 인터넷이 없어도 문제가 열림. 채점·기록 저장은 인터넷이 있어야 함.</div>';
     } else if(APP === 'NOTES') h += '<div class="lp-n">암기장 자료는 암기장 설정의 「오프라인 준비」로 받음.</div>';
+    if(window.LawGo && LawGo.on()){
+      h += '<div class="lp-l">법령·판례 원문</div><div class="lp-g"><button type="button" class="lp-b" data-k="lawgo">법령·판례 찾기</button></div>'
+        + '<div class="lp-n">법제처 국가법령정보의 현행 조문·판례를 찾아봄. 글에서 점선 밑줄이 그어진 조문·판례 번호를 눌러도 열림.</div>';
+    }
     h += '</div>';
     box.innerHTML = h;
   }
@@ -152,6 +156,7 @@
       var b = e.target.closest('[data-k]'); if(!b) return;
       var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
       if(k === 'close') return close();
+      if(k === 'lawgo'){ close(); return setTimeout(function(){ if(window.LawGo) LawGo.open(); }, 60); }   // 뒤로 가기 한 칸이 물러난 뒤에 연다
       if(k === 'fs'){ put('law_fs', v); applyFs(); draw(); }
       if(k === 'theme'){ setMode(v); draw(); }
       if(k === 'pack'){

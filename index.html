@@ -17,7 +17,9 @@
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>변호사시험 대비.zip</title>
 <script src="/auth.js?v=4"></script>
-<script src="/prefs.js?v=1"></script>
+<script src="/prefs.js?v=2"></script>
+<script src="/lawgo.js?v=1"></script>
+<script>window.addEventListener('lawgo-ready', function(){ var b = document.getElementById('lawgoBtn'); if(b) b.hidden = false; });</script>
 <script src="core/store.js"></script>
 <script>
 // 테마: 허브는 lawhub_theme을 쓰되, 없으면 CASE_Practice의 cp_theme을 물려받는다.
@@ -225,6 +227,7 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
       <button class="btn ghost" id="prefsBtn" title="화면 설정 · 글자 크기·화면" style="font-weight:700" onclick="window.LawPrefs&&LawPrefs.open()">가</button>
       <button class="btn ghost" id="themeBtn" title="테마 전환">🌙</button>
       <a class="btn ghost" href="/search.html" style="text-decoration:none">검색</a>
+      <button class="btn ghost" id="lawgoBtn" hidden title="법제처 국가법령정보 — 현행 조문·판례 원문 찾기" onclick="window.LawGo&&LawGo.open()">법령·판례</button>
       <button class="btn ghost" id="acctBtn" title="비밀번호 변경·로그아웃">내 계정</button>
       <button class="btn ghost" id="userBtn" hidden>로그아웃</button>
     </div>
@@ -671,6 +674,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 <script src="/feedback.js?v=4" defer data-app="HUB"></script>
-<script src="/install-guide.js?v=10" defer></script>
+<script src="/install-guide.js?v=11" defer></script>
 </body>
 </html>
