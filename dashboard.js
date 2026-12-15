@@ -183,8 +183,19 @@
     var uid = window.LawAuth && LawAuth.uid;
     if (!uid) return Promise.resolve();
     if (busy) return busy;
-    busy = fetch(FB + '/users/' + safeId(uid) + '/stats.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (S) {
+    var get = function (root) { return fetch(FB + '/' + root + 'users/' + safeId(uid) + '/stats.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    // 형사·공법 화면은 진도·오답·헷갈림을 제 자리(criminal/·public/)에 적는다. 날짜 기록·요약만 users/ 에 있다 — 셋을 합쳐 읽는다.
+    busy = Promise.all([get(''), get('criminal/'), get('public/')])
+      .then(function (A) {
+        var S = A[0];
+        [A[1], A[2]].forEach(function (N) {
+          if (!N) return; S = S || {};
+          Object.keys(N).forEach(function (mid) {
+            var M = N[mid]; if (!M || typeof M !== 'object') return;
+            var T = S[mid] = S[mid] || {};
+            Object.keys(M).forEach(function (k) { if (/^(prog|wrong|marked|chmark)_\d+$/.test(k)) T[k] = M[k]; });
+          });
+        });
         busy = null;
         if (!S) {     // 서버를 못 읽으면 이 기기에 남은 요약의 과목 이름으로라도 그린다
           S = {}; Object.keys(ls('mcq_sum_' + uid, {}) || {}).forEach(function (k) { S[k.split('|')[0]] = {}; });
