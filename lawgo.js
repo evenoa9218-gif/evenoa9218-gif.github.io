@@ -7,7 +7,8 @@
  *     · 단추·링크·입력 칸·누르면 다른 일이 일어나는 곳(cursor:pointer)의 글은 건드리지 않는다.
  *     · 법 이름 없이 「제548조」만 적힌 것은 같은 묶음에서 바로 앞에 나온 법의 조문으로 보고, 창에 그렇게 밝힌다(법 이름을 고쳐 다시 찾을 수 있다).
  *       앞에 나온 법이 없으면 밑줄을 긋지 않는다. 「구 민법」처럼 옛 법을 든 것도 긋지 않는다(현행 조문을 보여 주면 틀리므로).
- *  2) LawGo.open() — 찾기 창(조문·판례 번호·낱말·상황·용어). 화면 설정 창(/prefs.js)과 통합 검색에서 연다.
+ *  2) LawGo.open() — 찾기 창(조문·판례 번호·낱말·상황·용어). 화면 오른쪽 아래에 늘 떠 있는 「법」 단추(의견 단추 바로 위), 화면 설정 창(/prefs.js), 통합 검색에서 연다.
+ *     글에 적혀 있지 않은 조문·판례도 여기서 바로 찾는다. 최근에 본 조문·판례는 찾기 창 첫 화면에 남는다(기기에만, lawgo_recent).
  *  3) LawGo.article({ law, no, branch, since }) · LawGo.prec({ caseNo }) — 앱이 직접 부른다.
  *     since('YYYY-MM-DD')를 주면 그날 조문과 지금 조문을 견준다(선택형 〔개정 확인〕).
  *  4) LawGo.call(tool, args) → Promise<{ ok, data | error }> — 워커가 받는 법제처 조회 도구를 그대로 부른다.
@@ -266,6 +267,11 @@
       + '.lg-old{color:' + c.del + '}.lg-new{color:' + c.add + '}'
       + '.lg-k{color:' + c.sub + ';font-weight:700;font-size:12.5px}'
       + '.lg-kv{padding-left:12px;border-left:2px solid ' + c.bd + ';margin:4px 0}'
+      + '.lg-fab{position:fixed;right:14px;bottom:62px;z-index:2147482990;height:40px;min-width:40px;padding:0 13px;border-radius:20px;border:1px solid ' + c.bd + ';background:' + c.bg + ';color:' + c.on + ';'
+      + 'font:700 13.5px "Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;zoom:1;-webkit-tap-highlight-color:transparent}'
+      + '.lg-fab .s{display:none}@media(max-width:560px){.lg-fab{right:10px;width:40px;padding:0;opacity:.86}.lg-fab .l{display:none}.lg-fab .s{display:inline;font-size:15px}}'
+      + '@media print{.lg-fab,.lg-back{display:none!important}}'
+      + '.lg-rc{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}.lg-rc .lg-btn{justify-content:flex-start;padding:0 10px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:38px;font-weight:500}'
       + '::highlight(lawgo){text-decoration:underline dotted;text-decoration-color:' + (d ? '#7fb0cf' : '#5a8fc0') + ';text-underline-offset:3px}';
   }
   var pageStyle = null;
@@ -346,15 +352,31 @@
     }).join('');
   }
 
+  // 최근에 본 조문·판례 — 이 기기에만 적어 둔다
+  function recent(){ try { var a = JSON.parse(localStorage.getItem('lawgo_recent') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function remember(it){
+    try {
+      var key = JSON.stringify(it), a = recent().filter(function(x){ return JSON.stringify(x) !== key; });
+      a.unshift(it); localStorage.setItem('lawgo_recent', JSON.stringify(a.slice(0, 12)));
+    } catch(e){}
+  }
+  function recentHtml(){
+    var a = recent(); if(!a.length) return '';
+    return '<div class="lg-s">최근에 본 것</div><div class="lg-rc">' + a.map(function(x){
+      return x.caseNo ? '<button type="button" class="lg-btn" data-k="goprec" data-id="" data-v="' + esc(x.caseNo) + '">' + esc((x.court ? x.court + ' ' : '') + x.caseNo) + '</button>'
+        : '<button type="button" class="lg-btn" data-k="goart" data-law="' + esc(x.law) + '" data-no="' + esc(x.no) + '" data-br="' + esc(x.branch || '') + '">' + esc(x.law + ' ' + artLabel(x) + (x.title ? '(' + x.title + ')' : '')) + '</button>';
+    }).join('') + '</div>';
+  }
+
   var VIEW = {};
   VIEW.find = function(v, b, my){
     setTitle('법령·판례 찾기');
     var tabs = [['auto','조문·판례'], ['law','법령 이름'], ['prec','판례'], ['sit','상황으로'], ['term','용어']];
     var mode = v.mode || 'auto';
-    var ph = { auto:'민법 750 · 형소법 제312조 · 2018다248909', law:'법령 이름이나 그 일부 (예: 임대차)', prec:'판결문에 나오는 낱말 (예: 가동연한)', sit:'상황을 문장으로 (예: 집주인이 보증금을 안 돌려준다)', term:'낱말 하나 (예: 차임)' }[mode];
+    var ph = { auto:'민법 750 · 형소법 제312조 · 2018다248909 · 상법', law:'법령 이름이나 그 일부 (예: 임대차)', prec:'판결문에 나오는 낱말 (예: 가동연한)', sit:'상황을 문장으로 (예: 집주인이 보증금을 안 돌려준다)', term:'낱말 하나 (예: 차임)' }[mode];
     b.innerHTML = '<div class="lg-tabs">' + tabs.map(function(t){ return '<button type="button" class="lg-btn' + (t[0] === mode ? ' on' : '') + '" data-k="mode" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
       + '<form class="lg-f" data-k="search"><input class="lg-i" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(v.q || '') + '"><button class="lg-x" type="submit">찾기</button></form>'
-      + '<div id="lg-out">' + (v.html || '<div class="lg-n">법제처 국가법령정보의 현행 조문과 판례를 그대로 보여 줍니다. 화면의 글에서 점선 밑줄이 그어진 조문·판례 번호를 눌러도 열립니다.<br>헌법재판소 결정은 이 조회에 들어 있지 않습니다.</div>') + '</div>';
+      + '<div id="lg-out">' + (v.html || ((mode === 'auto' ? recentHtml() : '') + '<div class="lg-n">법 이름과 조 번호(민법 750), 사건번호(2018다248909)를 적으면 법제처 국가법령정보의 현행 조문·판례가 그대로 뜹니다. 법 이름만 적으면 그 법 안에서 조 번호나 낱말로 찾습니다.' + (subjectLaw() ? ' 조 번호만 적으면 이 과목의 법(' + esc(subjectLaw()) + ')에서 찾습니다.' : '') + '<br>화면의 글에서 점선 밑줄이 그어진 조문·판례 번호를 눌러도 열립니다. 헌법재판소 결정은 이 조회에 들어 있지 않습니다.</div>')) + '</div>';
     if(!v.html && !('ontouchstart' in window)){ try { b.querySelector('input').focus(); } catch(e){} }
   };
   function findOut(html){ var v = stack[stack.length - 1]; if(v && v.v === 'find'){ v.html = html; var o = document.getElementById('lg-out'); if(o) o.innerHTML = html; queueScan(); } }
@@ -367,6 +389,10 @@
     if(mode === 'auto'){
       var hits = scan(q.replace(/^([가-힣ㆍ· ]*[가-힣])\s+(\d+)(?:\s*의\s*(\d+))?$/, function(_, a, n, br){ return a + ' 제' + n + '조' + (br ? '의' + br : ''); }), {});
       if(hits.length){ var h = hits[0]; return h.type === 'art' ? show({ v:'art', law:h.law, no:h.no, branch:h.branch }) : show({ v:'prec', caseNo:h.caseNo, cc:h.cc }); }
+      var only = q.replace(/[「」]/g, '').replace(/\s+/g, ' ').trim(), num = /^(?:제\s?)?(\d{1,4})\s?조?(?:\s?의\s?(\d{1,3}))?$/.exec(only);
+      if(num && subjectLaw()) return show({ v:'art', law:subjectLaw(), no:+num[1], branch:num[2] ? String(+num[2]) : '', guess:'subj' });
+      if(num){ findOut('<div class="lg-n">어느 법의 제' + esc(num[1]) + '조인지 법 이름을 함께 적어 주세요(예: 민법 ' + esc(num[1]) + ').</div>'); return; }
+      if(ALIAS[only] || FULL.indexOf(only) > -1 || (/^[가-힣ㆍ· ]{1,40}(?:법|법률|시행령|시행규칙|규칙)$/.test(only) && !NOTLAW[only])) return show({ v:'lawhome', law:ALIAS[only] || only });
       findOut('<div class="lg-n">「민법 750」처럼 법 이름과 조 번호를 적거나 「2018다248909」처럼 사건번호를 적어 주세요. 낱말로 찾으려면 위에서 「법령 이름」「판례」「상황으로」를 고르면 됩니다.</div>');
       return;
     }
@@ -422,6 +448,7 @@
         + '<button type="button" class="lg-btn" data-k="lawhome" data-v="' + esc(d['법령명']) + '">이 법에서 찾기</button>'
         + '</div><div class="lg-n">법제처 국가법령정보의 현행 조문 그대로입니다. 「삭제」로 적힌 항은 효력이 없습니다.</div>';
       v.lawFull = d['법령명'];
+      remember({ law:d['법령명'], no:v.no, branch:v.branch || '', title:d['제목'] || '' });
       b.innerHTML = h; b.scrollTop = 0;
       var on = b.querySelector('.lg-hang.on'); if(on && on.scrollIntoView) try { on.scrollIntoView({ block:'center' }); } catch(e){}
     }).catch(function(e){ if(my === seq && box){ failed(e, linkArt(v.law, v.no, v.branch)); body().insertAdjacentHTML('afterbegin', form); } });
@@ -529,6 +556,7 @@
         stack[stack.length - 1] = { v:'plist', title:v.caseNo, rows:d['결과'], total:d['결과'].length, note:'같은 사건번호가 여러 법원에 있습니다. 법원과 선고일을 보고 고르세요.' };
         return render();
       }
+      remember({ caseNo:d['사건번호'] || v.caseNo, court:d['법원명'] || '' });
       v.d = d; v.text = d['판례내용'] || ''; v.cut = d['판례내용_잘림'] || null; v.precId = d.prec_id || v.precId; v.caseNo = d['사건번호'] || v.caseNo;
       drawPrec(v, b);
     }).catch(function(e){ if(my === seq && box) failed(e, linkPrec(v.caseNo)); });
@@ -631,8 +659,28 @@
       try { window.dispatchEvent(new CustomEvent('lawgo-ready')); } catch(e){}
     });
   }
+  // 늘 떠 있는 「법」 단추 — 의견 단추(/feedback.js) 바로 위에 선다. 의견 단추가 바닥 띠를 피해 올라가면 따라 올라간다.
+  var fab = null, fabT = 0;
+  function placeFab(){
+    fabT = 0; if(!fab) return;
+    var b = 14, r = null;
+    try { var h = document.getElementById('law-feedback'), f = h && h.shadowRoot && h.shadowRoot.querySelector('.fab'); if(f){ r = f.getBoundingClientRect(); if(r.width) b = Math.round(innerHeight - r.top) + 8; } } catch(e){}
+    fab.style.bottom = b + 'px';
+  }
+  function placeSoon(){ if(!fabT) fabT = setTimeout(placeFab, 260); }
+  function addFab(){
+    if(fab || !document.body) return;
+    fab = document.createElement('button'); fab.type = 'button'; fab.className = 'lg-fab'; fab.setAttribute('data-lawgo-off', '');
+    fab.title = '법령·판례 찾기 — 법제처 현행 조문·판례'; fab.setAttribute('aria-label', '법령·판례 찾기');
+    fab.innerHTML = '<span class="l">법령·판례</span><span class="s">법</span>';
+    fab.addEventListener('click', function(e){ e.stopPropagation(); show({ v:'find' }); });
+    document.body.appendChild(fab);
+    addEventListener('scroll', placeSoon, { passive:true, capture:true }); addEventListener('resize', placeSoon);
+    document.addEventListener('click', placeSoon, true);
+    setTimeout(placeFab, 900); setTimeout(placeFab, 2500);
+  }
   function start2(){
-    paintPage();
+    paintPage(); addFab();
     document.addEventListener('click', onClick);
     try { new MutationObserver(function(list){
       for(var i = 0; i < list.length; i++){ var t = list[i].target; if(t && t.id === 'lawgo-style') continue; return queueScan(); }
