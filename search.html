@@ -173,7 +173,10 @@ function parseQuery(raw){
       re:new RegExp('제\\s?' + m[2] + '\\s?조' + (m[3] ? '\\s?의\\s?' + m[3] + '(?!\\d)' : '(?!\\s?의\\s?\\d)(?!\\d)')),
       label:m[1].trim() + ' 제' + m[2] + '조' + (m[3] ? '의' + m[3] : ''), terms:['제' + m[2] + '조' + (m[3] ? '의' + m[3] : '')] };
   }
-  m = q.replace(/\s/g, '').match(/^((?:19|20)?\d{2})(헌[가-힣]|[가-힣]{1,2})(\d{1,6})$/);
+  // 「대법원 2003다64688」·「대판 2005. 3. 25. 2003다64688 판결」처럼 법원 이름·선고일·판결 같은 말이 붙어도 사건번호로 본다
+  var qc = q.replace(/\s/g, ''), cm = qc.match(/((?:19|20)?\d{2})(헌[가-힣]|[가-힣]{1,2})(\d{1,6})(?!\d)/);
+  if(cm && /^(?:대법원|대법|대판|대결|헌법재판소|헌재|전원합의체|전합|선고|판결|결정|자|[\d.,()\[\]])*$/.test(qc.replace(cm[0], ''))) qc = cm[0];
+  m = qc.match(/^((?:19|20)?\d{2})(헌[가-힣]|[가-힣]{1,2})(\d{1,6})$/);
   if(m) return { kind:'case', token:m[1] + m[2] + m[3], terms:[m[1] + m[2] + m[3]], label:m[1] + m[2] + m[3] };
   var terms = q.toLowerCase().split(' ').filter(function(t){ return t; });
   return { kind:'text', terms:terms, label:q };
