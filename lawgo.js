@@ -279,14 +279,30 @@
     if(!pageStyle){ pageStyle = document.createElement('style'); pageStyle.id = 'lawgo-style'; (document.head || document.documentElement).appendChild(pageStyle); }
     pageStyle.textContent = css();
   }
+  // 창이 history 에 넣은 한 칸(폰 「뒤로」로 창만 닫히게 하려는 것)이 물러날 때 나는 popstate 를 앱이 듣지 못하게 한다(2026-12-15).
+  // 전에는 앱의 뒤로 가기 처리가 그 popstate 를 「뒤로」로 알아듣고 풀던 문제 화면까지 닫았다. 창끼리는 __lawLayers 를 같이 쓴다.
+  var LS = window.__lawLayers || (window.__lawLayers = { st: [], un: 0, wait: [], t: 0 });
+  function lsDone(){ LS.un = 0; clearTimeout(LS.t); var w = LS.wait.splice(0); for(var i = 0; i < w.length; i++){ try { w[i](); } catch(e){} } }
+  window.addEventListener('popstate', function(e){
+    if(LS.un > 0){ e.stopImmediatePropagation(); if(--LS.un <= 0) lsDone(); return; }
+    if(pushed && LS.st[LS.st.length - 1] === 'lawgo'){ e.stopImmediatePropagation(); close(true); }
+  }, true);
+  function layerIn(state){
+    var go = function(){ if(!box || pushed) return; try { history.pushState(state, ''); pushed = true; LS.st.push('lawgo'); } catch(e){} };
+    if(LS.un > 0) LS.wait.push(go); else go();
+  }
+  function layerOut(fromPop){
+    if(!pushed) return;
+    pushed = false;
+    var i = LS.st.lastIndexOf('lawgo'); if(i >= 0) LS.st.splice(i, 1);
+    if(fromPop) return;
+    try { LS.un++; history.back(); clearTimeout(LS.t); LS.t = setTimeout(lsDone, 1200); } catch(e){ LS.un = Math.max(0, LS.un - 1); }
+  }
   function close(fromPop){
     if(!box) return;
     box.remove(); box = null; stack = [];
-    window.removeEventListener('popstate', onPop);
-    if(pushed && !fromPop){ pushed = false; try { history.back(); } catch(e){} }
-    pushed = false;
+    layerOut(fromPop);
   }
-  function onPop(){ close(true); }
   function show(view, replace){
     if(!box){
       paintPage();
@@ -295,8 +311,7 @@
       document.body.appendChild(box);
       box.addEventListener('click', onBoxClick);
       box.addEventListener('submit', function(e){ e.preventDefault(); var f = e.target; if(f && f.getAttribute('data-k')) act(f.getAttribute('data-k'), f); });
-      try { history.pushState({ lawGo:1 }, ''); pushed = true; } catch(e){}
-      window.addEventListener('popstate', onPop);
+      layerIn({ lawGo:1 });
       stack = [];
     }
     if(replace && stack.length) stack[stack.length - 1] = view; else stack.push(view);
