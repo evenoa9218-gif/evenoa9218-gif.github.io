@@ -8,6 +8,7 @@
  *   data-app      HUB · MCQ · CASE · RECORD · NOTES (워커가 이 목록만 받는다)
  *   data-button   "off" 면 단추를 안 띄운다 — 앱이 제 창구를 갖고 있을 때(MCQ).
  *                 그때는 window.LawFeedback.send({kind, text, ctx}) 로 글만 흘려보낸다.
+ *   window.LawFeedback.inbox()  「받은 답장」 창(확인한 답장까지 모두) — 단추를 숨긴 앱이 제 메뉴에서 열 때.
  *   data-bottom   단추를 바닥에서 얼마나 띄울지(px). 바닥에 다른 단추가 있는 화면용.
  *
  * ⚠ 통합사이트(허브 + 위성 앱 넷) 전용이다. 율리(법조윤리)는 별개 앱이라 여기에 섞지 않는다.
@@ -152,6 +153,20 @@
   }
   function watchReplies() {
     setTimeout(checkReplies, 1200);
+    setTimeout(refreshBell, 4000);
+    // 답장 알림이 오면 서비스워커가 알려 준다 — 쓰는 중이면 바로 카드를, 알림을 눌러 들어왔으면 「받은 답장」을 띄운다
+    try {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+        var m = e.data && e.data.fbReply;
+        if (m === 'open') openInbox(); else if (m === 'new') checkReplies(true);
+      });
+    } catch (e) {}
+    function byHash() {
+      if (location.hash !== '#fb-replies') return;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      openInbox();
+    }
+    byHash(); window.addEventListener('hashchange', byHash);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkReplies(); });
     window.addEventListener('focus', function () { checkReplies(); });
     window.addEventListener('pageshow', function () { checkReplies(); });
@@ -162,6 +177,164 @@
       else checkReplies();                                               // 90초 제한 안에서
     }, 5000);
   }
+  var LINK_CSS = '.more{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--bd)}' +
+    '.lk{border:0;background:none;padding:4px 0;color:var(--ac);font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}' +
+    '.lk:disabled{color:var(--tx2);text-decoration:none;cursor:default}';
+
+  // ── 답장 알림(웹 푸시) ─────────────────────────────────
+  // 앱을 닫아 두어도 답장이 오면 폰·PC 알림으로 알린다. 의견을 보낸 사람이 직접 켠다(브라우저가 권한을 묻는다).
+  // 허브의 서비스워커(/sw.js, 범위 /)에 구독을 걸고, 워커에는 이 브라우저의 표식(cid)·로그인 ID 와 함께 알린다.
+  // 공개키 — 비밀이 아니다(관리실과 같은 열쇠).
+  var VAPID = 'BDfVI4D_iwfsxRAMvkVUddxsU1yKK77MAW2m9qpGGnZDLiUPaJmxsXxfQyFTElab_nxVMMgMm8DeNaYb-gPS8fw';
+  var BELL_KEY = 'law_fb_bell';                  // 이 브라우저에서 답장 알림을 켠 표식(cid|uid)
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var uaStr = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(uaStr) || (/Macintosh/.test(uaStr) && navigator.maxTouchPoints > 1);
+  function keyBytes(b64) {
+    var s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4));
+    var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a;
+  }
+  function hubReg() {
+    return navigator.serviceWorker.getRegistration('/').then(function (reg) {
+      if (reg && new URL(reg.scope).pathname === '/') return reg;
+      return navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    }).then(function (reg) {
+      if (reg.active) return reg;
+      return new Promise(function (ok) {                    // 처음 깔리는 중이면 켜질 때까지 기다린다
+        var w = reg.installing || reg.waiting, n = 0;
+        var t = setInterval(function () { if (reg.active || ++n > 40) { clearInterval(t); ok(reg); } }, 250);
+        if (w) w.addEventListener('statechange', function () { if (reg.active) { clearInterval(t); ok(reg); } });
+      });
+    });
+  }
+  function tellBell(sub) {
+    var who = cidOf(true) + '|' + userId();
+    return fetch(ENDPOINT + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'reply', sub: sub.toJSON(), cid: cidOf(true), uid: userId() }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ('알림을 켜지 못했습니다 (' + r.status + ')'));
+        try { localStorage.setItem(BELL_KEY, who); } catch (e) {}
+        return j;
+      }); });
+  }
+  function bellOn() { try { return canPush && Notification.permission === 'granted' && !!localStorage.getItem(BELL_KEY); } catch (e) { return false; } }
+  function enableBell() {
+    if (!canPush) return Promise.reject(new Error(isIOS
+      ? '아이폰은 「홈 화면에 추가」로 만든 앱에서만 알림이 옵니다. 홈 화면 앱을 열어 다시 눌러 주세요.'
+      : '이 브라우저는 알림을 지원하지 않습니다.'));
+    return Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw new Error('알림 권한이 꺼져 있습니다. 기기 설정에서 이 앱의 알림을 허용해 주세요.');
+      return hubReg();
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID) });
+      });
+    }).then(tellBell);
+  }
+  // 이미 켠 기기는 로그인 ID 가 바뀌었을 때만 조용히 다시 알린다(권한을 새로 묻지 않는다).
+  function refreshBell() {
+    try {
+      if (!bellOn() || localStorage.getItem(BELL_KEY) === cidOf(false) + '|' + userId()) return;
+      hubReg().then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(function (s) { if (s) return tellBell(s); }).catch(function () {});
+    } catch (e) {}
+  }
+  // 「답장 오면 알림 받기」 단추 하나를 살린다 — 이미 켰으면 켜졌다고만 보여 준다.
+  function bellButton(b, note) {
+    if (!b) return;
+    if (bellOn()) { b.hidden = false; b.disabled = true; b.textContent = '🔔 답장 알림 켜짐'; return; }
+    if (!canPush && !isIOS) return;                          // 알림이 안 되는 브라우저에는 아예 안 보인다
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      b.disabled = true; b.textContent = '알림을 켜는 중…';
+      enableBell().then(function () { b.textContent = '🔔 답장 알림 켜짐'; if (note) note(''); })
+        .catch(function (e) {
+          b.disabled = false; b.textContent = '답장 오면 알림 받기';
+          if (note) note((e && e.message) || '알림을 켜지 못했습니다.'); else b.textContent = (e && e.message) || '알림을 켜지 못했습니다';
+        });
+    });
+  }
+
+  // ── 받은 답장 — 확인한 것까지 언제든 다시 본다 ─────────────
+  function openInbox() {
+    var old = document.getElementById('law-feedback-inbox'); if (old) old.remove();
+    var cid = cidOf(false), uid = userId();
+    var h = document.createElement('div');
+    h.id = 'law-feedback-inbox';
+    var r = h.attachShadow({ mode: 'open' });
+    r.innerHTML =
+      '<style>:host{all:initial}' +
+      '*{box-sizing:border-box;font-family:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}' +
+      '.bg{--bg:#fff;--tx:#1f2d3a;--tx2:#5b6b7a;--bd:#c9d6e2;--ac:#2f5d8a;--acTx:#fff;--sf:#f2f6fa;--no:#b3261e}' +
+      '.bg.dark{--bg:#1f2731;--tx:#e6edf3;--tx2:#9aa9b8;--bd:#3a4654;--ac:#7fb0de;--acTx:#10202e;--sf:#2a3440;--no:#ff8a80}' +
+      '.bg{position:fixed;inset:0;z-index:2147483003;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:14px}' +
+      '.c{width:min(460px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;background:var(--bg);color:var(--tx);' +
+        'border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.34)}' +
+      '.top{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 9px}' +
+      '.top b{font-size:15.5px}' +
+      '.x{border:0;background:none;color:var(--tx2);font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px}' +
+      '.list{overflow-y:auto;padding:0 15px 6px;flex:1}' +
+      '.it{border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-bottom:10px}' +
+      '.it.new{border-color:var(--ac)}' +
+      '.lab{font-size:11.5px;color:var(--tx2);margin-bottom:3px}' +
+      '.lab i{font-style:normal;color:var(--acTx);background:var(--ac);border-radius:8px;padding:1px 7px;margin-left:6px;font-size:11px}' +
+      '.mine{font-size:12.5px;line-height:1.6;color:var(--tx2);background:var(--sf);border-radius:8px;padding:7px 9px;margin-bottom:8px;' +
+        'white-space:pre-wrap;word-break:break-word;max-height:6.4em;overflow:hidden}' +
+      '.rep{font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}' +
+      '.empty{font-size:13.5px;line-height:1.7;color:var(--tx2);padding:18px 4px 22px;text-align:center}' +
+      '.foot{padding:4px 15px 12px}.foot .more{margin-top:0}' +
+      '.msg{font-size:12px;line-height:1.6;color:var(--no);margin-top:6px}' +
+      LINK_CSS +
+      '@media print{.bg{display:none!important}}</style>' +
+      '<div class="bg"><div class="c" role="dialog" aria-label="받은 답장">' +
+        '<div class="top"><b>💬 받은 답장</b><button class="x" type="button" aria-label="닫기">×</button></div>' +
+        '<div class="list"><div class="empty">불러오는 중…</div></div>' +
+        '<div class="foot"><div class="more"><button class="lk bell" type="button" hidden>답장 오면 알림 받기</button></div>' +
+          '<div class="msg" hidden></div></div>' +
+      '</div></div>';
+    var q = function (s) { return r.querySelector(s); };
+    var bg = q('.bg'), box = q('.list'), msg = q('.msg');
+    bg.className = 'bg' + (isDark() ? ' dark' : '');
+    function close() { h.remove(); }
+    q('.x').addEventListener('click', close);
+    bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+    ['keydown', 'keyup', 'keypress'].forEach(function (t) { r.addEventListener(t, function (e) {
+      if (t === 'keydown' && e.key === 'Escape') close();
+      e.stopPropagation();
+    }); });
+    bellButton(q('.bell'), function (m) { msg.hidden = !m; msg.textContent = m || ''; });
+    function mk(cls, text) { var e = document.createElement('div'); e.className = cls; e.textContent = text; return e; }   // 남이 쓴 글 — textContent 만
+    function empty(text) { box.textContent = ''; box.appendChild(mk('empty', text)); }
+    document.body.appendChild(h);
+    if (!cid && !uid) { empty('아직 보낸 의견이 없습니다. 의견을 보내면 관리자 답장이 여기에 모입니다.'); return; }
+    fetch(ENDPOINT + '/inbox?all=1&cid=' + encodeURIComponent(cid) + '&uid=' + encodeURIComponent(uid), { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (j) {
+        var list = j.replies || [];
+        if (!list.length) { empty('아직 받은 답장이 없습니다. 답장이 오면 여기에 모이고, 앱을 쓰는 중에도 바로 뜹니다.'); return; }
+        box.textContent = '';
+        list.forEach(function (it) {
+          var isNew = it.seen === 0 || it.seen === false;       // all=1 을 모르는 옛 서버는 안 읽은 것만 준다(seen 없음)
+          if (it.seen === undefined) isNew = true;
+          var card = mk('it' + (isNew ? ' new' : ''), '');
+          var lab = mk('lab', '보내신 의견 (' + (it.kind || '') + (it.ts ? ' · ' + String(it.ts).slice(0, 10) : '') + ')');
+          if (isNew) { var n = document.createElement('i'); n.textContent = '새 답장'; lab.appendChild(n); }
+          card.appendChild(lab);
+          card.appendChild(mk('mine', it.text || ''));
+          card.appendChild(mk('lab', '답장' + (it.reply_ts ? ' · ' + String(it.reply_ts).slice(0, 10) : '')));
+          card.appendChild(mk('rep', it.reply || ''));
+          box.appendChild(card);
+          if (isNew) fetch(ENDPOINT + '/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' },   // 봤으니 확인 처리
+            body: JSON.stringify({ id: it.id, cid: cid, uid: uid }) }).catch(function () {});
+        });
+        var card0 = document.getElementById('law-feedback-reply'); if (card0) card0.remove();
+      })
+      .catch(function () { empty('답장을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); });
+  }
+  window.LawFeedback.inbox = openInbox;
+  window.LawFeedback.bell = enableBell;
+
   function showReplies(list, cid, uid) {
     var h = document.createElement('div');
     h.id = 'law-feedback-reply';
@@ -184,14 +357,19 @@
       '.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}' +
       '.n{font-size:11.5px;color:var(--tx2)}' +
       '.ok{min-height:38px;padding:0 18px;border-radius:10px;border:0;background:var(--ac);color:var(--acTx);font-size:14px;font-weight:600;cursor:pointer}' +
+      LINK_CSS +
       '@media print{.c{display:none!important}}</style>' +
       '<div class="c" role="dialog" aria-label="관리자 답장">' +
         '<div class="top"><b>💬 관리자 답장</b><button class="x" type="button" aria-label="나중에 보기">×</button></div>' +
         '<div class="lab"></div><div class="mine"></div>' +
         '<div class="lab">답장</div><div class="rep"></div>' +
         '<div class="row"><span class="n"></span><button class="ok" type="button">확인</button></div>' +
+        '<div class="more"><button class="lk all" type="button">받은 답장 모두 보기</button>' +
+          '<button class="lk bell" type="button" hidden>답장 오면 알림 받기</button></div>' +
       '</div>';
     var q = function (s) { return r.querySelector(s); };
+    q('.all').addEventListener('click', function () { h.remove(); openInbox(); });
+    bellButton(q('.bell'));
     var labs = r.querySelectorAll('.lab');
     var i = 0;
     function draw() {
@@ -263,6 +441,7 @@
     '.go:disabled{opacity:.45;cursor:default}' +
     '.msg{font-size:13px;margin-top:9px;line-height:1.6}' +
     '.msg.err{color:var(--no)} .msg.ok{color:var(--ok)}' +
+    LINK_CSS +
     /* 폰: 글자 없는 40px 동그라미로 — 「의견」 글자 단추가 ✕ 단추·해설 글·바닥 띠 단추를 덮었다(2026-12-10 점검) */
     '@media (max-width:560px){.fab{width:40px;padding:0;justify-content:center;right:10px;opacity:.82}.fab .lb{display:none}}' +
     '@media print{.fab,.panel{display:none!important}}' +
@@ -282,6 +461,8 @@
         '<div class="hint">관리자에게 바로 전달됩니다. 지금 보고 있는 화면 이름과 화면 크기가 함께 갑니다(답안·문제 내용은 가지 않습니다).</div>' +
         '<div class="row"><span class="cnt">0 / ' + MAX + '</span><button class="go" type="button" disabled>보내기</button></div>' +
         '<div class="msg" hidden></div>' +
+        '<div class="more"><button class="lk inbox" type="button">받은 답장 보기</button>' +
+          '<button class="lk bell" type="button" hidden>답장 오면 알림 받기</button></div>' +
       '</div>' +
     '</div>';
 
@@ -340,6 +521,8 @@
   document.addEventListener('click', dodgeSoon, true);
   setTimeout(dodge, 600);
   $('.x').addEventListener('click', close);
+  $('.inbox').addEventListener('click', function () { close(); openInbox(); });
+  bellButton($('.bell'), function (m) { say(m, 'err'); });
   ta.addEventListener('input', sync);
   $('.kinds').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-k]');
@@ -353,8 +536,12 @@
     busy = true; sync(); go.textContent = '보내는 중…'; say('');
     send({ kind: kind, text: ta.value, contact: contact.value }).then(function () {
       ta.value = ''; contact.value = '';
-      say('보냈습니다. 고맙습니다.', 'ok');
-      setTimeout(function () { if (!ta.value) close(); }, 1700);
+      // 알림을 아직 안 켠 사람에게는 창을 닫지 않고 켜는 단추를 보여 준다
+      var ask = !bellOn() && !$('.bell').hidden;
+      say(ask ? '보냈습니다. 고맙습니다. 답장이 오면 앱을 쓰는 중에 바로 뜹니다 — 앱을 닫아 두어도 받으려면 아래 「답장 오면 알림 받기」를 눌러 주세요.'
+              : '보냈습니다. 고맙습니다. 답장이 오면 알려 드립니다.', 'ok');
+      refreshBell();
+      if (!ask) setTimeout(function () { if (!ta.value) close(); }, 1900);
     }).catch(function (e) {
       // 글은 지우지 않는다 — 신호가 돌아오면 그대로 다시 보낼 수 있게
       say((e && e.message) || '보내지 못했습니다. 잠시 후 다시 눌러 주세요.', 'err');
