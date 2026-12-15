@@ -99,14 +99,30 @@
 
   // ── 설정 창 ──────────────────────────────────────────
   var box = null, pushed = false;
+  // 창이 history 에 넣은 한 칸(폰 「뒤로」로 창만 닫히게 하려는 것)이 물러날 때 나는 popstate 를 앱이 듣지 못하게 한다(2026-12-15).
+  // 전에는 앱의 뒤로 가기 처리가 그 popstate 를 「뒤로」로 알아듣고 풀던 문제 화면까지 닫았다. 창끼리는 __lawLayers 를 같이 쓴다.
+  var LS = window.__lawLayers || (window.__lawLayers = { st: [], un: 0, wait: [], t: 0 });
+  function lsDone(){ LS.un = 0; clearTimeout(LS.t); var w = LS.wait.splice(0); for(var i = 0; i < w.length; i++){ try { w[i](); } catch(e){} } }
+  window.addEventListener('popstate', function(e){
+    if(LS.un > 0){ e.stopImmediatePropagation(); if(--LS.un <= 0) lsDone(); return; }
+    if(pushed && LS.st[LS.st.length - 1] === 'prefs'){ e.stopImmediatePropagation(); close(true); }
+  }, true);
+  function layerIn(state){
+    var go = function(){ if(!box || pushed) return; try { history.pushState(state, ''); pushed = true; LS.st.push('prefs'); } catch(e){} };
+    if(LS.un > 0) LS.wait.push(go); else go();
+  }
+  function layerOut(fromPop){
+    if(!pushed) return;
+    pushed = false;
+    var i = LS.st.lastIndexOf('prefs'); if(i >= 0) LS.st.splice(i, 1);
+    if(fromPop) return;
+    try { LS.un++; history.back(); clearTimeout(LS.t); LS.t = setTimeout(lsDone, 1200); } catch(e){ LS.un = Math.max(0, LS.un - 1); }
+  }
   function close(fromPop){
     if(!box) return;
     box.remove(); box = null;
-    window.removeEventListener('popstate', onPop);
-    if(pushed && !fromPop){ pushed = false; try { history.back(); } catch(e){} }
-    pushed = false;
+    layerOut(fromPop);
   }
-  function onPop(){ close(true); }
   function row(label, items, now, pick, cols){
     var h = '<div class="lp-l">' + label + '</div><div class="lp-g" style="grid-template-columns:repeat(' + (cols || items.length) + ',1fr)">';
     items.forEach(function(it){ h += '<button type="button" class="lp-b' + (it[0] === now ? ' on' : '') + '" data-k="' + pick + '" data-v="' + it[0] + '">' + it[1] + '</button>'; });
@@ -166,8 +182,7 @@
         download(p, say).catch(function(){ say('받지 못했음. 연결을 확인하고 다시 눌러 줘.'); }).then(function(){ if(box){ delete box.dataset.busy; var t = document.getElementById('lp-say').textContent; draw(); say(t); } });
       }
     });
-    try { history.pushState({ lawPrefs:1 }, ''); pushed = true; } catch(e){}
-    window.addEventListener('popstate', onPop);
+    layerIn({ lawPrefs:1 });
   }
   // 「기기 따라」일 때 기기 설정이 바뀌면 따라간다
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(mode === 'auto') setMode('auto'); }); } catch(e){}
