@@ -188,4 +188,7 @@
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(mode === 'auto') setMode('auto'); }); } catch(e){}
 
   window.LawPrefs = { open:open, close:close, theme:function(){ return cur; }, fs:fsNow };
+
+  // 글 읽기 좋게(양쪽 맞춤 빈틈 방지·긴 글 문단 나눔) — 다섯 앱 공통, /readable.js
+  try { var rs = document.createElement('script'); rs.src = '/readable.js?v=1'; rs.defer = true; (document.head || document.documentElement).appendChild(rs); } catch(e){}
 })();
