@@ -64,6 +64,7 @@ button,input{font:inherit}
 .reply{margin-top:10px;padding-top:9px;border-top:1px dashed var(--bd)}
 .rlab{font-size:12px;color:var(--tx2);margin-bottom:4px}
 .hint{text-align:center;margin-top:-30px;padding:0 10px 24px}
+.gone{margin-top:6px}
 .stat{font-size:11.5px;padding:0 7px;border-radius:9px;border:1px solid var(--bd)}
 .rtext{white-space:pre-wrap;word-break:break-word;font-size:14px;background:var(--bg);border-left:3px solid var(--ac);
   border-radius:0 8px 8px 0;padding:7px 10px;margin-bottom:7px}
@@ -810,17 +811,27 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
       cards.forEach(function(c){ c.appendChild(el('div','reply rlab','답장하려면 아래 「서버 의견함 전체」를 관리자로 여세요.')); });
       return;
     }
+    // 이미 답장한 의견은 여기서 뺀다(아래 「서버 의견함 전체」에는 그대로 남는다). 서버에 묻는 동안은 카드를 숨겨 깜빡이지 않게.
+    cards.forEach(function(c){ c.hidden = true; });
     A.call('GET', null, '?limit=300').then(function(d){
       var by = {}; (d.rows || []).forEach(function(r){ by[r.id] = r; });
+      var gone = 0;
       cards.forEach(function(c){
         var r = by[c.dataset.id];
+        if(r && r.reply){ c.remove(); gone++; return; }
+        c.hidden = false;
         if(!r){ c.appendChild(el('div','reply rlab','서버에서 이 의견을 찾지 못해 답장할 수 없습니다.')); return; }
         var head = c.querySelector('.head');
         if(head && ST[r.status]) head.appendChild(el('span','stat', ST[r.status]));
         c.appendChild(A.replyBox(r, function(){ inbox(true); A.reload(); }));
       });
+      if(!gone) return;
+      var left = box.querySelectorAll('.card').length;
+      $('inboxN').textContent = left ? '(' + left + ')' : '';
+      if(!left) box.appendChild(el('div','muted','답장할 의견이 없습니다.'));
+      box.appendChild(el('div','muted gone','답장한 의견 ' + gone + '건은 여기서 뺐습니다. 아래 「서버 의견함 전체」에 남아 있습니다.'));
     }).catch(function(e){
-      cards.forEach(function(c){ c.appendChild(el('div','reply rlab','답장 칸을 불러오지 못했습니다(' + e.message + ').')); });
+      cards.forEach(function(c){ c.hidden = false; c.appendChild(el('div','reply rlab','답장 칸을 불러오지 못했습니다(' + e.message + ').')); });
     });
   }
   if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.fbInbox) inbox(); });
