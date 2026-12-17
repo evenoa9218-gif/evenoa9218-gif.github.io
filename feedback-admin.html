@@ -63,6 +63,8 @@ button,input{font:inherit}
 .okc{color:var(--ok)} .warn{color:var(--gold)}
 .reply{margin-top:10px;padding-top:9px;border-top:1px dashed var(--bd)}
 .rlab{font-size:12px;color:var(--tx2);margin-bottom:4px}
+.hint{text-align:center;margin-top:-30px;padding:0 10px 24px}
+.stat{font-size:11.5px;padding:0 7px;border-radius:9px;border:1px solid var(--bd)}
 .rtext{white-space:pre-wrap;word-break:break-word;font-size:14px;background:var(--bg);border-left:3px solid var(--ac);
   border-radius:0 8px 8px 0;padding:7px 10px;margin-bottom:7px}
 .rta{width:100%;min-height:64px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);
@@ -175,6 +177,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
   var KEY = 'law_fb_admin_key';
   var $ = function(id){ return document.getElementById(id); };
   var filter = 'new';
+  var lastCounts = {};
 
   function el(tag, cls, text){
     var e = document.createElement(tag);
@@ -216,7 +219,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
     $('list').appendChild(el('div','empty','불러오는 중…'));
     call('GET', null, '?limit=200' + (filter ? '&status=' + filter : '')).then(function(d){
       $('gate').hidden = true; $('app').hidden = false;
-      var c = {}; (d.counts||[]).forEach(function(r){ c[r.status] = r.n; });
+      var c = {}; (d.counts||[]).forEach(function(r){ c[r.status] = r.n; }); lastCounts = c;
       $('counts').textContent = '새 것 ' + (c.new||0) + ' · 읽음 ' + (c.seen||0) + ' · 처리함 ' + (c.done||0);
       document.title = ((c.new||0) ? '(' + c.new + ') ' : '') + '관리실 — 변시대비';
       var dot = $('fbDot'); dot.hidden = !(c.new||0); dot.textContent = c.new || '';
@@ -229,9 +232,39 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
     });
   }
 
+  // 답장 칸 — 보낸 사람이 다음에 사이트(어느 앱이든)에 들어오면 화면에 카드로 뜨고, 알림을 켜 둔 사람에겐 폰 알림도 간다.
+  // 「서버 의견함 전체」의 카드와 「이 기기에 온 의견」 카드가 같이 쓴다. after 는 보낸 뒤 다시 그릴 일.
+  function replyBox(r, after){
+    var rep = el('div','reply');
+    if(r.reply){
+      rep.appendChild(el('div','rlab', '내 답장 · ' + kst(r.reply_ts) + (r.reply_seen ? ' · 상대가 읽음' : ' · 아직 안 읽음')));
+      rep.appendChild(el('div','rtext', r.reply));
+    }
+    var reach = Number(r.has_cid) ? '' : r.user ? '이 의견은 로그인 ID(' + r.user + ')로 찾아 전달합니다.' : '보낸 사람을 찾을 표식이 없어 답장이 전달되지 않습니다.';
+    if(reach) rep.appendChild(el('div','rlab', reach));
+    var rta = el('textarea','rta'); rta.placeholder = r.reply ? '답장 고치기 (비우고 보내면 답장을 거둡니다)' : '답장 쓰기 — 보낸 사람이 다음에 들어오면 뜹니다';
+    rta.maxLength = 2000; if(r.reply) rta.defaultValue = r.reply;   // defaultValue — 고치는 중인지 가릴 때 쓴다
+    var rb = el('button','btn sm on', r.reply ? '답장 고치기' : '답장 보내기');
+    rb.onclick = function(){
+      if(!rta.value.trim() && !r.reply){ rta.focus(); return; }
+      rb.disabled = true;
+      call('PATCH', {id: r.id, reply: rta.value}).then(after)
+        .catch(function(e){ alert(e.message); rb.disabled = false; });
+    };
+    var rrow = el('div','acts'); rrow.appendChild(rb);
+    rep.appendChild(rta); rep.appendChild(rrow);
+    return rep;
+  }
+
   function render(rows){
     var list = $('list'); list.textContent = '';
-    if(!rows.length){ list.appendChild(el('div','empty', filter==='new' ? '새 의견이 없습니다.' : '해당하는 의견이 없습니다.')); return; }
+    if(!rows.length){
+      list.appendChild(el('div','empty', filter==='new' ? '새 의견이 없습니다.' : '해당하는 의견이 없습니다.'));
+      // 읽음·처리함으로 넘긴 의견도 답장할 수 있다 — 「새 것」이 비면 어디 있는지 알려 준다
+      if(filter === 'new' && (lastCounts.seen || lastCounts.done))
+        list.appendChild(el('div','muted hint', '읽음·처리함으로 넘긴 의견에도 답장할 수 있습니다. 「처리함」이나 「전체」를 눌러 찾으세요.'));
+      return;
+    }
     rows.forEach(function(r){
       var card = el('div','card ' + r.status);
       var head = el('div','head');
@@ -256,25 +289,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
       }
       if(r.note) card.appendChild(el('div','note','메모: ' + r.note));
 
-      // 답장 — 보낸 사람이 다음에 사이트(어느 앱이든)에 들어오면 화면에 카드로 뜬다
-      var rep = el('div','reply');
-      if(r.reply){
-        rep.appendChild(el('div','rlab', '내 답장 · ' + kst(r.reply_ts) + (r.reply_seen ? ' · 상대가 읽음' : ' · 아직 안 읽음')));
-        rep.appendChild(el('div','rtext', r.reply));
-      }
-      var reach = Number(r.has_cid) ? '' : r.user ? '이 의견은 로그인 ID(' + r.user + ')로 찾아 전달합니다.' : '보낸 사람을 찾을 표식이 없어 답장이 전달되지 않습니다.';
-      if(reach) rep.appendChild(el('div','rlab', reach));
-      var rta = el('textarea','rta'); rta.placeholder = r.reply ? '답장 고치기 (비우고 보내면 답장을 거둡니다)' : '답장 쓰기 — 보낸 사람이 다음에 들어오면 뜹니다';
-      rta.maxLength = 2000; if(r.reply) rta.value = r.reply;
-      var rb = el('button','btn sm on', r.reply ? '답장 고치기' : '답장 보내기');
-      rb.onclick = function(){
-        rb.disabled = true;
-        call('PATCH', {id: r.id, reply: rta.value}).then(load)
-          .catch(function(e){ alert(e.message); rb.disabled = false; });
-      };
-      var rrow = el('div','acts'); rrow.appendChild(rb);
-      rep.appendChild(rta); rep.appendChild(rrow);
-      card.appendChild(rep);
+      card.appendChild(replyBox(r, load));
 
       var acts = el('div','acts');
       var memo = el('input'); memo.type = 'text'; memo.placeholder = '메모 (무엇을 고쳤는지)'; memo.maxLength = 1000;
@@ -313,7 +328,7 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
   $('key').addEventListener('keydown', function(e){ if(e.key === 'Enter') enter(); });
 
   key() ? load() : showGate('');
-  window.__admin = { call: call, key: key, el: el, kst: kst };
+  window.__admin = { call: call, key: key, el: el, kst: kst, replyBox: replyBox, reload: function(){ if(key()) load(); } };
 })();
 
 // ── 탭: 반영 자료 · 채점 사용량 · 알림 기기 ──────────────────
@@ -755,9 +770,12 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
     var d = new Date(iso); if(isNaN(d)) return '';
     return d.toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   }
-  function inbox(){
+  function inbox(force){
     var box = $('inbox');
     if(!('caches' in window)) return;
+    // 답장을 쓰는 중이면 다시 그리지 않는다(앱을 오가거나 새 알림이 올 때 쓰던 글이 날아가지 않게)
+    var typing = !force && [].some.call(box.querySelectorAll('.rta'), function(t){ return t.value !== t.defaultValue; });
+    if(typing) return;
     caches.open('fb-inbox').then(function(c){ return c.match('/__fb_inbox__'); })
     .then(function(r){ return r ? r.json() : []; }).catch(function(){ return []; })
     .then(function(list){
@@ -775,8 +793,34 @@ table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
         card.appendChild(el('div','body', d.text || ''));
         var bits = [d.where && ('화면: ' + d.where), d.contact && ('연락처: ' + d.contact)].filter(Boolean);
         if(bits.length){ var c = el('div','ctx'); bits.forEach(function(b){ c.appendChild(el('div', null, b)); }); card.appendChild(c); }
+        card.dataset.id = d.id == null ? '' : String(d.id);
         box.appendChild(card);
       });
+      withReplies(box);
+    });
+  }
+  // 이 기기에 온 의견은 알림으로 받아 둔 사본이라 답장 칸이 없었다. 관리자로 열려 있으면 서버의 같은 번호 의견을 찾아
+  // 답장 칸(지난 답장·읽음 여부 포함)과 지금 상태를 붙인다. 관리자가 아니면 어떻게 하면 되는지만 적는다.
+  var ST = {new: '새 것', seen: '읽음', done: '처리함'};
+  function withReplies(box){
+    var cards = [].slice.call(box.querySelectorAll('.card[data-id]')).filter(function(c){ return c.dataset.id; });
+    if(!cards.length) return;
+    var A = window.__admin;
+    if(!A || !A.key()){
+      cards.forEach(function(c){ c.appendChild(el('div','reply rlab','답장하려면 아래 「서버 의견함 전체」를 관리자로 여세요.')); });
+      return;
+    }
+    A.call('GET', null, '?limit=300').then(function(d){
+      var by = {}; (d.rows || []).forEach(function(r){ by[r.id] = r; });
+      cards.forEach(function(c){
+        var r = by[c.dataset.id];
+        if(!r){ c.appendChild(el('div','reply rlab','서버에서 이 의견을 찾지 못해 답장할 수 없습니다.')); return; }
+        var head = c.querySelector('.head');
+        if(head && ST[r.status]) head.appendChild(el('span','stat', ST[r.status]));
+        c.appendChild(A.replyBox(r, function(){ inbox(true); A.reload(); }));
+      });
+    }).catch(function(e){
+      cards.forEach(function(c){ c.appendChild(el('div','reply rlab','답장 칸을 불러오지 못했습니다(' + e.message + ').')); });
     });
   }
   if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.fbInbox) inbox(); });
