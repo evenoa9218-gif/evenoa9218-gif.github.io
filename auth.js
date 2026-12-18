@@ -192,7 +192,7 @@
   function head(box) {
     var logo = el('div', 'logo', '변호사시험 대비'); logo.appendChild(el('span', null, '.zip'));
     box.appendChild(logo);
-    box.appendChild(el('div', 'tag', '개념학습 & 선택형·사례형·기록형 학습을 한 곳에서'));
+    box.appendChild(el('div', 'tag', '암기장 · 선택형 · 사례형 · 기록형'));
   }
 
   function show(message, tab) {
@@ -226,8 +226,8 @@
       form.appendChild(go);
       var m = el('div', 'msg' + (cls ? ' ' + cls : ''), msg || ''); form.appendChild(m);
       form.appendChild(el('div', 'note', mode === 'join'
-        ? '수집 항목: 아이디·비밀번호(암호화 저장)·실명 / 목적: 이용자 확인과 기기 간 학습 기록 연동 / 보관: 계정을 지울 때까지.\n학습 기록(풀이·답안·첨삭 포함)은 서버에 저장되며 관리자가 확인할 수 있습니다.\n전에 쓰던 아이디가 있으면 같은 아이디로 가입해 주세요. 기록이 그대로 이어집니다.'
-        : '아이디만 적고 들어오던 방식이 아이디·비밀번호 로그인으로 바뀌었습니다.\n전에 쓰던 아이디가 있으면 「가입」에서 같은 아이디로 가입해 주세요. 기록이 그대로 이어집니다.\n비밀번호를 잊으셨다면 관리자에게 알려 주세요.'));
+        ? '수집: 아이디·비밀번호(암호화)·실명 · 목적: 본인 확인, 기록 연동 · 보관: 계정 삭제 시까지\n학습 기록은 서버에 저장되며 관리자가 볼 수 있습니다.\n가입 후 관리자 승인을 거쳐 이용할 수 있습니다.'
+        : '비밀번호를 잊었으면 관리자에게 알려 주세요.'));
       form.querySelector('.note').style.whiteSpace = 'pre-line';
       var say = function (t, c) { m.className = 'msg' + (c ? ' ' + c : ''); m.textContent = t; };
 

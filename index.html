@@ -212,7 +212,7 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
   <div class="scene-box">
     <div class="scene-head">
       <div class="scene-logo">변호사시험 대비<span class="ext">.zip</span></div>
-      <div class="scene-tagline">개념학습 &amp; 선택형·사례형·기록형 학습을 한 곳에서</div>
+      <div class="scene-tagline">암기장 · 선택형 · 사례형 · 기록형</div>
       <div class="scene-desc" id="sceneDesc"></div>
     </div>
     <div class="glass" id="sceneCard"></div>
@@ -339,10 +339,10 @@ function setUser(uid){
 }
 
 const APPS = [
-  { href:'/Core_Notes/',    name:'암기장',  desc:'개념 정리와 쟁점 카드 반복 암기' },
-  { href:'/MCQ/',           name:'선택형',  desc:'객관식 문제 풀이와 오답 관리' },
-  { href:'/CASE_Practice/', name:'사례형',  desc:'변시·모의 기출 사례형 답안 작성' },
-  { href:'/RECORD_Practice/', name:'기록형', desc:'기록을 읽고 소장·변론요지서 작성' },
+  { href:'/Core_Notes/',    name:'암기장',  desc:'개념·쟁점 반복 암기' },
+  { href:'/MCQ/',           name:'선택형',  desc:'기출 풀이·오답 관리' },
+  { href:'/CASE_Practice/', name:'사례형',  desc:'기출 답안 작성·AI 채점' },
+  { href:'/RECORD_Practice/', name:'기록형', desc:'기록 읽고 서면 작성' },
 ];
 
 function showScene(kind){
@@ -357,20 +357,20 @@ function renderPick(uid){
   showScene('pick');
   sceneDesc.hidden = false;
   // uid 가 없을 수 있다 — 저장소가 막혀 이름을 못 읽은 경우다. 「 님」이 뜨지 않게 한다.
-  sceneDesc.textContent = uid ? (uid + ' 님 · 학습할 유형을 고르세요') : '학습할 유형을 고르세요';
+  sceneDesc.textContent = uid ? (uid + ' 님') : '';
   // 시험까지 남은 날(dashboard.js 「오늘」 카드와 같은 날짜)
   try{
     const dd = JSON.parse(localStorage.getItem('lawhub_dday') || 'null') || '2027-01-12';
     const t0 = new Date(); t0.setHours(0,0,0,0);
     const left = Math.round((new Date(dd + 'T00:00:00') - t0) / 86400000);
-    if(left >= 0) sceneDesc.textContent += ' · ' + (left ? 'D-' + left : 'D-DAY');
+    if(left >= 0) sceneDesc.textContent += (sceneDesc.textContent ? ' · ' : '') + (left ? 'D-' + left : 'D-DAY');
   }catch(e){}
   sceneCard.textContent = '';
   // 통합 검색(2026-12-13) — 낱말·조문·판례 번호 하나로 네 앱을 한꺼번에 찾는다(/search.html)
   {
     const f = document.createElement('form'); f.className = 'pick-search'; f.autocomplete = 'off';
     const i = document.createElement('input'); i.className = 'glass-input'; i.type = 'search';
-    i.placeholder = '통합 검색 · 낱말, 조문, 판례 번호'; i.setAttribute('aria-label','통합 검색'); i.enterKeyHint = 'search';
+    i.placeholder = '낱말·조문·판례 번호로 검색'; i.setAttribute('aria-label','통합 검색'); i.enterKeyHint = 'search';
     const b = el('button','glass-btn','찾기'); b.type = 'submit';
     f.appendChild(i); f.appendChild(b);
     f.addEventListener('submit', e=>{ e.preventDefault(); location.href = '/search.html' + (i.value.trim() ? '?q=' + encodeURIComponent(i.value.trim()) : ''); });
@@ -385,12 +385,12 @@ function renderPick(uid){
     node.appendChild(el('div','d', a.desc));
     sceneCard.appendChild(node);
   }
-  const more = el('button','glass-btn','오늘 · 점수판 · 학습 현황 보기');
+  const more = el('button','glass-btn','학습 현황 보기');
   more.style.marginTop = '6px';
   more.addEventListener('click', ()=>{ showScene('hub'); pushDash(); });
   sceneCard.appendChild(more);
   guideBtn.hidden = false;
-  sceneNote.textContent = '네 앱이 같은 기록을 공유합니다 · 로그인하면 다른 기기에서도 이어집니다 · ';
+  sceneNote.textContent = '';
   const acct = el('button', null, '내 계정');
   acct.style.cssText = 'background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer';
   acct.addEventListener('click', ()=>{ if(window.LawAuth) LawAuth.account(); });
