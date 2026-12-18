@@ -1136,14 +1136,14 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
 
   /* ────────────────────────── Hotspots ────────────────────────── */
   let suppressUntil = 0;
-  function fireHotspot(el) {
+  function fireHotspot(el, pointerType) {
     if (busy || !el) return;
     const action = el.dataset.action;
     if (action === 'enter-door') {
       goTo('archive');
     } else if (action === 'open-room') {
       goTo(el.dataset.roomTarget);
-    } else if (window.__solCabinet && window.__solCabinet.handleHotspot(el)) {
+    } else if (window.__solCabinet && window.__solCabinet.handleHotspot(el, pointerType)) {
       /* cabinet hotspot (perfume niche / armoire / atelier) */
     }
   }
@@ -1276,7 +1276,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
           const now = performance.now();
           if (downHotspot) {
             suppressUntil = now + 450;
-            fireHotspot(downHotspot);
+            fireHotspot(downHotspot, e.pointerType || '');
           } else {
             const dt = now - lastTapTime;
             const dd = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);

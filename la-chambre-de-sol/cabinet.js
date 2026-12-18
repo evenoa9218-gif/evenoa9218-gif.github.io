@@ -706,15 +706,19 @@
     if (c) { c.textContent = String(cnt); c.hidden = !cnt; }
     refreshPerfumeMarks();
   }
-  function handleHotspot(el) {
+  function handleHotspot(el, pointerType) {
     if (!el || !el.dataset) return false;
     var a = el.dataset.action;
+    /* A finger/pen tap opens the sheet on pointerup (before the browser's trailing
+       compatibility click). Guard that one ghost click so it can't land on the newly
+       opened veil/sheet and close it immediately. */
+    var guard = pointerType === 'touch' || pointerType === 'pen';
     if (a === 'pf-slot') {
       var slot = Number(el.dataset.slot);
       var placed = pfAssign();
       var item = placed.owned[slot];
-      if (item) openSheet('perfume', { view: 'detail', param: String(item.id) });
-      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: slot, presetStatus: 'owned' });
+      if (item) openSheet('perfume', { view: 'detail', param: String(item.id), guardClick: guard });
+      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: slot, presetStatus: 'owned', guardClick: guard });
       return true;
     }
     if (a === 'pf-shelf') {
@@ -723,18 +727,19 @@
       var idx = Number(el.dataset.idx);
       var placed2 = pfAssign();
       var item2 = placed2[st][idx];
-      if (item2) openSheet('perfume', { view: 'detail', param: String(item2.id) });
-      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: idx, presetStatus: st });
+      if (item2) openSheet('perfume', { view: 'detail', param: String(item2.id), guardClick: guard });
+      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: idx, presetStatus: st, guardClick: guard });
       return true;
     }
-    if (a === 'ar-zone') { openSheet('armoire', { view: 'list', tab: 'closet', filter: el.dataset.cat || '전체' }); return true; }
-    if (a === 'at-zone') { openSheet('atelier', { view: 'list', filter: el.dataset.cat || '전체' }); return true; }
+    if (a === 'ar-zone') { openSheet('armoire', { view: 'list', tab: 'closet', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
+    if (a === 'at-zone') { openSheet('atelier', { view: 'list', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
     return false;
   }
 
   /* ────────────────────────── sheet framework ────────────────────────── */
   var modal = null, body = null, sheetEl = null, lbEl = null;
   var photoForm = null;
+  var ghostGuardUntil = 0;
 
   function parkStaticLinks() {
     var home = $('#solStaticLinks'); if (!home || !body) return;
@@ -751,6 +756,9 @@
 
   function openSheet(kind, opts) {
     opts = opts || {};
+    /* Swallow the single trailing compatibility click a touch tap produces right after
+       pointerup opens the sheet (otherwise it hits .sol-veil and closes it at once). */
+    ghostGuardUntil = opts.guardClick ? performance.now() + 700 : 0;
     sheet.kind = kind;
     sheet.hist = [];
     sheet.view = opts.view || 'list';
@@ -2205,6 +2213,15 @@
     if (backBtn) backBtn.addEventListener('click', backView);
     var veil = $('.sol-veil', modal);
     if (veil) veil.addEventListener('click', closeSheet);
+
+    document.addEventListener('click', function (e) {
+      if (e.detail === 0) return; // keyboard / assistive activation
+      if (ghostGuardUntil && performance.now() < ghostGuardUntil) {
+        ghostGuardUntil = 0;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
 
     body.addEventListener('click', function (e) {
       var act = e.target.closest ? e.target.closest('[data-act]') : null;
