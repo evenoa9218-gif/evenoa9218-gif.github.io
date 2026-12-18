@@ -24,6 +24,6 @@
 
 ## 저장 키 (localStorage, 아이템별)
 
-- 향수: `lcs.pf.<id>` (삭제 표시 `{id, deleted:true}`)
+- 향수: `lcs.pf.<id>` (삭제 표시 `{id, deleted:true}`) — `status`: `owned`(소장 · 가운데 24칸 돔형 아치) · `wish`(위시 · 오른쪽 선반 6칸) · `sampled`(시향 · 왼쪽 선반 6칸), `slot`: 구역별 칸 번호(소장 0~23, 위시·시향 0~5)
 - 옷장: `bc.item.<id>` · `bc.wish.<id>` · `bc.coord.<id>` · `bc.settings` · `bc.current` · `bc.analysis`
 - 공방: `at.item.<id>`

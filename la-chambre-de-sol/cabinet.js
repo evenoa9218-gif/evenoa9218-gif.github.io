@@ -135,6 +135,16 @@
   };
 
   var PF = { items: [], query: '', filter: '전체', brand: '전체' };
+  var PF_STATUS = ['owned', 'wish', 'sampled'];
+  var PF_ZONE = {
+    owned: { label: '소장', badge: '', cap: 24, unit: '번 칸' },
+    wish: { label: '위시', badge: 'wish', cap: 6, unit: '번째 선반' },
+    sampled: { label: '시향', badge: 'sampled', cap: 6, unit: '번째 선반' }
+  };
+  function pfStatus(p) {
+    var s = p && p.status;
+    return (s === 'wish' || s === 'sampled') ? s : 'owned';
+  }
   var AR = {
     items: [], wishes: [], coords: [], coord: null,
     settings: { include: CATS.slice(), lock: 'random' },
@@ -181,13 +191,17 @@
     onRoomChange(currentRoom());
     return true;
   }
-  function nextFreeSlot(exceptId) {
+  function nextFreeSlot(status, exceptId) {
+    var st = (status === 'wish' || status === 'sampled') ? status : 'owned';
+    var cap = PF_ZONE[st].cap;
     var used = {};
     PF.items.forEach(function (p) {
       if (exceptId != null && String(p.id) === String(exceptId)) return;
-      used[Number(p.slot)] = true;
+      if (pfStatus(p) !== st) return;
+      var s = Number(p.slot);
+      if (p.slot !== '' && p.slot != null && s >= 0 && s < cap) used[s] = true;
     });
-    for (var i = 0; i < 24; i++) if (!used[i]) return i;
+    for (var i = 0; i < cap; i++) if (!used[i]) return i;
     return null;
   }
 
@@ -534,25 +548,27 @@
     if (!world) return;
     if (typeof document.querySelector('.scene[data-room="cabinet"] .hotspot.pf-niche') !== 'undefined' && world.querySelector('.hotspot.pf-niche')) return; // already built
 
-    // perfume · 24 arched niches + side shelves
-    var pg = GEO.perfume && GEO.perfume.grid;
-    if (pg) {
-      var cw = pg.w / pg.cols, ch = pg.h / pg.rows;
-      for (var r = 0; r < pg.rows; r++) {
-        for (var c = 0; c < pg.cols; c++) {
-          var slot = r * pg.cols + c;
-          addHotspot('cabinet', 'pf-niche',
-            { x: pg.x + c * cw + 0.5, y: pg.y + r * ch + 0.5, w: cw - 1, h: ch - 1 },
-            { action: 'pf-slot', slot: String(slot) },
-            '향수 칸 ' + (slot + 1) + ' — 향수 보기');
-        }
+    // perfume · 24 domed niches (소장) + left shelf (시향) + right shelf (위시)
+    var G = GEO.perfume;
+    if (G && G.nicheX) {
+      var disp = document.createElement('div');
+      disp.id = 'pfDisplay'; disp.className = 'pf-display'; disp.setAttribute('aria-hidden', 'true');
+      world.appendChild(disp);
+      for (var slot = 0; slot < 24; slot++) {
+        var nr = pfSlotRect(slot); if (!nr) continue;
+        addHotspot('cabinet', 'pf-niche', nr,
+          { action: 'pf-slot', slot: String(slot) },
+          '향수 칸 ' + (slot + 1) + ' — 향수 보기');
       }
-      var marks = document.createElement('div');
-      marks.id = 'pfMarks'; marks.className = 'pf-marks'; marks.setAttribute('aria-hidden', 'true');
-      world.appendChild(marks);
     }
-    if (GEO.perfume && GEO.perfume.sideL) addHotspot('cabinet', 'pf-shelf', GEO.perfume.sideL, { action: 'pf-shelf', side: 'L' }, '왼쪽 선반 — 전체 향수 컬렉션 보기');
-    if (GEO.perfume && GEO.perfume.sideR) addHotspot('cabinet', 'pf-shelf', GEO.perfume.sideR, { action: 'pf-shelf', side: 'R' }, '오른쪽 선반 — 전체 향수 컬렉션 보기');
+    [['L', '시향'], ['R', '위시']].forEach(function (z) {
+      for (var i = 0; i < 6; i++) {
+        var hr = pfShelfRect(z[0], i); if (!hr) continue;
+        addHotspot('cabinet', 'pf-shelf', hr,
+          { action: 'pf-shelf', side: z[0], idx: String(i) },
+          z[1] + ' 선반 ' + (i + 1) + '번째 칸 — 향수 놓기');
+      }
+    });
 
     // armoire zones
     ((GEO.armoire && GEO.armoire.zones) || []).forEach(function (z) {
@@ -564,24 +580,103 @@
       addHotspot('atelier', 'at-zone', z.rect, { action: 'at-zone', cat: z.cat }, z.label || (z.cat + ' 보기'));
     });
   }
-  function refreshPerfumeMarks() {
-    var wrap = $('#pfMarks'); if (!wrap) return;
-    var pg = GEO.perfume && GEO.perfume.grid; if (!pg) return;
-    var cw = pg.w / pg.cols, ch = pg.h / pg.rows;
-    var occupied = {};
-    var html = '';
+  function pfSlotRect(slot) {
+    var G = GEO.perfume; if (!G || !G.nicheX) return null;
+    var n = Number(slot);
+    if (!(n >= 0 && n < 24)) return null;
+    var c = n % 6, r = Math.floor(n / 6);
+    return { x: G.nicheX[c], y: G.nicheY[r], w: G.nicheW[c], h: G.nicheH[r] };
+  }
+  function pfShelfRect(side, idx) {
+    var sh = GEO.perfume && (side === 'L' ? GEO.perfume.sideL : GEO.perfume.sideR);
+    if (!sh || !sh.rows || !sh.rows[idx]) return null;
+    var a = sh.rows[idx];
+    return { x: sh.x, y: a[0], w: sh.w, h: a[1] - a[0] + 1 };
+  }
+  /* Resolve where every perfume currently sits: owned → niche slot (0..23),
+     wish → right shelf (0..5), sampled → left shelf (0..5). */
+  function pfAssign() {
+    var res = { owned: {}, wish: [], sampled: [] };
     PF.items.forEach(function (p) {
-      var s = (p.slot == null || p.slot === '') ? -1 : Number(p.slot);
-      if (!(s >= 0 && s < pg.cols * pg.rows)) return;
-      occupied[s] = true;
-      var c = s % pg.cols, r = Math.floor(s / pg.cols), pad = 3;
-      html += '<span class="pf-mark" style="left:' + (pg.x + c * cw + pad) + 'px;top:' + (pg.y + r * ch + pad) + 'px;width:' + (cw - pad * 2) + 'px;height:' + (ch - pad * 2) + 'px"></span>';
+      var st = pfStatus(p);
+      var raw = (p.slot === '' || p.slot == null) ? NaN : Number(p.slot);
+      if (st === 'owned') {
+        var s = (raw >= 0 && raw < 24 && !res.owned[raw]) ? raw : -1;
+        if (s < 0) { for (var i = 0; i < 24; i++) if (!res.owned[i]) { s = i; break; } }
+        if (s >= 0 && s < 24) res.owned[s] = p;
+      } else {
+        var arr = res[st];
+        var idx = (raw >= 0 && raw < 6 && !arr[raw]) ? raw : -1;
+        if (idx < 0) { for (var j = 0; j < 6; j++) if (!arr[j]) { idx = j; break; } }
+        if (idx >= 0 && idx < 6) arr[idx] = p;
+      }
     });
-    wrap.innerHTML = html;
+    return res;
+  }
+  var pfLoadedOnce = false;
+  function pfDisplayLoaded() {
+    if (window.__sol && window.__sol.room === 'cabinet') pfLoadedOnce = true;
+    if (!pfLoadedOnce) {
+      var layer = $('#pfDisplay');
+      if (layer && layer.querySelector('img[src]')) pfLoadedOnce = true;
+    }
+    return pfLoadedOnce;
+  }
+  function pfMediaHTML(p, loaded) {
+    var src = p.photo || p.image || '';
+    if (src) return '<img ' + (loaded ? 'src' : 'data-src') + '="' + esc(src) + '" alt="" draggable="false">';
+    return bottleSvg(p.color);
+  }
+  function pfBottleHTML(p, rect, loaded) {
+    return '<span class="pf-bottle" style="left:' + rect.x + 'px;top:' + rect.y + 'px;width:' + rect.w + 'px;height:' + rect.h + 'px">' +
+      '<span class="pf-bottle-shadow"></span>' + pfMediaHTML(p, loaded) + '</span>';
+  }
+  function pfHydrateDisplay() {
+    var layer = $('#pfDisplay'); if (!layer) return;
+    $$('img[data-src]', layer).forEach(function (img) {
+      var src = img.getAttribute('data-src');
+      if (!src) return;
+      img.removeAttribute('data-src');
+      img.src = src;
+    });
+  }
+  function renderPerfumeDisplay() {
+    var layer = $('#pfDisplay'); if (!layer) return;
+    if (!GEO.perfume || !GEO.perfume.nicheX) return;
+    var loaded = pfDisplayLoaded();
+    var placed = pfAssign();
+    var html = '';
+    Object.keys(placed.owned).forEach(function (s) {
+      var rect = pfSlotRect(Number(s));
+      if (rect) html += pfBottleHTML(placed.owned[s], rect, loaded);
+    });
+    [['L', 'sampled'], ['R', 'wish']].forEach(function (z) {
+      placed[z[1]].forEach(function (p, idx) {
+        if (!p) return;
+        var rect = pfShelfRect(z[0], idx);
+        if (rect) html += pfBottleHTML(p, rect, loaded);
+      });
+    });
+    layer.innerHTML = html;
+    if (loaded) pfHydrateDisplay();
+  }
+  function refreshPerfumeMarks() {
+    if (!GEO.perfume || !GEO.perfume.nicheX) return;
+    var placed = pfAssign();
+    renderPerfumeDisplay();
     $$('.hotspot.pf-niche').forEach(function (b) {
-      b.classList.toggle('has-item', !!occupied[Number(b.dataset.slot)]);
-      var p = PF.items.filter(function (x) { return Number(x.slot) === Number(b.dataset.slot); })[0];
-      b.setAttribute('aria-label', '향수 칸 ' + (Number(b.dataset.slot) + 1) + (p ? ' — ' + p.name + ' 보기' : ' — 이 칸에 향수 놓기'));
+      var s = Number(b.dataset.slot);
+      var p = placed.owned[s];
+      b.classList.toggle('has-item', !!p);
+      b.setAttribute('aria-label', '향수 칸 ' + (s + 1) + (p ? ' — ' + (p.name || '향수') + ' 보기' : ' — 이 칸에 소장 향수 놓기'));
+    });
+    $$('.hotspot.pf-shelf').forEach(function (b) {
+      var side = b.dataset.side || 'R', idx = Number(b.dataset.idx);
+      var st = side === 'L' ? 'sampled' : 'wish';
+      var zone = st === 'sampled' ? '시향' : '위시';
+      var p = placed[st][idx];
+      b.classList.toggle('has-item', !!p);
+      b.setAttribute('aria-label', zone + ' 선반 ' + (idx + 1) + '번째 칸' + (p ? ' — ' + (p.name || '향수') + ' 보기' : ' — 이 칸에 ' + zone + ' 향수 놓기'));
     });
   }
 
@@ -616,12 +711,22 @@
     var a = el.dataset.action;
     if (a === 'pf-slot') {
       var slot = Number(el.dataset.slot);
-      var item = PF.items.filter(function (p) { return Number(p.slot) === slot; })[0];
+      var placed = pfAssign();
+      var item = placed.owned[slot];
       if (item) openSheet('perfume', { view: 'detail', param: String(item.id) });
-      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: slot });
+      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: slot, presetStatus: 'owned' });
       return true;
     }
-    if (a === 'pf-shelf') { openSheet('perfume', { view: 'list' }); return true; }
+    if (a === 'pf-shelf') {
+      var side = el.dataset.side || 'R';
+      var st = side === 'L' ? 'sampled' : 'wish';
+      var idx = Number(el.dataset.idx);
+      var placed2 = pfAssign();
+      var item2 = placed2[st][idx];
+      if (item2) openSheet('perfume', { view: 'detail', param: String(item2.id) });
+      else openSheet('perfume', { view: 'form', param: 'new', presetSlot: idx, presetStatus: st });
+      return true;
+    }
     if (a === 'ar-zone') { openSheet('armoire', { view: 'list', tab: 'closet', filter: el.dataset.cat || '전체' }); return true; }
     if (a === 'at-zone') { openSheet('atelier', { view: 'list', filter: el.dataset.cat || '전체' }); return true; }
     return false;
@@ -785,9 +890,10 @@
   function pfFiltered() {
     var q = PF.query.trim();
     return PF.items.filter(function (p) {
-      var st = p.status === 'wish' ? 'wish' : 'owned';
-      if (PF.filter === '보유' && st !== 'owned') return false;
+      var st = pfStatus(p);
+      if (PF.filter === '소장' && st !== 'owned') return false;
       if (PF.filter === '위시' && st !== 'wish') return false;
+      if (PF.filter === '시향' && st !== 'sampled') return false;
       if (PF.brand !== '전체' && String(p.brand || '기타') !== PF.brand) return false;
       return pfMatchesQuery(p, q);
     });
@@ -797,11 +903,22 @@
     if (p.image) return '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">';
     return bottleSvg(p.color);
   }
+  function pfOrnHTML() {
+    return '<span class="pf-arch-orn orn-tl" aria-hidden="true"></span>' +
+      '<span class="pf-arch-orn orn-tr" aria-hidden="true"></span>' +
+      '<span class="pf-arch-orn orn-bl" aria-hidden="true"></span>' +
+      '<span class="pf-arch-orn orn-br" aria-hidden="true"></span>' +
+      '<span class="pf-arch-key" aria-hidden="true"></span>';
+  }
+  function pfFrameHTML(inner, cls) {
+    return '<span class="pf-arch' + (cls ? ' ' + cls : '') + '">' +
+      '<span class="pf-arch-in">' + inner + '</span>' + pfOrnHTML() + '</span>';
+  }
   function pfCardHTML(p) {
-    var wish = p.status === 'wish';
+    var zone = PF_ZONE[pfStatus(p)];
     return '<button type="button" class="sol-card pf-card" data-act="pf-open" data-id="' + esc(p.id) + '">' +
-      '<span class="sol-badge' + (wish ? ' wish' : '') + '">' + (wish ? '위시' : '보유') + '</span>' +
-      '<span class="thumb">' + pfThumbHTML(p) + '</span>' +
+      '<span class="sol-badge' + (zone.badge ? ' ' + zone.badge : '') + '">' + zone.label + '</span>' +
+      pfFrameHTML(pfThumbHTML(p), 'pf-thumb') +
       '<span class="sol-kicker">' + esc(p.brand || 'Maison') + '</span>' +
       '<span class="sol-name">' + esc(p.name) + '</span>' +
       '<span class="sol-meta">' + ((p.families || []).slice(0, 2).join(' · ') || (p.name_en || '')) + '</span>' +
@@ -818,16 +935,17 @@
   }
   function pfListHTML() {
     var total = PF.items.length;
-    var owned = PF.items.filter(function (p) { return p.status !== 'wish'; }).length;
-    var wish = total - owned;
+    var counts = { '전체': total, '소장': 0, '위시': 0, '시향': 0 };
+    PF.items.forEach(function (p) { counts[PF_ZONE[pfStatus(p)].label]++; });
     var chip = function (label, n, active, act, val) {
       return '<button type="button" class="sol-chip' + (active ? ' is-active' : '') + '" data-act="' + act + '" data-val="' + esc(val) + '">' +
         esc(label) + '<span class="n">' + n + '</span></button>';
     };
-    var chips = '<div class="sol-chips" role="group" aria-label="보유·위시 필터">' +
+    var chips = '<div class="sol-chips" role="group" aria-label="소장·위시·시향 필터">' +
       chip('전체', total, PF.filter === '전체', 'pf-filter', '전체') +
-      chip('보유', owned, PF.filter === '보유', 'pf-filter', '보유') +
-      chip('위시', wish, PF.filter === '위시', 'pf-filter', '위시') + '</div>';
+      chip('소장', counts['소장'], PF.filter === '소장', 'pf-filter', '소장') +
+      chip('위시', counts['위시'], PF.filter === '위시', 'pf-filter', '위시') +
+      chip('시향', counts['시향'], PF.filter === '시향', 'pf-filter', '시향') + '</div>';
 
     var brands = {};
     PF.items.forEach(function (p) { var b = String(p.brand || '기타').trim() || '기타'; brands[b] = (brands[b] || 0) + 1; });
@@ -1020,12 +1138,12 @@
   function pfDetailHTML(id) {
     var p = PF.items.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!p) return '<div class="sol-empty">향수를 찾을 수 없어요.</div>';
-    var wish = p.status === 'wish';
+    var st = pfStatus(p);
     var heroImg = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">'
       : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">' : bottleSvg(p.color));
-    var html = '<div class="sol-detail-hero">' +
+    var html = '<div class="sol-detail-hero pf-hero pf-arch">' +
       '<span class="tag">' + (p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향') + '</span>' +
-      heroImg + '<span class="shelf-line"></span></div>';
+      '<span class="pf-arch-in">' + heroImg + '</span>' + pfOrnHTML() + '</div>';
     html += '<div class="sol-brandline">' + esc(p.brand || '—') + '</div>';
     html += '<h2 class="sol-h1">' + esc(p.name) + '</h2>';
     if (p.name_en) html += '<div class="sol-h1-en">' + esc(p.name_en) + '</div>';
@@ -1037,8 +1155,12 @@
     if ((p.families || []).length) {
       html += '<div class="sol-tags">' + p.families.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>';
     }
-    html += '<div class="sol-tags" style="margin-top:8px"><button type="button" class="sol-switch-line" data-act="pf-status" data-id="' + esc(p.id) + '" aria-pressed="' + (wish ? 'true' : 'false') + '">' +
-      '<span class="sol-switch' + (wish ? '' : ' is-on') + '"></span>' + (wish ? '위시리스트에 담음 · 눌러서 보유로' : '내 향수장에 보유 중 · 눌러서 위시로') + '</button></div>';
+    html += '<div class="sol-statusseg" role="group" aria-label="향수 상태">' +
+      PF_STATUS.map(function (k) {
+        var on = st === k;
+        return '<button type="button" class="sol-segbtn' + (on ? ' is-on' : '') + '" data-act="pf-set-status" data-id="' + esc(p.id) + '" data-val="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + PF_ZONE[k].label + '</button>';
+      }).join('') + '</div>';
+    html += '<div class="sol-seg-note">' + (st === 'owned' ? '가운데 돔형 칸 · 소장' : (st === 'wish' ? '오른쪽 선반 · 위시' : '왼쪽 선반 · 시향')) + '</div>';
 
     if ((p.top || []).length || (p.middle || []).length || (p.base || []).length) {
       html += '<div class="sol-rule"></div><div class="sol-sec">Notes<em>향 노트</em></div><div class="sol-pyr">';
@@ -1419,6 +1541,7 @@
     var f = {
       kind: kind, editing: null, wish: false, photo: '', rawImage: null, cutout: false, tolerance: 30,
       presetSlot: opts.presetSlot != null ? opts.presetSlot : null,
+      presetStatus: opts.presetStatus || null,
       presetCat: opts.cat || null,
       notice: ''
     };
@@ -1581,17 +1704,35 @@
     if (kind === 'armoire') return arFormHTML(f);
     return atFormHTML(f);
   }
+  function pfSlotOptionsHTML(status, curSlot, presetSlot, exceptId) {
+    var st = (status === 'wish' || status === 'sampled') ? status : 'owned';
+    var cap = PF_ZONE[st].cap;
+    var used = {};
+    PF.items.forEach(function (p) {
+      if (exceptId != null && String(p.id) === String(exceptId)) return;
+      if (pfStatus(p) !== st) return;
+      var s = Number(p.slot);
+      if (p.slot !== '' && p.slot != null && s >= 0 && s < cap) used[s] = true;
+    });
+    var cur = (curSlot === '' || curSlot == null) ? null : Number(curSlot);
+    if (cur != null && !(cur >= 0 && cur < cap)) cur = null;
+    var pre = (presetSlot === '' || presetSlot == null) ? null : Number(presetSlot);
+    if (pre != null && !(pre >= 0 && pre < cap)) pre = null;
+    var html = '<option value="">자동 (빈 ' + (st === 'owned' ? '칸' : '선반 칸') + '에 놓기)</option>';
+    for (var i = 0; i < cap; i++) {
+      var sel = cur != null ? (cur === i) : (pre != null && pre === i);
+      var label = st === 'owned' ? ((i + 1) + '번 칸') : ('선반 ' + (i + 1) + '번째 칸');
+      html += '<option value="' + i + '"' + (sel ? ' selected' : '') + '>' + label + (used[i] ? ' (사용 중)' : '') + '</option>';
+    }
+    return html;
+  }
   function pfFormHTML(f) {
     var it = f.editing || {};
-    var slotOpts = '<option value="">자동 (빈 칸에 놓기)</option>';
-    var used = {};
-    PF.items.forEach(function (p) { if (String(p.id) !== String(it.id)) used[Number(p.slot)] = true; });
-    for (var i = 0; i < 24; i++) {
-      var sel = (f.presetSlot != null && String(it.id || '') === '' && Number(f.presetSlot) === i) ||
-        (it.slot != null && Number(it.slot) === i && (f.presetSlot == null || Number(f.presetSlot) === i));
-      if (f.presetSlot != null && !it.id && Number(f.presetSlot) === i) sel = true;
-      slotOpts += '<option value="' + i + '"' + (sel ? ' selected' : '') + '>' + (i + 1) + '번 칸' + (used[i] ? ' (사용 중)' : '') + '</option>';
-    }
+    var st = f.editing ? pfStatus(it) : (f.presetStatus || 'owned');
+    if (PF_STATUS.indexOf(st) < 0) st = 'owned';
+    var curSlot = f.editing ? it.slot : null;
+    var preSlot = (!f.editing && f.presetStatus && st === f.presetStatus) ? f.presetSlot : null;
+    var slotOpts = pfSlotOptionsHTML(st, curSlot, preSlot, it.id);
     var html = '<div class="sol-form">';
     html += '<div class="sol-field"><label class="sol-label" for="f-brand">브랜드</label><input class="sol-input" id="f-brand" type="text" placeholder="예: 딥디크" value="' + esc(it.brand || '') + '"></div>';
     html += '<div class="sol-field"><label class="sol-label" for="f-name">향수 이름 <span class="hint">필수</span></label><input class="sol-input" id="f-name" type="text" placeholder="예: 도손" value="' + esc(it.name || '') + '"></div>';
@@ -1603,8 +1744,9 @@
     html += '<div class="sol-field"><label class="sol-label" for="f-base">베이스 노트</label><input class="sol-input" id="f-base" type="text" placeholder="머스크, 샌달우드" value="' + esc((it.base || []).join(', ')) + '"></div>';
     html += '<div class="sol-field"><label class="sol-label" for="f-families">향조 <span class="hint">비우면 노트에서 자동</span></label><input class="sol-input" id="f-families" type="text" placeholder="플로럴, 우디" value="' + esc((it.families || []).join(', ')) + '"></div>';
     html += '<div class="sol-row2"><div class="sol-field"><label class="sol-label" for="f-status">상태</label><select class="sol-select" id="f-status">' +
-      '<option value="owned"' + (it.status !== 'wish' ? ' selected' : '') + '>보유 중</option>' +
-      '<option value="wish"' + (it.status === 'wish' ? ' selected' : '') + '>위시</option></select></div>' +
+      '<option value="owned"' + (st === 'owned' ? ' selected' : '') + '>소장</option>' +
+      '<option value="wish"' + (st === 'wish' ? ' selected' : '') + '>위시</option>' +
+      '<option value="sampled"' + (st === 'sampled' ? ' selected' : '') + '>시향</option></select></div>' +
       '<div class="sol-field"><label class="sol-label" for="f-slot">진열 칸</label><select class="sol-select" id="f-slot">' + slotOpts + '</select></div></div>';
     html += '<div class="sol-field"><label class="sol-label" for="f-memo">한 줄 메모 <span class="hint">선택</span></label><input class="sol-input" id="f-memo" type="text" placeholder="어떤 날 뿌리고 싶은지" value="' + esc(it.memo || '') + '"></div>';
     html += '<div class="sol-field"><label class="sol-label">사진 <span class="hint">선택 · 향수병 사진</span></label><div id="solPhotoBox">' + photoBoxHTML() + '</div></div>';
@@ -1688,9 +1830,12 @@
     it.price_krw = priceFromText(it.price_text);
     it.top = top; it.middle = mid; it.base = base; it.families = families;
     it.status = val('f-status') || 'owned';
+    if (PF_STATUS.indexOf(it.status) < 0) it.status = 'owned';
     it.memo = val('f-memo');
     var slotRaw = val('f-slot');
-    it.slot = slotRaw === '' ? nextFreeSlot(it.id) : Number(slotRaw);
+    var cap = PF_ZONE[it.status].cap;
+    it.slot = slotRaw === '' ? nextFreeSlot(it.status, it.id) : Number(slotRaw);
+    if (it.slot == null || isNaN(it.slot) || it.slot < 0 || it.slot >= cap) it.slot = nextFreeSlot(it.status, it.id);
     if (it.slot == null) it.slot = '';
     if (f.photo) it.photo = f.photo;
     if (!f.editing) {
@@ -1795,11 +1940,19 @@
     if (a === 'pf-add') { goView('form', 'new', {}); return; }
     if (a === 'pf-open') { goView('detail', act.getAttribute('data-id')); return; }
     if (a === 'pf-edit') { goView('form', act.getAttribute('data-id'), {}); return; }
-    if (a === 'pf-status') {
+    if (a === 'pf-set-status') {
       var p = PF.items.filter(function (x) { return String(x.id) === String(act.getAttribute('data-id')); })[0];
       if (!p) return;
-      p.status = p.status === 'wish' ? 'owned' : 'wish';
-      if (savePerfume(p)) { render(false); toast(p.status === 'wish' ? '위시리스트에 담았어요' : '보유 중으로 바꿨어요'); }
+      var nextSt = act.getAttribute('data-val');
+      if (PF_STATUS.indexOf(nextSt) < 0 || pfStatus(p) === nextSt) return;
+      var oldSt = pfStatus(p);
+      p.status = nextSt;
+      var free = nextFreeSlot(nextSt, p.id);
+      p.slot = free == null ? '' : free;
+      if (savePerfume(p)) {
+        render(false);
+        toast(nextSt === 'wish' ? '위시리스트에 담았어요' : (nextSt === 'sampled' ? '시향으로 옮겼어요' : (oldSt === 'owned' ? '소장으로 두었어요' : '소장 칸으로 옮겼어요')));
+      }
       return;
     }
     if (a === 'pf-star') {
@@ -2082,6 +2235,14 @@
     body.addEventListener('change', function (e) {
       var t = e.target;
       if (t && t.id === 'solFile') onFileChosen(t);
+      if (t && t.id === 'f-status' && sheet.kind === 'perfume' && sheet.view === 'form') {
+        var sel = $('#f-slot');
+        if (sel) {
+          var f = sheet.form || {};
+          var pre = (f.presetStatus && t.value === f.presetStatus) ? f.presetSlot : null;
+          sel.innerHTML = pfSlotOptionsHTML(t.value, null, pre, f.editing ? f.editing.id : null);
+        }
+      }
     });
 
     if (lbEl) {

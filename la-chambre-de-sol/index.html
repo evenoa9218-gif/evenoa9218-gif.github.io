@@ -322,7 +322,7 @@
   <div class="viewport">
     <div class="world">
       <img class="plate" data-src="assets/perfume.webp" width="1344" height="756" draggable="false"
-           alt="Le Cabinet — 블루 토쉴 드 주이 패널의 앤틱 향수 진열장과 향수병들">
+           alt="Le Cabinet — 24칸 돔형 아치와 양옆 선반이 있는 빈 앤틱 향수 진열장">
     </div>
   </div>
 </section>
@@ -425,9 +425,15 @@ window.SOL_GEO = {
     portrait: { x: 672, rs: 1.0 }
   },
   perfume: {
-    grid: { x: 492, y: 266, w: 362, h: 256, cols: 6, rows: 4 },
-    sideL: { x: 336, y: 276, w: 102, h: 416 },
-    sideR: { x: 888, y: 276, w: 108, h: 416 },
+    /* 24 domed (arched) niches — interior openings measured on perfume.webp (1344×756) */
+    grid: { x: 497, y: 266, w: 348, h: 258, cols: 6, rows: 4 },
+    nicheX: [497, 556, 615, 674, 733, 793],
+    nicheW: [54, 53, 54, 53, 53, 52],
+    nicheY: [266, 333, 400, 467],
+    nicheH: [59, 59, 59, 58],
+    /* left shelf (시향) & right shelf (위시): 6 rectangular compartments each, [top, bottom] */
+    sideL: { x: 340, y: 269, w: 112, h: 419, rows: [[269, 327], [333, 395], [402, 463], [470, 530], [538, 604], [613, 687]] },
+    sideR: { x: 875, y: 269, w: 128, h: 419, rows: [[269, 327], [333, 396], [401, 464], [469, 532], [538, 609], [614, 687]] },
     portrait: { x: 672, rs: 1.0 },
     focus: { x: 672, y: 400, scale: 0.74 }
   },
@@ -1113,7 +1119,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   }
   function showRoomHint(key) {
     const msgs = {
-      cabinet: isPortraitLayout() ? '칸을 누르면 향수 기록이 열려요 · 좌우로 밀어 양옆 선반 보기' : '빛나는 칸을 누르면 내 향수 기록이 열려요 · 두 손가락으로 확대',
+      cabinet: isPortraitLayout() ? '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기' : '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기',
       armoire: isPortraitLayout() ? '옷이나 선반을 누르면 옷장 전체가 열려요 · 좌우로 밀어 보기' : '옷이나 선반을 누르면 옷장 전체가 열려요 · 두 손가락으로 확대',
       atelier: isPortraitLayout() ? '소품을 누르면 작품 기록이 열려요 · 좌우로 밀어 보기' : '공방 소품을 누르면 작품 기록이 열려요 · 두 손가락으로 확대'
     };
