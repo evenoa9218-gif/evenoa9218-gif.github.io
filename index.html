@@ -17,6 +17,7 @@
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>변호사시험 대비.zip</title>
 <script src="/auth.js?v=4"></script>
+<script src="/studylog.js?v=1"></script>
 <script src="/prefs.js?v=5"></script>
 <script src="/lawgo.js?v=4"></script>
 <script>window.addEventListener('lawgo-ready', function(){ var b = document.getElementById('lawgoBtn'); if(b) b.hidden = false; });</script>
@@ -191,6 +192,13 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
 .dbar{height:8px;border-radius:4px;background:var(--bd2);margin-top:12px;overflow:hidden}
 .dbar i{display:block;height:100%;background:var(--gold);border-radius:4px}
 .dset{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--tx3)}
+/* 홈 화면 위젯 칸 (studylog.js 가 그린다) */
+#widgetSet .muted{line-height:1.6}
+.wset-t{font-size:15px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.wset-p{margin-top:8px}
+.wset-r{margin-top:10px}
+.wset-u{display:block;margin-top:9px;padding:9px 11px;background:var(--sf2);border:1px solid var(--bd2);border-radius:8px;font-size:12px;color:var(--tx2);word-break:break-all;user-select:all}
+@media (pointer:coarse){ .wset-r .btn{min-height:40px} }
 .dset input{font:inherit;font-size:13px;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;height:32px}
 .dset input[type=number]{width:76px}
 @media(max-width:639px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px 8px}.stat .n{font-size:16px}.stat .l{font-size:10.5px}}
@@ -249,6 +257,10 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
     <div class="card">
       <div class="title">학습 현황</div>
       <div id="dash"><div class="muted">집계 중...</div></div>
+    </div>
+    <div class="card">
+      <div class="title">홈 화면 위젯</div>
+      <div id="widgetSet"><div class="muted">불러오는 중...</div></div>
     </div>
     <div class="muted" style="text-align:center;padding:8px 0 24px" id="swNote"></div>
   </div>
