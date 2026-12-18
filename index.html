@@ -160,8 +160,9 @@ input[type=text]:focus{outline:none;border-color:var(--gold)}
   color:#fff;box-shadow:0 0 28px rgba(120,180,255,.5),inset 0 0 20px rgba(140,190,255,.12)}
 .pick .t{font-size:15.5px;font-weight:700;letter-spacing:.02em;
   text-shadow:0 0 12px rgba(150,200,255,.5),0 1px 4px rgba(0,0,0,.8)}
-.pick .d{font-size:12.5px;opacity:.7;margin-top:2px;font-weight:400;
+.pick .d{font-size:12.5px;opacity:.7;margin-top:3px;font-weight:400;line-height:1.6;
   text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.pick .d .i{white-space:nowrap}
 .pick-search{display:flex;gap:8px;margin-bottom:12px}
 .pick-search .glass-input{margin:0;flex:1;min-width:0;font-size:16px}
 .pick-search .glass-btn{width:auto;padding:0 18px;white-space:nowrap}
@@ -338,11 +339,12 @@ function setUser(uid){
   syncUid(uid);
 }
 
+// 카드 아래 기능 목록(2026-12-19) — 코드에 있는 기능만 적는다. 항목마다 줄이 안 끊기게 그리므로 짧게 둔다.
 const APPS = [
-  { href:'/Core_Notes/',    name:'암기장',  desc:'개념·쟁점 반복 암기' },
-  { href:'/MCQ/',           name:'선택형',  desc:'기출 풀이·오답 관리' },
-  { href:'/CASE_Practice/', name:'사례형',  desc:'기출 답안 작성·AI 채점' },
-  { href:'/RECORD_Practice/', name:'기록형', desc:'기록 읽고 서면 작성' },
+  { href:'/Core_Notes/',    name:'암기장',  feats:['교재 읽기·회독 기록','모름·중요 표시','O·X·빈칸 확인','형광펜 필기','오늘 복습·간격 복습'] },
+  { href:'/MCQ/',           name:'선택형',  feats:['기출 5지선다·OX 풀이','시간 제한 풀기','실전 모드(시험 시간·OMR)','틀린 문제 1·3·7·21일 뒤 다시','오답·헷갈림 모아 풀기','오답 노트 PDF','개정 조문·판례 알림'] },
+  { href:'/CASE_Practice/', name:'사례형',  feats:['기출 사례 답안 쓰기','시간 재기·분량 막대','AI 채점·놓친 쟁점','모범답안·채점기준','쟁점별 풀기','사례집','답안 이력'] },
+  { href:'/RECORD_Practice/', name:'기록형', feats:['기록 보며 소장·변론요지서 쓰기','시험 시간 재기·분량 막대','자동 임시저장','AI 채점·놓친 쟁점','지난 첨삭 다시 보기'] },
 ];
 
 function showScene(kind){
@@ -382,7 +384,9 @@ function renderPick(uid){
     const t = el('div','t', a.name);
     if(a.off) t.appendChild(el('span','rt','준비 중'));
     node.appendChild(t);
-    node.appendChild(el('div','d', a.desc));
+    const d = el('div','d');
+    a.feats.forEach((f,k)=>{ if(k) d.appendChild(document.createTextNode(' · ')); d.appendChild(el('span','i', f)); });
+    node.appendChild(d);
     sceneCard.appendChild(node);
   }
   const more = el('button','glass-btn','학습 현황 보기');
