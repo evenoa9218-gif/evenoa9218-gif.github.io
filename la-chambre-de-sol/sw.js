@@ -1,29 +1,19 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker
-   Caches the static plates so the home-screen app opens instantly, even offline.
-   All paths are relative so the app works both at the site root and under
-   /la-chambre-de-sol/ on GitHub Pages (and inside the Pickle mini-app folder). */
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v3)
+   - install: only the tiny core shell is precached (fast first load, no network contention)
+   - runtime: static assets are cached on first fetch (cache-first + quiet background refresh)
+   - HTML navigations: network-first, cached shell when offline.
+   All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v3';
 
+/* Core shell only — keep install tiny so the first paint is instant. Everything else is
+   cached lazily on its first real fetch below. */
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/salon.webp',
-  './assets/salon-open.webp',
-  './assets/archive.webp',
-  './assets/perfume.webp',
-  './assets/armoire.webp',
-  './assets/atelier.webp',
-  './assets/ambient-salon.webp',
-  './assets/ambient-archive.webp',
-  './assets/ambient-perfume.webp',
-  './assets/ambient-armoire.webp',
-  './assets/ambient-atelier.webp',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/salon.webp'
 ];
 
 self.addEventListener('install', (event) => {
@@ -77,7 +67,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static plates & icons: cache first, refresh quietly in the background.
+  // Static plates, scripts, styles, item images: cache first, refresh quietly in the background.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req)

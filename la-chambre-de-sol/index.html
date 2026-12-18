@@ -9,6 +9,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/salon.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ambient-salon.webp">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -265,6 +267,7 @@
   #probe{ position:fixed; left:0; top:0; width:0; height:0; visibility:hidden; pointer-events:none;
     padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px); }
 </style>
+<link rel="stylesheet" href="cabinet.css">
 </head>
 <body>
 
@@ -276,9 +279,9 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/salon.webp" width="1344" height="756" draggable="false"
+      <img class="plate" src="assets/salon.webp" width="1344" height="756" draggable="false" fetchpriority="high"
            alt="파리지앵 살롱 입구 — 크림빛 프렌치 도어, 문고리에 걸린 Sol's Room 쿠션 백, 블루 소파와 극세사 담요, 플로럴 뜨왈 램프">
-      <img id="salonOpen" class="plate plate-open" src="assets/salon-open.webp" width="1344" height="756" draggable="false"
+      <img id="salonOpen" class="plate plate-open" data-src="assets/salon-open.webp" width="1344" height="756" draggable="false"
            alt="" aria-hidden="true">
       <button class="hotspot door" data-action="enter-door" aria-label="문을 열고 전체 아카이브로 들어가기">
         <span class="hint-ring" aria-hidden="true"></span>
@@ -293,11 +296,11 @@
 
 <!-- 2 · 3연 아치 통합 아카이브 -->
 <section class="scene" data-room="archive" aria-label="전체 아카이브 — 3연 아치">
-  <div class="ambient" style="background-image:url('assets/ambient-archive.webp')"></div>
+  <div class="ambient" data-bg="assets/ambient-archive.webp"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/archive.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-src="assets/archive.webp" width="1344" height="756" draggable="false"
            alt="3연 아치 아카이브 — 왼쪽 Le Cabinet 향수장, 가운데 L'Armoire 발레복 옷장, 오른쪽 L'Atelier 미싱 공방">
       <button class="hotspot arch arch-left" data-action="open-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet 열기">
         <span class="arch-glow" aria-hidden="true"></span>
@@ -314,11 +317,11 @@
 
 <!-- 3 · 향수장 Le Cabinet -->
 <section class="scene" data-room="cabinet" aria-label="향수장 Le Cabinet">
-  <div class="ambient" style="background-image:url('assets/ambient-perfume.webp')"></div>
+  <div class="ambient" data-bg="assets/ambient-perfume.webp"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/perfume.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-src="assets/perfume.webp" width="1344" height="756" draggable="false"
            alt="Le Cabinet — 블루 토쉴 드 주이 패널의 앤틱 향수 진열장과 향수병들">
     </div>
   </div>
@@ -326,11 +329,11 @@
 
 <!-- 4 · 옷장 L'Armoire -->
 <section class="scene" data-room="armoire" aria-label="옷장 L'Armoire">
-  <div class="ambient" style="background-image:url('assets/ambient-armoire.webp')"></div>
+  <div class="ambient" data-bg="assets/ambient-armoire.webp"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/armoire.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-src="assets/armoire.webp" width="1344" height="756" draggable="false"
            alt="L'Armoire — 활짝 열린 앤틱 옷장에 걸린 파스텔 발레복과 발레 슈즈">
     </div>
   </div>
@@ -338,11 +341,11 @@
 
 <!-- 5 · 미싱 공방 L'Atelier -->
 <section class="scene" data-room="atelier" aria-label="미싱 공방 L'Atelier">
-  <div class="ambient" style="background-image:url('assets/ambient-atelier.webp')"></div>
+  <div class="ambient" data-bg="assets/ambient-atelier.webp"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/atelier.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-src="assets/atelier.webp" width="1344" height="756" draggable="false"
            alt="L'Atelier — 원단과 리본, 미싱 도구, 작업 상자가 담긴 공방 캐비닛">
     </div>
   </div>
@@ -370,6 +373,89 @@
 
 <div id="hint" class="hint" role="status"></div>
 
+<!-- 3개 캐비넷 전체 보기 pill -->
+<button id="roomAction" class="room-action" type="button" hidden>
+  <span id="roomActionLabel">전체 컬렉션 보기</span>
+  <span id="roomActionCount" class="ra-count" hidden></span>
+</button>
+
+<!-- 공통 상세/컬렉션 시트 (모바일 바텀시트 · 와이드 사이드 드로어) -->
+<div id="solModal" class="sol-modal" hidden aria-hidden="true">
+  <div class="sol-veil"></div>
+  <section class="sol-sheet" role="dialog" aria-modal="true" aria-labelledby="solTitle" tabindex="-1">
+    <header class="sol-head">
+      <button type="button" class="sol-head-btn" id="solBack" aria-label="뒤로" hidden>‹</button>
+      <div class="sol-head-title">
+        <span class="sol-eyebrow" id="solEyebrow"></span>
+        <h2 class="sol-title" id="solTitle"></h2>
+      </div>
+      <button type="button" class="sol-head-btn" id="solClose" aria-label="닫기">✕</button>
+    </header>
+    <div class="sol-body" id="solBody"></div>
+  </section>
+</div>
+
+<!-- 블로그 사진 라이트박스 -->
+<div id="solLightbox" class="sol-lightbox" hidden aria-hidden="true">
+  <button type="button" class="sol-lb-btn prev" data-lb="prev" aria-label="이전 사진">‹</button>
+  <img id="solLbImg" alt="블로그 사진">
+  <button type="button" class="sol-lb-btn next" data-lb="next" aria-label="다음 사진">›</button>
+  <button type="button" class="sol-lb-x" data-lb="close" aria-label="닫기">✕</button>
+  <div class="sol-lb-count" id="solLbCount"></div>
+</div>
+<div id="solToast" class="sol-toast" role="status" aria-live="polite"></div>
+
+<!-- 아이폰 피클 앱(WebView)에서도 열리는 정적 <a href> 링크 보관함 -->
+<div id="solStaticLinks" hidden>
+  <a id="sl-pf-1" class="sol-btn wide brass" href="https://m.blog.naver.com/solely_only/224508744216">블로그 원문 보기 ↗</a>
+  <a id="sl-pf-2" class="sol-btn wide brass" href="https://m.blog.naver.com/solely_only/224507969971">블로그 원문 보기 ↗</a>
+  <a id="sl-bw-w46751639" class="sol-btn wide brass" href="https://nuore.kr/product/detail.html?product_no=79&amp;cate_no=44&amp;display_group=1">상품 주소 보기 ↗</a>
+  <a id="sl-bw-w46751640" class="sol-btn wide brass" href="https://nuore.kr/product/detail.html?product_no=80&amp;cate_no=44&amp;display_group=1">상품 주소 보기 ↗</a>
+  <a id="sl-bw-wmxqhiqjyzuy8" class="sol-btn wide brass" href="https://nuore.kr/product/detail.html?product_no=59&amp;cate_no=44&amp;display_group=1">상품 주소 보기 ↗</a>
+</div>
+
+<script src="room-data.js"></script>
+<script>
+/* 캐비넷 핫스팟 좌표 & 세로 화면(portrait) 전용 프레이밍 (plate 1344×756 기준 design px) */
+window.SOL_GEO = {
+  salon: {
+    portrait: { x: 556, rs: 0.76 }
+  },
+  archive: {
+    portrait: { x: 672, rs: 1.0 }
+  },
+  perfume: {
+    grid: { x: 492, y: 266, w: 362, h: 256, cols: 6, rows: 4 },
+    sideL: { x: 336, y: 276, w: 102, h: 416 },
+    sideR: { x: 888, y: 276, w: 108, h: 416 },
+    portrait: { x: 672, rs: 1.0 },
+    focus: { x: 672, y: 400, scale: 0.74 }
+  },
+  armoire: {
+    zones: [
+      { cat: '레오타드', rect: { x: 561, y: 346, w: 142, h: 192 }, label: '걸린 레오타드 보기' },
+      { cat: '스커트', rect: { x: 703, y: 346, w: 100, h: 228 }, label: '걸린 스커트 보기' },
+      { cat: '니트·워머', rect: { x: 561, y: 550, w: 234, h: 68 }, label: '선반의 니트·워머 보기' },
+      { cat: '슈즈', rect: { x: 561, y: 625, w: 234, h: 52 }, label: '슈즈 보기' }
+    ],
+    portrait: { x: 672, rs: 1.0 },
+    focus: { x: 672, y: 470, scale: 0.86 }
+  },
+  atelier: {
+    zones: [
+      { cat: '북커버', rect: { x: 545, y: 288, w: 120, h: 76 }, label: '북커버 보기' },
+      { cat: '파우치', rect: { x: 678, y: 288, w: 127, h: 76 }, label: '파우치 보기' },
+      { cat: '패브릭소품', rect: { x: 545, y: 378, w: 120, h: 80 }, label: '패브릭 소품 보기' },
+      { cat: '기타', rect: { x: 678, y: 378, w: 127, h: 80 }, label: '실타래·부자재 보기' },
+      { cat: '전체', rect: { x: 545, y: 470, w: 120, h: 86 }, label: '원단 바구니 보기' },
+      { cat: '전체', rect: { x: 678, y: 470, w: 127, h: 86 }, label: '보관 상자 보기' }
+    ],
+    portrait: { x: 675, rs: 1.0 },
+    focus: { x: 675, y: 425, scale: 0.75 }
+  }
+};
+window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ perfume geometry */
+</script>
 <script>
 (() => {
   'use strict';
@@ -399,6 +485,7 @@
   class Camera {
     constructor(sceneEl) {
       this.scene = sceneEl;
+      this.key = sceneEl.dataset.room || '';
       this.vp = $('.viewport', sceneEl);
       this.world = $('.world', sceneEl);
       this.vw = 0; this.vh = 0; this.fit = 1;
@@ -423,6 +510,7 @@
       this.topRes = topRes; this.botRes = botRes;
       this.availW = availW; this.availH = availH;
       this.fit = Math.min(availW / IMG_W, availH / IMG_H);
+      this.maxScale = Math.max(this.fit * MAX_ZOOM, 3.6);
     }
     clamp(s, tx, ty) {
       const vw = this.vw, vh = this.vh;
@@ -461,13 +549,13 @@
     }
     zoomAt(factor, cx, cy, k = 12) {
       const g = this.goal;
-      const ns = clamp(g.s * factor, this.fit, this.fit * MAX_ZOOM);
+      const ns = clamp(g.s * factor, this.fit, this.maxScale);
       if (Math.abs(ns - g.s) < 1e-6) return false;
       const px = (cx - g.tx) / g.s, py = (cy - g.ty) / g.s;
       this.setGoal({ s: ns, tx: cx - px * ns, ty: cy - py * ns }, k);
       return true;
     }
-    reset(k = 10) { this.goal = { ...this.fitCam() }; this.k = k; }
+    reset(k = 10) { this.goal = { ...defaultCamFor(this.key) }; this.k = k; }
     tick(dt) {
       const c = this.cur, g = this.goal;
       const a = 1 - Math.exp(-dt * this.k);
@@ -574,14 +662,15 @@
     const sc = scenes[room];
     if (!sc || !sc.el.classList.contains('is-active')) return;
     const cam = sc.cam;
-    const z = cam.goal.s / cam.fit;
+    const baseS = defaultCamFor(room).s;
+    const z = cam.goal.s / baseS;
     const pct = Math.round(z * 100);
     if (force || pct !== lastPct) {
       lastPct = pct;
       zoomResetEl.textContent = pct + '%';
     }
-    const canOut = z > 1.005;
-    const canIn = z < MAX_ZOOM - 0.005;
+    const canOut = cam.goal.s > cam.fit * 1.005;
+    const canIn = cam.goal.s < cam.maxScale - 0.005;
     if (force || canOut !== lastCanOut) { lastCanOut = canOut; zoomOutEl.disabled = !canOut; }
     if (force || canIn !== lastCanIn) { lastCanIn = canIn; zoomInEl.disabled = !canIn; }
     const zoomed = z > 1.008;
@@ -605,6 +694,7 @@
     });
     lastPct = -1; lastCanIn = null; lastCanOut = null; lastZoomed = null;
     updateZoomLabel(true);
+    if (window.__solCabinet) window.__solCabinet.onRoomChange(room);
   }
 
   /* ────────────────────────── Hint helpers ────────────────────────── */
@@ -657,7 +747,7 @@
     const sc = scenes[key];
     try { sc.el.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
     deactivate(key);
-    sc.cam.snapFit();
+    sc.cam.snapTo(defaultCamFor(key));
   }
   function settleIncoming(key) {
     const sc = scenes[key];
@@ -751,8 +841,8 @@
 
     prepOutgoing(fromKey);
     prepIncoming(toKey);
-    to.cam.snapFit();
-    to.cam.setGoal(to.cam.fitCam(), 12);
+    to.cam.snapTo(defaultCamFor(toKey));
+    to.cam.setGoal(defaultCamFor(toKey), 12);
 
     let outAnim, inAnim;
     if (reducedMotion) {
@@ -828,8 +918,8 @@
     archive.el.style.transformOrigin = '';
     archive.el.classList.add('is-active');
     liveSet.add(archive);
-    archive.cam.snapFit();
-    archive.cam.setGoal(archive.cam.fitCam(), 12);
+    archive.cam.snapTo(defaultCamFor('archive'));
+    archive.cam.setGoal(defaultCamFor('archive'), 12);
 
     resetSalonOpen();
 
@@ -858,8 +948,9 @@
       // so the open doorway and the archive share one framing.
       const sc = salon.cam;
       let camP = Promise.resolve();
-      if (Math.abs(sc.cur.s / sc.fit - 1) > 0.01) {
-        camP = animateCam(sc, sc.fitCam(), D1, EASE_SILK_FN);
+      const salonDef = defaultCamFor('salon');
+      if (Math.abs(sc.cur.s - salonDef.s) > 0.002 || Math.abs(sc.cur.tx - salonDef.tx) > 0.5 || Math.abs(sc.cur.ty - salonDef.ty) > 0.5) {
+        camP = animateCam(sc, salonDef, D1, EASE_SILK_FN);
       }
 
       await Promise.all([animAll([openAnim]), camP]);
@@ -889,6 +980,8 @@
     clearArchHint();
 
     try {
+      if (from === 'salon') await loadSceneAssets('salon');
+      await loadSceneAssets(target);
       if (from === 'salon' && target === 'archive') {
         await doorTransition();
       } else if (from === 'archive' && isCab(target)) {
@@ -904,6 +997,8 @@
       }
       room = target;
       try { sessionStorage.setItem('sol.room', room); } catch (e) {}
+      focusCabinetView(target);
+      if (target === 'archive') warmCabinetSoon();
     } catch (err) {
       // Fail-safe: make sure the target room is visible even if an animation rejects.
       try {
@@ -915,7 +1010,7 @@
         scenes[target].el.style.opacity = '1';
         scenes[target].el.style.transform = 'none';
         scenes[target].el.style.zIndex = '';
-        scenes[target].cam.snapFit();
+        scenes[target].cam.snapTo(defaultCamFor(target));
         resetSalonOpen();
         chromeEl.classList.remove('is-hidden');
         room = target;
@@ -923,12 +1018,114 @@
     } finally {
       busy = false;
       syncChrome();
+      showRoomHint(room);
     }
   }
   function resetZoom() {
     if (busy) return;
     const sc = scenes[room];
     if (sc) sc.cam.reset(9);
+  }
+
+  /* ────────────────────────── Portrait framing · lazy plates · room hints ────────────────────────── */
+  function isPortraitLayout() {
+    return window.innerWidth < window.innerHeight;
+  }
+  /* Each room's resting camera: on a tall phone screen, cover-fit the plate and centre on the
+     key furniture/arch/door (letterbox blended with cream wall + marble tones); otherwise classic fit. */
+  function defaultCamFor(key) {
+    const sc = scenes[key];
+    if (!sc) return { s: 1, tx: 0, ty: 0 };
+    const cam = sc.cam;
+    const G = window.SOL_GEO && window.SOL_GEO[key];
+    if (isPortraitLayout() && G && G.portrait) {
+      const cover = Math.max(cam.vw / IMG_W, cam.availH / IMG_H);
+      const rs = Number(G.portrait.rs) || 1;
+      const s = clamp(cover * rs, cam.fit, cam.maxScale);
+      const cx = Number(G.portrait.x) || IMG_W / 2;
+      const cy = Number(G.portrait.y) || IMG_H / 2;
+      const tx = cam.vw / 2 - cx * s;
+      const ty = cam.topRes + cam.availH / 2 - cy * s;
+      return cam.clamp(s, tx, ty);
+    }
+    return cam.fitCam();
+  }
+  /* Load a scene's plate/ambient on demand (returns the same promise for repeat calls). */
+  function loadSceneAssets(key) {
+    const sc = scenes[key];
+    if (!sc) return Promise.resolve();
+    if (sc._assetsReady) return Promise.resolve();
+    if (sc._assetsPromise) return sc._assetsPromise;
+    const jobs = [];
+    const amb = $('.ambient[data-bg]', sc.el);
+    if (amb) {
+      amb.style.backgroundImage = "url('" + amb.dataset.bg + "')";
+      amb.removeAttribute('data-bg');
+    }
+    $$('img[data-src]', sc.el).forEach((img) => {
+      const src = img.dataset.src;
+      img.removeAttribute('data-src');
+      jobs.push(new Promise((res) => {
+        let done = false;
+        const fin = () => { if (done) return; done = true; res(); };
+        img.addEventListener('load', () => {
+          if (img.decode) img.decode().then(fin, fin); else fin();
+        }, { once: true });
+        img.addEventListener('error', fin, { once: true });
+        img.src = src;
+        if (img.complete && img.naturalWidth) setTimeout(fin, 0);
+      }));
+    });
+    sc._assetsPromise = Promise.all(jobs).then(() => { sc._assetsReady = true; });
+    return sc._assetsPromise;
+  }
+  /* After the page has finished loading + painted: quietly warm the door-open plate + archive
+     in the background. The cabinet plates load on their own (when an arch is tapped) or,
+     warm-up only for the first one, right after the archive is reached. */
+  function warmCabinetSoon() {
+    const idle = window.requestIdleCallback || function (cb) { return setTimeout(() => cb({ timeRemaining: () => 8 }), 450); };
+    setTimeout(() => idle(() => { if (room === 'archive') loadSceneAssets('cabinet'); }), 500);
+  }
+  function preloadSoon() {
+    const idle = window.requestIdleCallback || function (cb) { return setTimeout(() => cb({ timeRemaining: () => 8 }), 500); };
+    const start = () => setTimeout(() => idle(() => {
+      if (room === 'salon') {
+        loadSceneAssets('salon');
+        loadSceneAssets('archive');
+      }
+    }, { timeout: 1600 }), 600);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  }
+  /* Landscape/tablet helper: zoom a cabinet into focus when the fit is tiny. */
+  function focusCabinetView(key) {
+    if (!isCab(key) || isPortraitLayout() || reducedMotion) return;
+    const sc = scenes[key];
+    const G = window.SOL_GEO && window.SOL_GEO[key];
+    if (!sc || !G || !G.focus) return;
+    const cam = sc.cam;
+    const fs = Math.max(cam.fit, Number(G.focus.scale) || 0);
+    if (fs <= cam.fit * 1.015) return;
+    const s = Math.min(fs, cam.maxScale);
+    const tx = cam.vw / 2 - G.focus.x * s;
+    const ty = cam.topRes + cam.availH / 2 - G.focus.y * s;
+    cam.setGoal(cam.clamp(s, tx, ty), 7.5);
+  }
+  function showRoomHint(key) {
+    const msgs = {
+      cabinet: isPortraitLayout() ? '칸을 누르면 향수 기록이 열려요 · 좌우로 밀어 양옆 선반 보기' : '빛나는 칸을 누르면 내 향수 기록이 열려요 · 두 손가락으로 확대',
+      armoire: isPortraitLayout() ? '옷이나 선반을 누르면 옷장 전체가 열려요 · 좌우로 밀어 보기' : '옷이나 선반을 누르면 옷장 전체가 열려요 · 두 손가락으로 확대',
+      atelier: isPortraitLayout() ? '소품을 누르면 작품 기록이 열려요 · 좌우로 밀어 보기' : '공방 소품을 누르면 작품 기록이 열려요 · 두 손가락으로 확대'
+    };
+    if (!msgs[key]) return;
+    try {
+      if (sessionStorage.getItem('sol.roomhint.' + key) === '1') return;
+      sessionStorage.setItem('sol.roomhint.' + key, '1');
+    } catch (e) {}
+    hintEl.textContent = msgs[key];
+    hintEl.classList.add('show', 'is-above');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { hideHint(); hintEl.classList.remove('is-above'); }, 4600);
   }
 
   /* ────────────────────────── Hotspots ────────────────────────── */
@@ -940,6 +1137,8 @@
       goTo('archive');
     } else if (action === 'open-room') {
       goTo(el.dataset.roomTarget);
+    } else if (window.__solCabinet && window.__solCabinet.handleHotspot(el)) {
+      /* cabinet hotspot (perfume niche / armoire / atelier) */
     }
   }
   $$('.hotspot').forEach((el) => {
@@ -953,15 +1152,14 @@
   /* ────────────────────────── Gestures (drag / pinch / double-tap / wheel) ────────────────────────── */
   function handleDoubleTap(sc, cx, cy) {
     const cam = sc.cam;
-    const z = cam.goal.s / cam.fit;
-    if (z < 1.5) {
-      const targetZ = clamp(z * 2.4, 2.5, MAX_ZOOM);
-      const s = cam.fit * targetZ;
+    const base = defaultCamFor(sc.key).s;
+    if (cam.goal.s < base * 1.55) {
+      const s = clamp(cam.goal.s * 2.1, base * 1.7, cam.maxScale);
       const px = (cx - cam.cur.tx) / cam.cur.s;
       const py = (cy - cam.cur.ty) / cam.cur.s;
       cam.setGoal({ s, tx: cx - px * s, ty: cy - py * s }, 9);
     } else {
-      cam.reset(9);
+      cam.setGoal(defaultCamFor(sc.key), 9);
     }
   }
 
@@ -1028,7 +1226,7 @@
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
         const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
         const fit = sc.cam.fit;
-        const s = clamp(pinchStart.cam.s * (dist / pinchStart.dist), fit, fit * MAX_ZOOM);
+        const s = clamp(pinchStart.cam.s * (dist / pinchStart.dist), fit, sc.cam.maxScale);
         sc.cam.k = 30;
         sc.cam.setDirect({
           s,
@@ -1138,13 +1336,8 @@
       rszRaf = 0;
       ROOM_KEYS.forEach((key) => {
         const sc = scenes[key];
-        const old = { fit: sc.cam.fit, vw: sc.cam.vw, vh: sc.cam.vh };
-        if (busy || !sc.el.classList.contains('is-active')) {
-          sc.cam.measure();
-          sc.cam.snapFit();
-        } else {
-          sc.cam.onResize(old);
-        }
+        sc.cam.measure();
+        sc.cam.snapTo(defaultCamFor(key));
       });
       lastPct = -1;
       updateZoomLabel(true);
@@ -1163,11 +1356,15 @@
     if (saved && ROOM_KEYS.indexOf(saved) !== -1) startRoom = saved;
   } catch (e) {}
 
-  ROOM_KEYS.forEach((key) => scenes[key].cam.snapFit());
+  ROOM_KEYS.forEach((key) => scenes[key].cam.snapTo(defaultCamFor(key)));
 
   room = startRoom;
   activate(room);
   syncChrome();
+  if (room !== 'salon') loadSceneAssets(room);
+  preloadSoon();
+  if (isCab(room)) focusCabinetView(room);
+  if (isCab(room)) showRoomHint(room);
 
   if (room === 'archive') pulseArches();
 
@@ -1181,6 +1378,7 @@
   };
 })();
 </script>
+<script src="cabinet.js"></script>
 <script>
   /* PWA: lightweight Service Worker (http/https only — skipped inside the Pickle mini-app) */
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
