@@ -133,17 +133,19 @@
     try { done = JSON.parse(get('law_offline') || '{}'); } catch(e){}
     var c = dark ? { bg:'#172238', tx:'#cce6f8', sub:'#7fb0cf', bd:'#284060', on:'#2e6282', btn:'#1d2d48' }
                  : { bg:'#ffffff', tx:'#192233', sub:'#5878a0', bd:'#b4d0e8', on:'#2a5f88', btn:'#f3f8fc' };
+    // z-index: 의견 단추(/feedback.js 2147483000)·「법」 단추(/lawgo.js 2147482990)보다 위 — 전에는 2147482000 이라 폰에서 두 단추가 열린 설정 창 오른쪽 아래를 덮었다(2026-12-18).
+    //          법령·판례 창(2147483100)·사용 설명서(2147483600)보다는 아래.
     var h = '<style>'
-      + '.lp-back{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;zoom:1}'
+      + '.lp-back{position:fixed;inset:0;z-index:2147483050;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;zoom:1}'
       + '@media(min-width:640px){.lp-back{align-items:center}}'
       + '.lp{width:100%;max-width:440px;background:' + c.bg + ';color:' + c.tx + ';border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));'
       + 'font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;box-shadow:0 -6px 30px rgba(0,0,0,.3);max-height:92vh;overflow:auto}'
       + '@media(min-width:640px){.lp{border-radius:18px}}'
       + '.lp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}'
-      + '.lp-h b{font-size:16px}.lp-x{border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:9px;height:34px;padding:0 14px;font:600 13px inherit;cursor:pointer}'
+      + '.lp-h b{font-size:16px}.lp-x{border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:9px;height:40px;min-width:56px;padding:0 14px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}'
       + '.lp-l{font-size:12.5px;font-weight:700;color:' + c.sub + ';margin:14px 0 6px}'
       + '.lp-g{display:grid;gap:6px}'
-      + '.lp-b{height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';font:600 13.5px inherit;cursor:pointer;white-space:nowrap;padding:0 2px}'
+      + '.lp-b{height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;padding:0 2px}'
       + '.lp-b.on{background:' + c.on + ';border-color:' + c.on + ';color:#fff}'
       + '.lp-n{font-size:12px;color:' + c.sub + ';margin-top:7px;line-height:1.55;word-break:keep-all}'
       + '</style><div class="lp" role="dialog" aria-label="화면 설정">'

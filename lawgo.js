@@ -110,7 +110,8 @@
   }
   var ART = /(?:(제\s?)?(\d{1,4})\s?조|(§)\s?(\d{1,4})(?!\d))(?:의\s?(\d{1,3}))?(?:\s?제\s?(\d{1,2})\s?항)?/g;   // 「제750조」「750조」「§750」
   var CODES = '다카|가합|가단|가소|고합|고단|고정|구합|구단|카합|카단|카기|초기|재다|재나|재두|재도|감도|전도|보도|헌가|헌나|헌다|헌라|헌마|헌바|헌사|헌아|다|나|도|노|두|누|마|그|스|므|느|르|드|모|오|초|추|후|허|무|수|라|로|머|브|으|즈|자|차|아|어|인|우';
-  var PREC = new RegExp('(?:^|[^0-9A-Za-z])((\\d{4}|\\d{2})(' + CODES + ')(\\d{1,7}))(?![0-9가-힣])', 'g');
+  // 번호 바로 뒤에 붙은 「등」「판결」「참조」「결정」·조사(은·는·의·에서…)까지 막으면 「2016다1234등」「76다1391참조」가 빠진다(자료에 약 490곳) — 그런 글자만 허용한다(2026-12-18)
+  var PREC = new RegExp('(?:^|[^0-9A-Za-z])((\\d{4}|\\d{2})(' + CODES + ')(\\d{1,7}))(?![0-9])(?!(?![등판결참의이은는에외로과와을를및도가])[가-힣])', 'g');
   /** 글 하나에서 인용을 찾는다. st = { law, tail } — 같은 묶음 안에서 앞글의 꼬리와 마지막에 나온 법을 이어받는다. */
   function scan(text, st){
     st = st || {};
@@ -240,11 +241,11 @@
       + '.lg *{box-sizing:border-box}'
       + '.lg-h{display:flex;gap:6px;align-items:center;padding:12px 14px 10px;border-bottom:1px solid ' + c.bd + '}'
       + '.lg-h b{flex:1;min-width:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.lg-x{flex:none;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:9px;height:36px;min-width:44px;padding:0 12px;font:600 13px inherit;cursor:pointer;white-space:nowrap}'
+      + '.lg-x{flex:none;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:9px;height:36px;min-width:44px;padding:0 12px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}'
       + '.lg-x[disabled]{opacity:.5}'
       + '.lg-b{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}'
       + '.lg-f{display:flex;gap:6px;margin-bottom:10px}'
-      + '.lg-i{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.box + ';color:' + c.tx + ';padding:0 10px;font:500 16px inherit}'
+      + '.lg-i{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.box + ';color:' + c.tx + ';padding:0 10px;font-family:inherit;font-weight:500;font-size:16px}'
       + '.lg-i.n{flex:0 0 88px}'
       + '.lg-t{font-size:16.5px;font-weight:700;margin:4px 0 2px;word-break:keep-all}'
       + '.lg-m{font-size:12.5px;color:' + c.sub + ';margin-bottom:10px;word-break:keep-all}'
@@ -258,11 +259,11 @@
       + '.lg-w{font-size:13px;color:' + c.warn + ';margin:8px 0;line-height:1.6;word-break:keep-all}'
       + '.lg-a{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:14px}'
       + '@media(min-width:520px){.lg-a{grid-template-columns:repeat(4,1fr)}}'
-      + '.lg-btn{display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';font:600 13px inherit;cursor:pointer;text-decoration:none;white-space:nowrap;padding:0 6px}'
+      + '.lg-btn{display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap;padding:0 6px}'
       + '.lg-btn.on{background:' + c.on + ';border-color:' + c.on + ';color:#fff}'
       + '.lg-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}'
       + '.lg-tabs .lg-btn{font-size:12.5px;height:38px;padding:0 2px}'
-      + '.lg-r{display:block;width:100%;text-align:left;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:10px;padding:9px 12px;margin:6px 0;font:500 14px/1.55 inherit;cursor:pointer;word-break:keep-all}'
+      + '.lg-r{display:block;width:100%;text-align:left;border:1px solid ' + c.bd + ';background:' + c.btn + ';color:' + c.tx + ';border-radius:10px;padding:9px 12px;margin:6px 0;font-family:inherit;font-weight:500;font-size:14px;line-height:1.55;cursor:pointer;word-break:keep-all}'
       + '.lg-r small{display:block;color:' + c.sub + ';font-size:12px}'
       + '.lg-old{color:' + c.del + '}.lg-new{color:' + c.add + '}'
       + '.lg-k{color:' + c.sub + ';font-weight:700;font-size:12.5px}'
@@ -301,7 +302,13 @@
   function close(fromPop){
     if(!box) return;
     box.remove(); box = null; stack = [];
+    document.removeEventListener('keydown', onKey, true);
     layerOut(fromPop);
+  }
+  // 글쇠판 Esc 로 창을 닫는다(입력 칸에 글을 쓰던 중이어도) — 전에는 닫기 단추·바깥 누르기·폰 뒤로로만 닫혔다(2026-12-18)
+  function onKey(e){
+    if(!box || (e.key !== 'Escape' && e.key !== 'Esc') || e.isComposing) return;
+    e.preventDefault(); e.stopPropagation(); close();
   }
   function show(view, replace){
     if(!box){
@@ -312,6 +319,7 @@
       box.addEventListener('click', onBoxClick);
       box.addEventListener('submit', function(e){ e.preventDefault(); var f = e.target; if(f && f.getAttribute('data-k')) act(f.getAttribute('data-k'), f); });
       layerIn({ lawGo:1 });
+      document.addEventListener('keydown', onKey, true);
       stack = [];
     }
     if(replace && stack.length) stack[stack.length - 1] = view; else stack.push(view);
