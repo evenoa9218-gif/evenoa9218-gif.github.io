@@ -255,7 +255,9 @@
           }
           if (r.ok && r.j.pending) {
             hint = vid;
-            return draw('login', '가입 신청을 받았습니다.\n전에 쓰던 아이디라서 관리자가 확인한 뒤 기록을 이어 드립니다. 승인되면 로그인해 주세요.', 'ok');
+            return draw('login', r.j.legacy
+              ? '가입 신청을 받았습니다.\n전에 쓰던 아이디라서 관리자가 확인한 뒤 기록을 이어 드립니다. 승인되면 로그인해 주세요.'
+              : '가입 신청을 받았습니다.\n관리자가 승인하면 이용할 수 있습니다. 승인된 뒤 로그인해 주세요.', 'ok');
           }
           if (r.j.code === 'legacy') { hint = vid; return draw('join', r.j.error, 'err'); }
           say(r.j.error || '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'err');
