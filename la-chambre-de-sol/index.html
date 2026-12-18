@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E6">
+<meta name="description" content="La Chambre de Sol — 솔의 방. 파리지앵 프라이빗 아틀리에.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sol의 방">
+<title>La Chambre de Sol — 솔의 방</title>
+<style>
+  :root{
+    --ink:#3d3428;
+    --ink-strong:#29221a;
+    --ink-soft:rgba(61,52,40,.70);
+    --brass:#a8874d;
+    --glass:rgba(251,247,240,.74);
+    --glass-hi:rgba(255,255,255,.74);
+    --safe-top:env(safe-area-inset-top, 0px);
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+    --paper:#efe9dd;
+    --font-serif:'Hahmlet','Bodoni Moda','Nanum Myeongjo',Georgia,serif;
+    --font-latin:'Bodoni Moda','Hahmlet',Georgia,'Times New Roman',serif;
+    --font-sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden; background:var(--paper); overscroll-behavior:none;
+    touch-action:manipulation;
+  }
+  body{
+    position:fixed; inset:0;
+    font-family:var(--font-sans); color:var(--ink);
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  [hidden]{ display:none !important; }
+  button{ font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-appearance:none; appearance:none; }
+  :focus-visible{ outline:2px solid rgba(168,135,77,.9); outline-offset:3px; }
+
+  /* ─────────── Scenes ─────────── */
+  .scene{
+    position:fixed; inset:0; z-index:1;
+    opacity:0; visibility:hidden; pointer-events:none;
+    overflow:hidden; background:var(--paper);
+    contain:layout paint style;
+  }
+  .scene.is-active{ visibility:visible; opacity:1; pointer-events:auto; }
+  .ambient{
+    position:absolute; inset:-4%;
+    background-size:cover; background-position:center;
+    transform:scale(1.05);
+    opacity:.95;
+  }
+  .vignette{
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(120% 95% at 50% 46%, rgba(255,253,248,.12) 0%, rgba(255,250,240,0) 46%, rgba(74,58,36,.18) 100%),
+      linear-gradient(180deg, rgba(250,246,238,.34) 0%, rgba(250,246,238,0) 20%, rgba(250,246,238,0) 78%, rgba(246,241,232,.36) 100%);
+  }
+  .viewport{
+    position:absolute; inset:0; overflow:hidden;
+    touch-action:none; cursor:default;
+    -webkit-user-select:none; user-select:none;
+  }
+  .viewport.is-zoomed{ cursor:grab; }
+  .viewport.is-zoomed.is-dragging{ cursor:grabbing; }
+  .world{
+    position:absolute; left:0; top:0;
+    width:1344px; height:756px;
+    transform-origin:0 0;
+    will-change:transform;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    visibility:hidden;
+  }
+  .scene.is-ready .world{ visibility:visible; }
+  .plate{
+    display:block; width:100%; height:100%;
+    pointer-events:none; -webkit-user-drag:none; user-select:none;
+    border-radius:3px;
+    box-shadow:0 30px 80px rgba(58,44,24,.30), 0 6px 18px rgba(58,44,24,.14), 0 0 0 1px rgba(255,255,255,.40);
+  }
+  /* Open-door plate: exactly on top of salon.webp, faded in on door tap */
+  .plate-open{
+    position:absolute; left:0; top:0; width:100%; height:100%;
+    opacity:0; box-shadow:none; will-change:opacity;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  }
+
+  /* ─────────── Hotspots (inside .world → move & scale with the image) ─────────── */
+  .hotspot{
+    position:absolute; display:block; padding:0; margin:0;
+    border:0; background:transparent; color:inherit;
+    overflow:hidden;
+  }
+  .hotspot.door{
+    left:158px; top:86px; width:352px; height:620px; border-radius:14px;
+    overflow:visible;
+  }
+  .hint-ring{
+    position:absolute; left:46%; top:65%; width:250px; height:250px; margin:-125px 0 0 -125px;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,243,209,.42) 0%, rgba(255,236,190,.18) 40%, rgba(255,236,190,0) 70%);
+    animation:ringBreath 3.8s ease-in-out infinite;
+  }
+  .hint-ring::after{
+    content:''; position:absolute; inset:20%; border-radius:50%;
+    border:1.5px solid rgba(255,241,204,.62);
+    box-shadow:0 0 18px rgba(255,236,186,.40), inset 0 0 14px rgba(255,240,205,.28);
+    animation:ringPulse 3.8s cubic-bezier(.3,0,.2,1) infinite;
+  }
+  @keyframes ringBreath{
+    0%,100%{ opacity:.55; transform:scale(.95); }
+    50%{ opacity:1; transform:scale(1.05); }
+  }
+  @keyframes ringPulse{
+    0%{ transform:scale(.86); opacity:0; }
+    22%{ opacity:.85; }
+    70%{ transform:scale(1.18); opacity:0; }
+    100%{ opacity:0; }
+  }
+  .hotspot.explore{
+    left:500px; top:648px; width:344px; height:108px; border-radius:999px;
+  }
+  .hint-glow{
+    position:absolute; left:24px; right:24px; top:62px; bottom:2px; border-radius:999px; pointer-events:none;
+    background:radial-gradient(60% 100% at 50% 55%, rgba(255,240,200,.52), rgba(255,238,196,.10) 62%, rgba(255,238,196,0) 80%);
+    animation:ringBreath 3.8s ease-in-out infinite;
+  }
+  .hint-line{
+    position:absolute; left:92px; right:92px; bottom:2px; height:1.5px; border-radius:2px; pointer-events:none;
+    background:linear-gradient(90deg, rgba(168,135,77,0), rgba(168,135,77,.92) 20%, rgba(168,135,77,.92) 80%, rgba(168,135,77,0));
+    animation:lineBreath 3.8s ease-in-out infinite;
+  }
+  @keyframes lineBreath{
+    0%,100%{ opacity:.32; transform:scaleX(.94); }
+    50%{ opacity:1; transform:scaleX(1); }
+  }
+  .hotspot.door:active .hint-ring,
+  .hotspot.explore:active .hint-glow{ filter:brightness(1.2); }
+  .hotspot.door:hover .hint-ring,
+  .hotspot.explore:hover .hint-glow{ filter:brightness(1.12); }
+
+  .hotspot.arch{
+    top:288px; height:427px;
+    border-radius:50% 50% 6px 6px / 44% 44% 6px 6px;
+  }
+  .arch-left{ left:274px; width:256px; }
+  .arch-mid{ left:538px; width:266px; }
+  .arch-right{ left:812px; width:264px; }
+  .arch-glow{
+    position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    opacity:0; transition:opacity .28s ease;
+    background:radial-gradient(70% 60% at 50% 47%, rgba(255,247,222,.42) 0%, rgba(255,245,214,.14) 55%, rgba(255,245,214,0) 78%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,246,220,0), inset 0 0 46px rgba(255,244,214,0);
+  }
+  .hotspot.arch.is-hinting .arch-glow{ animation:archHint 2.9s ease-in-out infinite; }
+  .hotspot.arch:hover .arch-glow,
+  .hotspot.arch:focus-visible .arch-glow,
+  .hotspot.arch:active .arch-glow{
+    opacity:1;
+    box-shadow:inset 0 0 0 1.5px rgba(255,247,224,.78), inset 0 0 46px rgba(255,244,214,.36);
+  }
+  @keyframes archHint{
+    0%,100%{ opacity:0; }
+    50%{ opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hint-ring, .hint-ring::after, .hint-glow, .hint-line, .hotspot.arch.is-hinting .arch-glow{ animation:none !important; }
+  }
+
+  /* ─────────── Chrome (nav / zoom) ─────────── */
+  .chrome{
+    position:fixed; inset:0; z-index:20; pointer-events:none;
+    opacity:1; transition:opacity .35s ease;
+  }
+  .chrome.is-hidden{ opacity:0; }
+  .chrome.is-hidden .topbar > *,
+  .chrome.is-hidden .navbar{ pointer-events:none !important; }
+  .topbar{
+    position:absolute; top:calc(var(--safe-top) + 12px); left:12px; right:12px;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+  }
+  .topbar > *{ pointer-events:auto; }
+  .pill, .zoomctl, .navbar{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid var(--glass-hi);
+    box-shadow:0 10px 28px rgba(72,54,28,.15), inset 0 1px 0 rgba(255,255,255,.72);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .pill, .zoomctl, .navbar, .hint{ background:rgba(251,247,240,.95); }
+  }
+  .backbtn{
+    display:inline-flex; align-items:center; gap:6px;
+    height:44px; padding:0 16px 0 12px; border-radius:999px;
+    font-family:var(--font-serif); font-size:13.5px; font-weight:500; letter-spacing:.02em; color:var(--ink);
+    transition:transform .15s ease, background .2s ease;
+  }
+  .backbtn:active{ transform:scale(.97); background:rgba(255,255,255,.55); }
+  .backbtn .arrow{ font-family:var(--font-sans); font-size:15px; line-height:1; color:var(--brass); margin-top:-1px; }
+
+  .zoomctl{
+    display:flex; align-items:center; height:44px; border-radius:999px; padding:0 2px;
+    margin-left:auto;
+  }
+  .zbtn, .zval{
+    height:44px; border:0; background:transparent; color:var(--ink);
+    display:flex; align-items:center; justify-content:center; border-radius:999px;
+    transition:background .18s ease, transform .15s ease, opacity .2s ease;
+  }
+  .zbtn{ width:44px; font-family:var(--font-sans); font-size:21px; font-weight:300; line-height:1; padding-bottom:2px; }
+  .zval{ min-width:58px; padding:0 6px; font-family:var(--font-latin); font-size:13px; letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+  .zbtn:active, .zval:active{ background:rgba(255,255,255,.58); transform:scale(.94); }
+  .zbtn:disabled{ opacity:.30; cursor:default; }
+
+  .navbar{
+    position:absolute; left:50%; bottom:calc(var(--safe-bottom) + 14px); transform:translateX(-50%);
+    display:flex; align-items:center; gap:2px; height:54px; padding:0 6px; border-radius:999px;
+    pointer-events:auto; max-width:calc(100vw - 20px);
+  }
+  .navbtn{
+    position:relative; height:44px; padding:0 15px; border:0; background:transparent; border-radius:999px;
+    font-family:var(--font-serif); font-size:13.5px; font-weight:500; letter-spacing:.03em;
+    color:var(--ink-soft); white-space:nowrap;
+    transition:color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .navbtn:active{ transform:scale(.95); background:rgba(255,255,255,.55); }
+  .navbtn.is-active{ color:var(--ink-strong); }
+  .navbtn.is-active::after{
+    content:''; position:absolute; left:50%; bottom:6px; width:14px; height:1.5px; margin-left:-7px;
+    border-radius:1px; background:var(--brass);
+  }
+  @media (max-width:359px){
+    .navbtn{ padding:0 10px; font-size:12.5px; }
+    .backbtn{ padding:0 12px 0 10px; font-size:12.5px; }
+    .zval{ min-width:50px; }
+  }
+
+  .hint{
+    position:fixed; left:50%; bottom:calc(var(--safe-bottom) + 84px);
+    transform:translateX(-50%) translateY(8px);
+    padding:8px 16px; border-radius:999px; max-width:calc(100vw - 28px);
+    font-family:var(--font-sans); font-size:12px; letter-spacing:.02em; color:rgba(52,43,32,.88);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:rgba(251,247,240,.80);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    backdrop-filter:blur(14px) saturate(1.2);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 8px 22px rgba(72,54,28,.14);
+    opacity:0; pointer-events:none; z-index:30;
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .hint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  #probe{ position:fixed; left:0; top:0; width:0; height:0; visibility:hidden; pointer-events:none;
+    padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px); }
+</style>
+</head>
+<body>
+
+<div id="probe" aria-hidden="true"></div>
+
+<!-- 1 · 살롱 입구 -->
+<section class="scene" data-room="salon" aria-label="살롱 입구">
+  <div class="ambient" style="background-image:url('assets/ambient-salon.webp')"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" src="assets/salon.webp" width="1344" height="756" draggable="false"
+           alt="파리지앵 살롱 입구 — 크림빛 프렌치 도어, 문고리에 걸린 Sol's Room 쿠션 백, 블루 소파와 극세사 담요, 플로럴 뜨왈 램프">
+      <img id="salonOpen" class="plate plate-open" src="assets/salon-open.webp" width="1344" height="756" draggable="false"
+           alt="" aria-hidden="true">
+      <button class="hotspot door" data-action="enter-door" aria-label="문을 열고 전체 아카이브로 들어가기">
+        <span class="hint-ring" aria-hidden="true"></span>
+      </button>
+      <button class="hotspot explore" data-action="enter-door" aria-label="Explore the Room — 전체 아카이브로 들어가기">
+        <span class="hint-glow" aria-hidden="true"></span>
+        <span class="hint-line" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · 3연 아치 통합 아카이브 -->
+<section class="scene" data-room="archive" aria-label="전체 아카이브 — 3연 아치">
+  <div class="ambient" style="background-image:url('assets/ambient-archive.webp')"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" src="assets/archive.webp" width="1344" height="756" draggable="false"
+           alt="3연 아치 아카이브 — 왼쪽 Le Cabinet 향수장, 가운데 L'Armoire 발레복 옷장, 오른쪽 L'Atelier 미싱 공방">
+      <button class="hotspot arch arch-left" data-action="open-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet 열기">
+        <span class="arch-glow" aria-hidden="true"></span>
+      </button>
+      <button class="hotspot arch arch-mid" data-action="open-room" data-room-target="armoire" aria-label="옷장 L'Armoire 열기">
+        <span class="arch-glow" aria-hidden="true"></span>
+      </button>
+      <button class="hotspot arch arch-right" data-action="open-room" data-room-target="atelier" aria-label="미싱 공방 L'Atelier 열기">
+        <span class="arch-glow" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · 향수장 Le Cabinet -->
+<section class="scene" data-room="cabinet" aria-label="향수장 Le Cabinet">
+  <div class="ambient" style="background-image:url('assets/ambient-perfume.webp')"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" src="assets/perfume.webp" width="1344" height="756" draggable="false"
+           alt="Le Cabinet — 블루 토쉴 드 주이 패널의 앤틱 향수 진열장과 향수병들">
+    </div>
+  </div>
+</section>
+
+<!-- 4 · 옷장 L'Armoire -->
+<section class="scene" data-room="armoire" aria-label="옷장 L'Armoire">
+  <div class="ambient" style="background-image:url('assets/ambient-armoire.webp')"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" src="assets/armoire.webp" width="1344" height="756" draggable="false"
+           alt="L'Armoire — 활짝 열린 앤틱 옷장에 걸린 파스텔 발레복과 발레 슈즈">
+    </div>
+  </div>
+</section>
+
+<!-- 5 · 미싱 공방 L'Atelier -->
+<section class="scene" data-room="atelier" aria-label="미싱 공방 L'Atelier">
+  <div class="ambient" style="background-image:url('assets/ambient-atelier.webp')"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" src="assets/atelier.webp" width="1344" height="756" draggable="false"
+           alt="L'Atelier — 원단과 리본, 미싱 도구, 작업 상자가 담긴 공방 캐비닛">
+    </div>
+  </div>
+</section>
+
+<!-- Chrome: back pill / zoom control / bottom nav -->
+<div id="chrome" class="chrome">
+  <div class="topbar">
+    <button id="backBtn" class="pill backbtn" aria-label="뒤로">
+      <span class="arrow" aria-hidden="true">←</span><span id="backLabel">전체 아카이브</span>
+    </button>
+    <div class="zoomctl" role="group" aria-label="확대 조절">
+      <button id="zoomOut" class="zbtn" aria-label="축소">−</button>
+      <button id="zoomReset" class="zval" aria-label="100퍼센트로 초기화">100%</button>
+      <button id="zoomIn" class="zbtn" aria-label="확대">+</button>
+    </div>
+  </div>
+  <nav class="navbar" aria-label="방 이동">
+    <button class="navbtn" data-nav="salon">입구</button>
+    <button class="navbtn" data-nav="cabinet">향수장</button>
+    <button class="navbtn" data-nav="armoire">옷장</button>
+    <button class="navbtn" data-nav="atelier">공방</button>
+  </nav>
+</div>
+
+<div id="hint" class="hint" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ────────────────────────── 상수 & 유틸 ────────────────────────── */
+  const IMG_W = 1344, IMG_H = 756;
+  const MAX_ZOOM = 5;                  // 100% ~ 500%
+  const ROOM_KEYS = ['salon', 'archive', 'cabinet', 'armoire', 'atelier'];
+  const CAB_KEYS = ['cabinet', 'armoire', 'atelier'];
+  const EASE_SILK = 'cubic-bezier(0.22, 1, 0.36, 1)';   // silky ease-out for the door swing
+  const EASE_SINE = 'cubic-bezier(0.37, 0, 0.63, 1)';   // smooth sine in-out for every room fade
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, a, b) => (v < a ? a : (v > b ? b : v));
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  const isCab = (k) => CAB_KEYS.indexOf(k) !== -1;
+  const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const probe = $('#probe');
+  function readSafe() {
+    const cs = getComputedStyle(probe);
+    return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  }
+
+  /* ────────────────────────── Camera (zoom / pan) ────────────────────────── */
+  class Camera {
+    constructor(sceneEl) {
+      this.scene = sceneEl;
+      this.vp = $('.viewport', sceneEl);
+      this.world = $('.world', sceneEl);
+      this.vw = 0; this.vh = 0; this.fit = 1;
+      this.topRes = 66; this.botRes = 84; this.availW = 300; this.availH = 300;
+      this.cur = { s: 1, tx: 0, ty: 0 };
+      this.goal = { s: 1, tx: 0, ty: 0 };
+      this.k = 12;
+      this._lastTransform = '';
+      this.measure();
+    }
+    measure() {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const safe = readSafe();
+      const narrow = vw < 700;
+      const padX = narrow ? 10 : 26;
+      const topRes = 66 + safe.top;
+      const botRes = 84 + safe.bottom;
+      const availW = Math.max(120, vw - padX * 2);
+      const availH = Math.max(120, vh - topRes - botRes);
+      this.vw = vw; this.vh = vh;
+      this.topRes = topRes; this.botRes = botRes;
+      this.availW = availW; this.availH = availH;
+      this.fit = Math.min(availW / IMG_W, availH / IMG_H);
+    }
+    clamp(s, tx, ty) {
+      const vw = this.vw, vh = this.vh;
+      const W = IMG_W * s, H = IMG_H * s;
+      if (W <= vw) tx = (vw - W) / 2;
+      else tx = clamp(tx, vw - W, 0);
+      if (H <= vh) ty = this.topRes + (this.availH - H) / 2;
+      else ty = clamp(ty, vh - H, 0);
+      return { s, tx, ty };
+    }
+    fitCam() {
+      const s = this.fit;
+      const W = IMG_W * s, H = IMG_H * s;
+      return this.clamp(s, (this.vw - W) / 2, this.topRes + (this.availH - H) / 2);
+    }
+    snapTo(cam) {
+      const c = this.clamp(cam.s, cam.tx, cam.ty);
+      this.cur = { ...c }; this.goal = { ...c };
+      this.scene.classList.add('is-ready');
+      this.render(true);
+    }
+    snapFit() { this.snapTo(this.fitCam()); }
+    setGoal(cam, k = 12) {
+      const c = this.clamp(cam.s, cam.tx, cam.ty);
+      this.goal = { ...c };
+      this.k = k;
+    }
+    setDirect(cam) {
+      const c = this.clamp(cam.s, cam.tx, cam.ty);
+      this.cur = { ...c }; this.goal = { ...c };
+      this.render();
+    }
+    focusPoint(designX, designY, zoomRel, anchorX, anchorY) {
+      const s = this.fit * zoomRel;
+      return { s, tx: anchorX - designX * s, ty: anchorY - designY * s };
+    }
+    zoomAt(factor, cx, cy, k = 12) {
+      const g = this.goal;
+      const ns = clamp(g.s * factor, this.fit, this.fit * MAX_ZOOM);
+      if (Math.abs(ns - g.s) < 1e-6) return false;
+      const px = (cx - g.tx) / g.s, py = (cy - g.ty) / g.s;
+      this.setGoal({ s: ns, tx: cx - px * ns, ty: cy - py * ns }, k);
+      return true;
+    }
+    reset(k = 10) { this.goal = { ...this.fitCam() }; this.k = k; }
+    tick(dt) {
+      const c = this.cur, g = this.goal;
+      const a = 1 - Math.exp(-dt * this.k);
+      let moving = false;
+      const keys = ['s', 'tx', 'ty'];
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const d = g[key] - c[key];
+        const eps = key === 's' ? 1e-4 : 0.05;
+        if (Math.abs(d) > eps) { c[key] += d * a; moving = true; }
+        else c[key] = g[key];
+      }
+      if (moving) this.render();
+      return moving;
+    }
+    render(force = false) {
+      const t = 'translate3d(' + this.cur.tx.toFixed(2) + 'px,' + this.cur.ty.toFixed(2) + 'px,0) scale(' + this.cur.s.toFixed(5) + ')';
+      if (force || t !== this._lastTransform) {
+        this.world.style.transform = t;
+        this._lastTransform = t;
+      }
+    }
+    onResize(old) {
+      this.measure();
+      const zoomCur = this.cur.s / old.fit;
+      const zoomGoal = this.goal.s / old.fit;
+      const ocx = old.vw / 2, ocy = old.vh / 2;
+      const px = (ocx - this.cur.tx) / this.cur.s;
+      const py = (ocy - this.cur.ty) / this.cur.s;
+      const gpx = (ocx - this.goal.tx) / (old.fit * zoomGoal);
+      const gpy = (ocy - this.goal.ty) / (old.fit * zoomGoal);
+      const ns = zoomCur * this.fit;
+      const nc = this.clamp(ns, this.vw / 2 - px * ns, this.vh / 2 - py * ns);
+      this.cur = { ...nc };
+      if (Math.abs(zoomGoal - 1) < 0.02) {
+        this.goal = { ...this.fitCam() };
+      } else {
+        const gs = zoomGoal * this.fit;
+        const gc = this.clamp(gs, this.vw / 2 - gpx * gs, this.vh / 2 - gpy * gs);
+        this.goal = { ...gc };
+      }
+      this.render(true);
+    }
+  }
+
+  /* ────────────────────────── Scene registry & state ────────────────────────── */
+  const scenes = {};
+  ROOM_KEYS.forEach((key) => {
+    const el = document.querySelector('.scene[data-room="' + key + '"]');
+    scenes[key] = { key, el, cam: new Camera(el) };
+  });
+
+  let room = 'salon';
+  let busy = false;
+  const liveSet = new Set();
+
+  const chromeEl = $('#chrome');
+  const backBtn = $('#backBtn');
+  const backLabel = $('#backLabel');
+  const navbar = $('.navbar');
+  const zoomInEl = $('#zoomIn');
+  const zoomOutEl = $('#zoomOut');
+  const zoomResetEl = $('#zoomReset');
+  const hintEl = $('#hint');
+  const salonOpenEl = $('#salonOpen');
+
+  function resetSalonOpen() {
+    if (!salonOpenEl) return;
+    try { salonOpenEl.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+    salonOpenEl.style.opacity = '0';
+  }
+
+  function activate(key) {
+    const sc = scenes[key];
+    sc.el.classList.add('is-active');
+    liveSet.add(sc);
+  }
+  function deactivate(key) {
+    const sc = scenes[key];
+    sc.el.classList.remove('is-active');
+    sc.el.style.zIndex = '';
+    sc.el.style.opacity = '';
+    sc.el.style.transform = '';
+    sc.el.style.transformOrigin = '';
+    liveSet.delete(sc);
+  }
+
+  /* ────────────────────────── rAF loop ────────────────────────── */
+  let lastT = performance.now();
+  let lastPct = -1, lastCanIn = null, lastCanOut = null, lastZoomed = null;
+  function frame(now) {
+    let dt = (now - lastT) / 1000;
+    lastT = now;
+    if (dt < 0) dt = 0;
+    if (dt > 0.05) dt = 0.05;
+    liveSet.forEach((sc) => sc.cam.tick(dt));
+    updateZoomLabel();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function updateZoomLabel(force = false) {
+    if (busy) return;
+    const sc = scenes[room];
+    if (!sc || !sc.el.classList.contains('is-active')) return;
+    const cam = sc.cam;
+    const z = cam.goal.s / cam.fit;
+    const pct = Math.round(z * 100);
+    if (force || pct !== lastPct) {
+      lastPct = pct;
+      zoomResetEl.textContent = pct + '%';
+    }
+    const canOut = z > 1.005;
+    const canIn = z < MAX_ZOOM - 0.005;
+    if (force || canOut !== lastCanOut) { lastCanOut = canOut; zoomOutEl.disabled = !canOut; }
+    if (force || canIn !== lastCanIn) { lastCanIn = canIn; zoomInEl.disabled = !canIn; }
+    const zoomed = z > 1.008;
+    if (force || zoomed !== lastZoomed) { lastZoomed = zoomed; cam.vp.classList.toggle('is-zoomed', zoomed); }
+  }
+
+  function syncChrome() {
+    const isSalon = room === 'salon';
+    const isArchive = room === 'archive';
+    navbar.hidden = isSalon;
+    backBtn.hidden = isSalon;
+    if (isArchive) {
+      backLabel.textContent = '입구';
+      backBtn.setAttribute('aria-label', '입구로 돌아가기');
+    } else if (isCab(room)) {
+      backLabel.textContent = '전체 아카이브';
+      backBtn.setAttribute('aria-label', '전체 아카이브로 돌아가기');
+    }
+    $$('.navbtn', navbar).forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.nav === room);
+    });
+    lastPct = -1; lastCanIn = null; lastCanOut = null; lastZoomed = null;
+    updateZoomLabel(true);
+  }
+
+  /* ────────────────────────── Hint helpers ────────────────────────── */
+  let archHintTimer = 0;
+  let toastTimer = 0;
+  function pulseArches() {
+    const arches = $$('.hotspot.arch');
+    arches.forEach((a) => a.classList.add('is-hinting'));
+    clearTimeout(archHintTimer);
+    archHintTimer = setTimeout(() => arches.forEach((a) => a.classList.remove('is-hinting')), 5200);
+  }
+  function clearArchHint() {
+    clearTimeout(archHintTimer);
+    $$('.hotspot.arch').forEach((a) => a.classList.remove('is-hinting'));
+  }
+  function hideHint() { hintEl.classList.remove('show'); }
+  function showGestureHintOnce() {
+    try {
+      if (sessionStorage.getItem('sol.hint') === '1') return;
+      sessionStorage.setItem('sol.hint', '1');
+    } catch (e) { /* storage unavailable */ }
+    let touch = false;
+    try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    hintEl.textContent = touch
+      ? '핀치로 확대 · 드래그로 이동 · 더블탭 확대'
+      : '스크롤로 확대 · 드래그로 이동 · 더블클릭 확대';
+    hintEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideHint, 5200);
+  }
+
+  /* ────────────────────────── Transitions ────────────────────────── */
+  function prepOutgoing(key) {
+    const sc = scenes[key];
+    sc.el.style.zIndex = '3';
+    sc.el.style.opacity = '1';
+    sc.el.style.transform = 'none';
+    sc.el.style.transformOrigin = '';
+  }
+  function prepIncoming(key) {
+    const sc = scenes[key];
+    sc.el.style.zIndex = '2';
+    sc.el.style.opacity = '1';
+    sc.el.style.transform = 'none';
+    sc.el.style.transformOrigin = '';
+    sc.el.classList.add('is-active');
+    liveSet.add(sc);
+  }
+  function finishOutgoing(key) {
+    const sc = scenes[key];
+    try { sc.el.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+    deactivate(key);
+    sc.cam.snapFit();
+  }
+  function settleIncoming(key) {
+    const sc = scenes[key];
+    try { sc.el.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+    sc.el.style.opacity = '1';
+    sc.el.style.transform = 'none';
+    sc.el.style.transformOrigin = '';
+    sc.el.style.zIndex = '';
+  }
+  function animAll(list) {
+    return Promise.all(list.map((a) => a.finished.catch(() => {})));
+  }
+
+  /* CSS-compatible cubic-bezier easing (for camera moves driven from JS) */
+  function makeBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+    const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+    const slopeX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const dx = sampleX(t) - x;
+        if (Math.abs(dx) < 1e-5) break;
+        const d = slopeX(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= dx / d;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+      }
+      if (Math.abs(sampleX(t) - x) > 1e-4) {
+        let lo = 0, hi = 1;
+        t = 0.5;
+        for (let i = 0; i < 24; i++) {
+          const v = sampleX(t);
+          if (Math.abs(v - x) < 1e-5) break;
+          if (v < x) lo = t; else hi = t;
+          t = (lo + hi) / 2;
+        }
+      }
+      return sampleY(clamp(t, 0, 1));
+    };
+  }
+  const EASE_SILK_FN = makeBezier(0.22, 1, 0.36, 1);   // same curve as EASE_SILK
+
+  /* Drive a camera from its current position to `to` — zoom interpolates in log space,
+     anchored on the design point at the viewport centre, clamped like any camera move. */
+  function animateCam(cam, to, duration, easeFn) {
+    return new Promise((resolve) => {
+      const from = { ...cam.cur };
+      const target = cam.clamp(to.s, to.tx, to.ty);
+      if (duration <= 0) { cam.setDirect(target); resolve(); return; }
+      const cx = cam.vw / 2, cy = cam.vh / 2;
+      const p0x = (cx - from.tx) / from.s, p0y = (cy - from.ty) / from.s;
+      const p1x = (cx - target.tx) / target.s, p1y = (cy - target.ty) / target.s;
+      const ls0 = Math.log(from.s), ls1 = Math.log(target.s);
+      const t0 = performance.now();
+      const step = (now) => {
+        const t = clamp((now - t0) / duration, 0, 1);
+        const e = easeFn(t);
+        const s = Math.exp(ls0 + (ls1 - ls0) * e);
+        const px = p0x + (p1x - p0x) * e;
+        const py = p0y + (p1y - p0y) * e;
+        cam.setDirect(cam.clamp(s, cx - px * s, cy - py * s));
+        if (t < 1) requestAnimationFrame(step);
+        else { cam.setDirect(target); resolve(); }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ────────────────────────── Room transitions ──────────────────────────
+     One calm, consistent language for every room change: a soft fade through the
+     paper background with almost no movement. The outgoing room breathes out
+     (opacity 1 → 0, scale 1 → 1.015) over FADE_OUT_MS; the incoming room breathes
+     in (opacity 0 → 1, scale 1.015 → 1) over FADE_IN_MS, starting FADE_OVERLAP_MS
+     before the fade-out ends. Both share the soft sine in-out curve. */
+  const FADE_OUT_MS = 440;
+  const FADE_IN_MS = 540;
+  const FADE_OVERLAP_MS = 180;
+  const FADE_BREATH = 1.015;
+
+  async function fadeThrough(fromKey, toKey, cfg = {}) {
+    const from = scenes[fromKey], to = scenes[toKey];
+    const outMs = reducedMotion ? 200 : (cfg.outDur || FADE_OUT_MS);
+    const inMs = reducedMotion ? 220 : (cfg.inDur || FADE_IN_MS);
+    const overlap = reducedMotion ? 0 : (cfg.overlap != null ? cfg.overlap : FADE_OVERLAP_MS);
+    const delay = Math.max(0, outMs - overlap);
+
+    prepOutgoing(fromKey);
+    prepIncoming(toKey);
+    to.cam.snapFit();
+    to.cam.setGoal(to.cam.fitCam(), 12);
+
+    let outAnim, inAnim;
+    if (reducedMotion) {
+      outAnim = from.el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: outMs, easing: EASE_SINE, fill: 'both'
+      });
+      inAnim = to.el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: inMs, easing: EASE_SINE, delay, fill: 'both'
+      });
+    } else {
+      const S = cfg.scale || FADE_BREATH;
+      outAnim = from.el.animate([
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(' + S + ')' }
+      ], { duration: outMs, easing: EASE_SINE, fill: 'both' });
+      inAnim = to.el.animate([
+        { opacity: 0, transform: 'scale(' + S + ')' },
+        { opacity: 1, transform: 'scale(1)' }
+      ], { duration: inMs, easing: EASE_SINE, delay, fill: 'both' });
+    }
+    await animAll([outAnim, inAnim]);
+    settleIncoming(toKey);
+    finishOutgoing(fromKey);
+  }
+
+  /* Archive → cabinet: the archive softly dissolves away and the cabinet breathes in. */
+  function archTransition(target) {
+    return fadeThrough('archive', target);
+  }
+
+  /* Cabinet → archive: the cabinet dissolves away and the 3-arch archive breathes in. */
+  async function backToArchive(fromKey) {
+    await fadeThrough(fromKey, 'archive');
+    pulseArches();
+  }
+
+  /* Cabinet ↔ cabinet: same quiet fade — no direction, no push. */
+  function cabToCab(fromKey, toKey) {
+    return fadeThrough(fromKey, toKey);
+  }
+
+  /* Room → salon entrance: same quiet fade back to the entrance. */
+  function toSalon(fromKey) {
+    return fadeThrough(fromKey, 'salon');
+  }
+
+  /* ── Door transition: salon → archive ──
+     No camera zoom and no bloom: the closed-door plate dissolves in place into the
+     wide-open door plate (same framing), rests for a beat, then the 3-arch archive
+     crossfades in over the open doorway with the same calm, still fade as every room. */
+  async function doorTransition() {
+    const salon = scenes.salon, archive = scenes.archive;
+    const openImg = salonOpenEl;
+    const hotspots = $$('.hotspot', salon.el);
+    const D1 = reducedMotion ? 160 : 480;    // stage 1 · closed door → open door dissolve
+    const HOLD = reducedMotion ? 90 : 220;   // open doorway rests for a beat
+    const D2 = reducedMotion ? 220 : 600;    // stage 2 · archive calm crossfade (600ms)
+
+    chromeEl.classList.add('is-hidden');
+
+    // Salon stays fully visible underneath; the archive is layered on top so it can
+    // crossfade straight over the open doorway.
+    salon.el.style.zIndex = '2';
+    salon.el.style.opacity = '1';
+    salon.el.style.transform = 'none';
+    salon.el.style.transformOrigin = '';
+    salon.el.classList.add('is-active');
+    liveSet.add(salon);
+
+    archive.el.style.zIndex = '3';
+    archive.el.style.opacity = '1';
+    archive.el.style.transform = 'none';
+    archive.el.style.transformOrigin = '';
+    archive.el.classList.add('is-active');
+    liveSet.add(archive);
+    archive.cam.snapFit();
+    archive.cam.setGoal(archive.cam.fitCam(), 12);
+
+    resetSalonOpen();
+
+    let openAnim = null;
+    let hotAnims = [];
+    try {
+      // Stage 1 — the real door swings open in place: same framing, same scale.
+      openAnim = openImg.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: D1, easing: EASE_SILK, fill: 'both'
+      });
+      // The hint ring / button glow fade with the opening door instead of floating over the hallway.
+      hotAnims = hotspots.map((h) => h.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: reducedMotion ? 120 : 360, easing: 'ease-out', fill: 'both'
+      }));
+
+      // Stage 2 is queued now with its delay so the archive stays hidden behind its
+      // first keyframe while the door opens, then crossfades in place (no slide).
+      const inn = archive.el.animate(reducedMotion
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: 'scale(' + FADE_BREATH + ')' },
+            { opacity: 1, transform: 'scale(1)' }
+          ], { duration: D2, easing: EASE_SINE, delay: D1 + HOLD, fill: 'both' });
+
+      // If the visitor had zoomed into the salon, glide back to full view while the door opens,
+      // so the open doorway and the archive share one framing.
+      const sc = salon.cam;
+      let camP = Promise.resolve();
+      if (Math.abs(sc.cur.s / sc.fit - 1) > 0.01) {
+        camP = animateCam(sc, sc.fitCam(), D1, EASE_SILK_FN);
+      }
+
+      await Promise.all([animAll([openAnim]), camP]);
+      await wait(HOLD);
+      await animAll([inn]);
+    } finally {
+      if (openAnim) { try { openAnim.cancel(); } catch (e) {} }
+      hotAnims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+      settleIncoming('archive');
+      finishOutgoing('salon');
+      resetSalonOpen();   // next time the entrance is shown, it starts from the closed door
+    }
+
+    chromeEl.classList.remove('is-hidden');
+    pulseArches();
+    showGestureHintOnce();
+  }
+
+  /* ────────────────────────── Navigation ────────────────────────── */
+  async function goTo(target) {
+    if (busy) return;
+    if (ROOM_KEYS.indexOf(target) === -1) return;
+    if (target === room) { resetZoom(); return; }
+    const from = room;
+    busy = true;
+    hideHint();
+    clearArchHint();
+
+    try {
+      if (from === 'salon' && target === 'archive') {
+        await doorTransition();
+      } else if (from === 'archive' && isCab(target)) {
+        await archTransition(target);
+      } else if (isCab(from) && target === 'archive') {
+        await backToArchive(from);
+      } else if (isCab(from) && isCab(target)) {
+        await cabToCab(from, target);
+      } else if (target === 'salon') {
+        await toSalon(from);
+      } else {
+        await fadeThrough(from, target);
+      }
+      room = target;
+      try { sessionStorage.setItem('sol.room', room); } catch (e) {}
+    } catch (err) {
+      // Fail-safe: make sure the target room is visible even if an animation rejects.
+      try {
+        ROOM_KEYS.forEach((k) => {
+          try { scenes[k].el.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+          if (k !== target) deactivate(k);
+        });
+        if (!scenes[target].el.classList.contains('is-active')) activate(target);
+        scenes[target].el.style.opacity = '1';
+        scenes[target].el.style.transform = 'none';
+        scenes[target].el.style.zIndex = '';
+        scenes[target].cam.snapFit();
+        resetSalonOpen();
+        chromeEl.classList.remove('is-hidden');
+        room = target;
+      } catch (e2) { /* ignore */ }
+    } finally {
+      busy = false;
+      syncChrome();
+    }
+  }
+  function resetZoom() {
+    if (busy) return;
+    const sc = scenes[room];
+    if (sc) sc.cam.reset(9);
+  }
+
+  /* ────────────────────────── Hotspots ────────────────────────── */
+  let suppressUntil = 0;
+  function fireHotspot(el) {
+    if (busy || !el) return;
+    const action = el.dataset.action;
+    if (action === 'enter-door') {
+      goTo('archive');
+    } else if (action === 'open-room') {
+      goTo(el.dataset.roomTarget);
+    }
+  }
+  $$('.hotspot').forEach((el) => {
+    // Keyboard / assistive activation (detail === 0). Pointer taps are handled in pointerup.
+    el.addEventListener('click', (e) => {
+      if (performance.now() < suppressUntil) { e.preventDefault(); return; }
+      if (e.detail === 0) fireHotspot(el);
+    });
+  });
+
+  /* ────────────────────────── Gestures (drag / pinch / double-tap / wheel) ────────────────────────── */
+  function handleDoubleTap(sc, cx, cy) {
+    const cam = sc.cam;
+    const z = cam.goal.s / cam.fit;
+    if (z < 1.5) {
+      const targetZ = clamp(z * 2.4, 2.5, MAX_ZOOM);
+      const s = cam.fit * targetZ;
+      const px = (cx - cam.cur.tx) / cam.cur.s;
+      const py = (cy - cam.cur.ty) / cam.cur.s;
+      cam.setGoal({ s, tx: cx - px * s, ty: cy - py * s }, 9);
+    } else {
+      cam.reset(9);
+    }
+  }
+
+  function attachGestures(sc) {
+    const vp = sc.cam.vp;
+    const pointers = new Map();
+    let mode = 'idle';
+    let dragStart = null;
+    let pinchStart = null;
+    let moved = 0;
+    let downHotspot = null;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+    vp.addEventListener('pointerdown', (e) => {
+      if (busy || sc.key !== room) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (pointers.size >= 2) return;
+      e.preventDefault();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+
+      if (pointers.size === 1) {
+        mode = 'drag';
+        moved = 0;
+        dragStart = { x: e.clientX, y: e.clientY, cam: { ...sc.cam.goal } };
+        downHotspot = (e.target && e.target.closest) ? e.target.closest('.hotspot') : null;
+      } else if (pointers.size === 2) {
+        mode = 'pinch';
+        downHotspot = null;
+        vp.classList.remove('is-dragging');
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const cam = { ...sc.cam.cur };
+        pinchStart = {
+          dist,
+          cam,
+          design: { x: (mid.x - cam.tx) / cam.s, y: (mid.y - cam.ty) / cam.s }
+        };
+      }
+    });
+
+    vp.addEventListener('pointermove', (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      p.x = e.clientX; p.y = e.clientY;
+
+      if (mode === 'drag' && pointers.size === 1 && dragStart) {
+        const mx = e.clientX - dragStart.x, my = e.clientY - dragStart.y;
+        const dist = Math.hypot(mx, my);
+        if (dist > moved) moved = dist;
+        if (moved > 7) {
+          downHotspot = null;
+          vp.classList.add('is-dragging');
+          sc.cam.k = 30;
+          sc.cam.setDirect({
+            s: dragStart.cam.s,
+            tx: dragStart.cam.tx + mx,
+            ty: dragStart.cam.ty + my
+          });
+        }
+      } else if (mode === 'pinch' && pointers.size >= 2 && pinchStart) {
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const fit = sc.cam.fit;
+        const s = clamp(pinchStart.cam.s * (dist / pinchStart.dist), fit, fit * MAX_ZOOM);
+        sc.cam.k = 30;
+        sc.cam.setDirect({
+          s,
+          tx: mid.x - pinchStart.design.x * s,
+          ty: mid.y - pinchStart.design.y * s
+        });
+      }
+    });
+
+    const finishPointer = (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      pointers.delete(e.pointerId);
+      try { if (vp.hasPointerCapture(e.pointerId)) vp.releasePointerCapture(e.pointerId); } catch (err) {}
+
+      if (mode === 'pinch') {
+        if (pointers.size === 1) {
+          const only = pointers.values().next().value;
+          mode = 'drag';
+          dragStart = { x: only.x, y: only.y, cam: { ...sc.cam.goal } };
+          moved = 99;
+          downHotspot = null;
+          suppressUntil = performance.now() + 350;
+          return;
+        }
+        if (pointers.size === 0) {
+          mode = 'idle'; pinchStart = null; moved = 0;
+          vp.classList.remove('is-dragging');
+          sc.cam.k = 12;
+          suppressUntil = performance.now() + 350;
+        }
+        return;
+      }
+
+      if (mode === 'drag' && pointers.size === 0) {
+        mode = 'idle';
+        vp.classList.remove('is-dragging');
+        sc.cam.k = 12;
+        const isUp = e.type === 'pointerup';
+        if (isUp && moved <= 7) {
+          const now = performance.now();
+          if (downHotspot) {
+            suppressUntil = now + 450;
+            fireHotspot(downHotspot);
+          } else {
+            const dt = now - lastTapTime;
+            const dd = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+            if (lastTapTime && dt > 35 && dt < 340 && dd < 30) {
+              lastTapTime = 0;
+              handleDoubleTap(sc, e.clientX, e.clientY);
+            } else {
+              lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+            }
+          }
+        }
+        downHotspot = null;
+        dragStart = null;
+      }
+    };
+    vp.addEventListener('pointerup', finishPointer);
+    vp.addEventListener('pointercancel', finishPointer);
+
+    vp.addEventListener('wheel', (e) => {
+      if (busy || sc.key !== room) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 18 : (e.deltaMode === 2 ? sc.cam.vh : 1);
+      const dy = e.deltaY * unit;
+      if (!dy) return;
+      const sens = e.ctrlKey ? 0.012 : 0.0022;
+      const f = Math.exp(-dy * sens);
+      sc.cam.zoomAt(f, e.clientX, e.clientY, 11);
+    }, { passive: false });
+
+    vp.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  ROOM_KEYS.forEach((k) => attachGestures(scenes[k]));
+
+  /* ────────────────────────── Chrome events ────────────────────────── */
+  backBtn.addEventListener('click', () => {
+    if (busy) return;
+    if (room === 'archive') goTo('salon');
+    else if (isCab(room)) goTo('archive');
+  });
+  $$('.navbtn', navbar).forEach((b) => {
+    b.addEventListener('click', () => {
+      if (busy) return;
+      goTo(b.dataset.nav);
+    });
+  });
+  zoomInEl.addEventListener('click', () => {
+    if (busy) return;
+    const cam = scenes[room].cam;
+    cam.zoomAt(1.42, cam.vw / 2, cam.vh / 2, 9);
+  });
+  zoomOutEl.addEventListener('click', () => {
+    if (busy) return;
+    const cam = scenes[room].cam;
+    cam.zoomAt(1 / 1.42, cam.vw / 2, cam.vh / 2, 9);
+  });
+  zoomResetEl.addEventListener('click', () => resetZoom());
+
+  /* ────────────────────────── Resize ────────────────────────── */
+  let rszRaf = 0;
+  function onResize() {
+    if (rszRaf) cancelAnimationFrame(rszRaf);
+    rszRaf = requestAnimationFrame(() => {
+      rszRaf = 0;
+      ROOM_KEYS.forEach((key) => {
+        const sc = scenes[key];
+        const old = { fit: sc.cam.fit, vw: sc.cam.vw, vh: sc.cam.vh };
+        if (busy || !sc.el.classList.contains('is-active')) {
+          sc.cam.measure();
+          sc.cam.snapFit();
+        } else {
+          sc.cam.onResize(old);
+        }
+      });
+      lastPct = -1;
+      updateZoomLabel(true);
+    });
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', () => setTimeout(onResize, 140));
+  // iOS Safari pinch-zoom suppression fallback
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener('dblclick', (e) => { if (e.target && e.target.closest && e.target.closest('.viewport')) e.preventDefault(); });
+
+  /* ────────────────────────── Init ────────────────────────── */
+  let startRoom = 'salon';
+  try {
+    const saved = sessionStorage.getItem('sol.room');
+    if (saved && ROOM_KEYS.indexOf(saved) !== -1) startRoom = saved;
+  } catch (e) {}
+
+  ROOM_KEYS.forEach((key) => scenes[key].cam.snapFit());
+
+  room = startRoom;
+  activate(room);
+  syncChrome();
+
+  if (room === 'archive') pulseArches();
+
+  // Small debug hook (harmless, read-only + navigation)
+  window.__sol = {
+    get room() { return room; },
+    get busy() { return busy; },
+    get zoom() { return scenes[room].cam.cur.s / scenes[room].cam.fit; },
+    get goalZoom() { return scenes[room].cam.goal.s / scenes[room].cam.fit; },
+    goTo
+  };
+})();
+</script>
+<script>
+  /* PWA: lightweight Service Worker (http/https only — skipped inside the Pickle mini-app) */
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
