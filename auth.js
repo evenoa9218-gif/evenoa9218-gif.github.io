@@ -63,6 +63,22 @@
   }
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
+    // 사례형·기록형 AI 채점(워커 맨 앞 주소) — 로그인 표를 붙인다. 워커는 표 없는 채점을 받지 않는다(2026-12-19).
+    // X-App 은 붙이지 않는다: 채점 창구의 CORS 가 받지 않는 머리글이라 붙이면 요청이 막힌다.
+    if (typeof input === 'string' && (url === API || url === API + '/')) {
+      var gs = session();
+      if (!gs) { show(); return Promise.resolve(new Response(JSON.stringify({ error: '로그인해 주세요' }), { status: 401, headers: { 'Content-Type': 'application/json' } })); }
+      var go = {};
+      if (init) for (var gk in init) go[gk] = init[gk];
+      var gh = new Headers(go.headers || {});
+      gh.set('Authorization', 'Bearer ' + gs.token);
+      go.headers = gh;
+      return rawFetch(input, go).then(function (r) {
+        if (r.status === 401) expire('로그인이 풀렸습니다. 다시 로그인해 주세요.');
+        else if (r.status === 403) expire('이용이 중지된 계정입니다.');
+        return r;
+      });
+    }
     if (url.indexOf(OLD) !== 0) return rawFetch(input, init);
     var s = session();
     var no = function (st) { return new Response('null', { status: st, headers: { 'Content-Type': 'application/json' } }); };
