@@ -690,6 +690,7 @@
   function replaceView(view, param, opts) {
     sheet.view = view;
     sheet.param = param != null ? String(param) : null;
+    if (view === 'list') sheet.hist = [];
     sheet.armed = null; sheet.notice = '';
     if (view === 'form') startForm(sheet.kind, sheet.param, opts || {});
     else sheet.form = null;
