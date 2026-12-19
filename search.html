@@ -77,6 +77,8 @@ mark{background:var(--mark);color:var(--markTx);border-radius:3px;padding:0 1px}
   font-family:inherit;font-weight:600;font-size:13px;padding:11px;cursor:pointer}
 .empty{padding:12px 14px;font-size:13px;color:var(--tx3);border-top:1px solid var(--bd2)}
 @media(max-width:520px){.wrap{padding:10px}.chip{font-size:12px}}
+/* 손가락 화면(2026-12-19 점검): 「‹ 뒤로」는 주 단추 40px, 「가」도 같은 높이 */
+@media (pointer:coarse){ .back{min-height:40px;min-width:40px} }
 </style>
 </head>
 <body>

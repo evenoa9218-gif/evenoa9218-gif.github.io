@@ -67,12 +67,13 @@ body{margin:0;background:var(--bg);color:var(--tx);
   .hd > .row{flex-wrap:nowrap;flex-shrink:0;gap:6px}
   .hd .btn{padding:8px 10px}
 }
-/* 좁은 폰(≤520px): 단추가 다섯이라 한 줄에 두면 제목이 「변…」으로 잘렸다(2026-12-10 점검).
+/* 폰·작은 태블릿(≤760px): 단추가 다섯이라 한 줄에 두면 제목이 「변…」으로 잘렸다(2026-12-10 점검).
    제목을 윗줄에 온전히 두고, 단추는 아랫줄에 같은 폭으로 한 줄에 놓는다. */
-@media(max-width:520px){
+@media(max-width:760px){
   .hd{flex-wrap:wrap;row-gap:8px}
   .hd > div:first-child{flex:1 1 100%}
-  .hd > .row{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  /* 단추가 여덟(앱 선택·설명서·가·테마·검색·법령·계정·로그아웃)으로 늘어 한 줄이면 글자가 겹쳤다(2026-12-19 점검) — 4칸씩 두 줄, 같은 폭 */
+  .hd > .row{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .hd > .row > [hidden]{display:none}
   .hd .btn{padding:8px 2px;white-space:nowrap;text-align:center;justify-content:center;font-size:12.5px}
 }
@@ -200,8 +201,16 @@ table.sub td .btn{padding:6px 11px;font-size:12.5px}
 .wset-r{margin-top:10px}
 .wset-u{display:block;margin-top:9px;padding:9px 11px;background:var(--sf2);border:1px solid var(--bd2);border-radius:8px;font-size:12px;color:var(--tx2);word-break:break-all;user-select:all}
 @media (pointer:coarse){ .wset-r .btn{min-height:40px} }
+/* 손가락 화면(2026-12-19 점검): 머리 단추 40px·첫 화면 설명서 40px·「내 계정·화면 설정」 글 단추 손끝 칸·점수판 「시작」 36px·입력칸 16px(아이폰 확대 방지) */
+@media (pointer:coarse){
+  .hd .btn{min-height:40px}
+  .guide-btn{min-height:40px}
+  #sceneNote button{padding:10px 6px !important;min-height:40px}
+  table.sub td .btn{min-height:36px}
+}
 .dset input{font:inherit;font-size:13px;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;height:32px}
 .dset input[type=number]{width:76px}
+@media (pointer:coarse){ .dset input{font-size:16px;height:38px} }   /* 아이폰은 16px 밑 입력칸을 누르면 화면을 확대한다 */
 @media(max-width:639px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px 8px}.stat .n{font-size:16px}.stat .l{font-size:10.5px}}
 </style>
 </head>
