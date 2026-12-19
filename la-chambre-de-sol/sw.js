@@ -1,12 +1,13 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v9)
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v10)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
-   - images: cache-first + quiet background refresh
+   - images: cache-first + quiet background refresh, matched by FULL URL (query included)
+     so a cache-busted plate (`assets/salon.webp?v=2`) never hits an older unversioned entry
    - activate: drops every older cache of this app at once (old versions never stick on the home screen)
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v9';
+const CACHE = PREFIX + 'v10';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
@@ -81,8 +82,10 @@ self.addEventListener('fetch', (event) => {
   // Static plates (wide/portrait), item images, icons: cache first, refresh quietly in the background.
   // The server fetch revalidates (`no-cache`) so a freshly deployed plate is never shadowed by
   // a still-fresh HTTP-cache copy from before the Service Worker upgrade.
+  // Exact URL match (no ignoreSearch): `?v=2` plates are distinct entries and never fall back
+  // to a pre-versioning copy of the same path.
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    caches.match(req).then((cached) => {
       const network = fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok && res.type === 'basic') {

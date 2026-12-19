@@ -20,7 +20,7 @@
     var tall = window.innerWidth < window.innerHeight;
     var l = document.createElement('link');
     l.rel = 'preload'; l.as = 'image';
-    l.href = tall ? 'assets/salon-portrait.webp' : 'assets/salon.webp';
+    l.href = tall ? 'assets/salon-portrait.webp?v=2' : 'assets/salon.webp?v=2';
     l.setAttribute('fetchpriority', 'high');
     document.head.appendChild(l);
   })();
@@ -358,9 +358,9 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/salon.webp" data-tall="assets/salon-portrait.webp" width="1344" height="756" draggable="false" fetchpriority="high"
+      <img class="plate" data-wide="assets/salon.webp?v=2" data-tall="assets/salon-portrait.webp?v=2" width="1344" height="756" draggable="false" fetchpriority="high"
            alt="파리지앵 살롱 입구 — 크림빛 프렌치 도어, 문고리에 걸린 Sol's Room 쿠션 백, 블루 소파와 극세사 담요, 플로럴 뜨왈 램프">
-      <img id="salonOpen" class="plate plate-open" data-wide="assets/salon-open.webp" data-tall="assets/salon-open-portrait.webp" width="1344" height="756" draggable="false"
+      <img id="salonOpen" class="plate plate-open" data-wide="assets/salon-open.webp?v=2" data-tall="assets/salon-open-portrait.webp?v=2" width="1344" height="756" draggable="false"
            alt="" aria-hidden="true">
       <button class="hotspot door" data-action="enter-door" aria-label="문을 열고 전체 아카이브로 들어가기">
         <span class="hint-ring" aria-hidden="true"></span>
@@ -380,7 +380,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/archive.webp" data-tall="assets/archive-portrait.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/archive.webp?v=2" data-tall="assets/archive-portrait.webp?v=2" width="1344" height="756" draggable="false"
            alt="3연 아치 아카이브 — 왼쪽 Le Cabinet 향수장, 가운데 L'Armoire 발레복 옷장, 오른쪽 L'Atelier 미싱 공방">
       <p class="archive-subtitle" aria-label="솔의 방 — 전체 아카이브"><span class="ss-name">솔의 방</span><span class="ss-dash" aria-hidden="true">—</span><span class="ss-sub">전체 아카이브</span></p>
       <button class="hotspot arch arch-left" data-action="open-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet 열기">
