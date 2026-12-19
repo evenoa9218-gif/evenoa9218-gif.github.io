@@ -108,6 +108,13 @@
       radial-gradient(40% 40% at 52% 54%, rgba(120,112,96,.42) 0%, rgba(120,112,96,0) 72%),
       linear-gradient(180deg, #c5bdaf 0%, #c0b7a9 50%, #c0b8ab 100%);
   }
+  .scene[data-room="bookcovers"] .ambient{
+    background-image:
+      radial-gradient(42% 42% at 50% 46%, rgba(116,102,80,.40) 0%, rgba(116,102,80,0) 72%),
+      radial-gradient(26% 30% at 14% 66%, rgba(150,178,198,.30) 0%, rgba(150,178,198,0) 74%),
+      radial-gradient(26% 30% at 86% 66%, rgba(150,178,198,.30) 0%, rgba(150,178,198,0) 74%),
+      linear-gradient(180deg, #ccc3b3 0%, #c7bdab 48%, #b7ac97 100%);
+  }
   .vignette{
     position:absolute; inset:0; pointer-events:none;
     background:
@@ -434,6 +441,18 @@
   </div>
 </section>
 
+<!-- 6 · 북커버 책 선반 La Bibliothèque de Couvertures -->
+<section class="scene" data-room="bookcovers" aria-label="북커버 책 선반 — La Bibliothèque de Couvertures">
+  <div class="ambient"></div>
+  <div class="vignette"></div>
+  <div class="viewport">
+    <div class="world">
+      <img class="plate" data-wide="assets/bookcovers.webp" data-tall="assets/bookcovers-portrait.webp" width="1344" height="756" draggable="false"
+           alt="La Bibliothèque de Couvertures — 루이 15세 아치형 크라운과 브라스 레일이 있는 4단 16칸 북커버 책 선반">
+    </div>
+  </div>
+</section>
+
 <!-- Chrome: back pill / zoom control / bottom nav -->
 <div id="chrome" class="chrome">
   <div class="topbar">
@@ -456,11 +475,16 @@
 
 <div id="hint" class="hint" role="status"></div>
 
-<!-- 3개 캐비넷 전체 보기 pill -->
-<button id="roomAction" class="room-action" type="button" hidden>
-  <span id="roomActionLabel">전체 컬렉션 보기</span>
-  <span id="roomActionCount" class="ra-count" hidden></span>
-</button>
+<!-- 3개 캐비넷 전체 보기 pill · 방별 보조 진입 pill (공방 ↔ 북커버 책 선반) -->
+<div id="roomActions" class="room-actions">
+  <button id="roomAction" class="room-action" type="button" hidden>
+    <span id="roomActionLabel">전체 컬렉션 보기</span>
+    <span id="roomActionCount" class="ra-count" hidden></span>
+  </button>
+  <button id="subAction" class="room-action sub-action" type="button" hidden>
+    <span id="subActionLabel">북커버 책 선반 보기</span>
+  </button>
+</div>
 
 <!-- 공통 상세/컬렉션 시트 (모바일 바텀시트 · 와이드 사이드 드로어) -->
 <div id="solModal" class="sol-modal" hidden aria-hidden="true">
@@ -575,6 +599,19 @@ window.SOL_GEO = {
     },
     focus: { x: 672, y: 470, scale: 0.86 }
   },
+  bookcovers: {
+    wide: {
+      /* 4 rows × 4 cols = 16 slots, measured on bookcovers.webp (1344×756) */
+      cols: [520, 594, 670, 741], colW: 74,
+      rows: [ { y: 272, h: 78 }, { y: 382, h: 84 }, { y: 496, h: 84 }, { y: 610, h: 84 } ]
+    },
+    tall: {
+      /* measured on bookcovers-portrait.webp (756×1344) */
+      cols: [175, 280, 385, 486], colW: 104,
+      rows: [ { y: 478, h: 108 }, { y: 660, h: 118 }, { y: 846, h: 116 }, { y: 1030, h: 116 } ]
+    },
+    focus: { x: 672, y: 430, scale: 0.86 }
+  },
   atelier: {
     wide: {
       zones: [
@@ -611,8 +648,8 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   const TALL_W = 756, TALL_H = 1344;
   const LAY = { w: WIDE_W, h: WIDE_H, tall: false };
   const MAX_ZOOM = 5;                  // 100% ~ 500%
-  const ROOM_KEYS = ['salon', 'archive', 'cabinet', 'armoire', 'atelier'];
-  const CAB_KEYS = ['cabinet', 'armoire', 'atelier'];
+  const ROOM_KEYS = ['salon', 'archive', 'cabinet', 'armoire', 'atelier', 'bookcovers'];
+  const CAB_KEYS = ['cabinet', 'armoire', 'atelier', 'bookcovers'];
   const EASE_SILK = 'cubic-bezier(0.22, 1, 0.36, 1)';   // silky ease-out for the door swing
   const EASE_SINE = 'cubic-bezier(0.37, 0, 0.63, 1)';   // smooth sine in-out for every room fade
 
@@ -1318,7 +1355,8 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     const msgs = {
       cabinet: isPortraitLayout() ? '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기' : '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기',
       armoire: isPortraitLayout() ? '옷이나 선반을 누르면 옷장 전체가 열려요 · 좌우로 밀어 보기' : '옷이나 선반을 누르면 옷장 전체가 열려요 · 두 손가락으로 확대',
-      atelier: isPortraitLayout() ? '소품을 누르면 작품 기록이 열려요 · 좌우로 밀어 보기' : '공방 소품을 누르면 작품 기록이 열려요 · 두 손가락으로 확대'
+      atelier: isPortraitLayout() ? '소품을 누르면 작품 기록이 열려요 · 좌우로 밀어 보기' : '공방 소품을 누르면 작품 기록이 열려요 · 두 손가락으로 확대',
+      bookcovers: '북커버를 누르면 작품 기록 · 빈 칸은 새 북커버 놓기'
     };
     if (!msgs[key]) return;
     try {

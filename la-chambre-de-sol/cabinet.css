@@ -56,6 +56,28 @@
   .hotspot.cab.has-item .spot-glow, .pf-mark{ animation:none !important; }
 }
 
+/* ─────────── 북커버 책 선반 La Bibliothèque de Couvertures ─────────── */
+.bc-display{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+.hotspot.bc-slot{ border-radius:6px; }
+.bc-book{
+  position:absolute; display:flex; align-items:flex-end; justify-content:center;
+  pointer-events:none;
+}
+.bc-book-shadow{
+  position:absolute; z-index:0; left:50%; bottom:-2px; width:78%; height:8px;
+  transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(52,38,20,.52) 0%, rgba(52,38,20,.26) 46%, rgba(52,38,20,0) 76%);
+  filter:blur(.7px);
+}
+.bc-book img, .bc-book svg{
+  position:relative; z-index:1; display:block; width:100%; height:100%;
+  object-fit:contain; object-position:center bottom;
+  filter:drop-shadow(0 2px 2px rgba(48,34,16,.28));
+}
+@media (prefers-reduced-motion: reduce){
+  .bc-book img, .bc-book svg{ filter:none; }
+}
+
 /* ─────────── French relief carved arch frame (perfume cards & detail hero) ─────────── */
 .pf-arch{
   position:relative; display:block;
@@ -126,7 +148,20 @@
   filter:drop-shadow(0 1px 1px rgba(70,52,26,.35));
 }
 
-/* ─────────── floating room action pill ─────────── */
+/* ─────────── floating room action pill(s) ─────────── */
+.room-actions{
+  position:fixed; left:50%; bottom:calc(var(--safe-bottom) + 82px);
+  transform:translateX(-50%); z-index:26;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  max-width:calc(100vw - 16px); pointer-events:none;
+}
+.room-actions > *{ pointer-events:auto; }
+.room-actions .room-action{ position:static; transform:none; }
+.room-actions .room-action:active{ transform:scale(.96); }
+@media (max-width: 389px){
+  .room-actions{ gap:6px; }
+  .room-actions .room-action{ padding:0 12px; font-size:12.5px; letter-spacing:.02em; }
+}
 .room-action{
   position:fixed; left:50%; bottom:calc(var(--safe-bottom) + 82px);
   transform:translateX(-50%); z-index:26;
@@ -145,6 +180,8 @@
   background:var(--brass); opacity:.82; flex:0 0 auto;
 }
 .room-action:active{ transform:translateX(-50%) scale(.96); background:rgba(255,252,246,.98); }
+.room-action.sub-action{ bottom:calc(var(--safe-bottom) + 136px); height:44px; padding:0 16px; font-size:13px; }
+.room-action.sub-action{ height:44px; padding:0 15px; font-size:13px; }
 .room-action .ra-count{
   display:inline-flex; align-items:center; justify-content:center;
   min-width:22px; height:22px; padding:0 6px; border-radius:999px;
@@ -152,6 +189,23 @@
   font-family:var(--font-latin); font-size:11.5px; letter-spacing:.02em; color:var(--brass);
 }
 .hint.is-above{ bottom:calc(var(--safe-bottom) + 138px); }
+
+/* ─────────── 공방 목록 상단 「북커버 책 선반 보기」 배너 ─────────── */
+.at-shelf-banner{
+  display:flex; align-items:center; gap:10px; width:100%; margin:2px 0 10px;
+  padding:11px 14px; border-radius:14px; text-align:left;
+  font-family:var(--font-myeongjo); color:var(--ink-strong);
+  background:linear-gradient(150deg, #fffef9 0%, #f5eedf 52%, #ece1cc 100%);
+  border:1px solid rgba(168,135,77,.5);
+  box-shadow:0 6px 16px rgba(72,54,28,.10), inset 0 0 0 1px rgba(255,255,255,.75);
+  transition:transform .15s ease, box-shadow .2s ease;
+}
+.at-shelf-banner:active{ transform:scale(.985); }
+.at-shelf-orn{ color:var(--brass); font-size:13px; flex:0 0 auto; }
+.at-shelf-text{ display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+.at-shelf-fr{ font-family:var(--font-latin); font-style:italic; font-size:11.5px; letter-spacing:.06em; color:var(--brass); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.at-shelf-ko{ font-size:13px; font-weight:500; letter-spacing:.03em; }
+.at-shelf-arrow{ font-family:var(--font-sans); color:var(--brass); font-size:14px; flex:0 0 auto; }
 
 /* ─────────── modal shell · bottom sheet on phone, side drawer on wide ─────────── */
 .sol-modal{ position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; }

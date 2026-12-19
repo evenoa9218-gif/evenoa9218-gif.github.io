@@ -26,6 +26,10 @@
     var Z = GEO[room] || {};
     return (Z[layoutMode()] || Z).zones || [];
   }
+  function bcGeo() {
+    var B = GEO.bookcovers || {};
+    return B[layoutMode()] || B;
+  }
 
   /* ────────────────────────── helpers ────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -397,6 +401,157 @@
   }
   function atelierIcon(cat) { return atelierSvg(cat); }
 
+  /* ────────────────────────── 북커버 프렌치 살롱 일러스트 (사진 없는 북커버용) ────────────────────────── */
+  var BC_PALETTES = [
+    { cloth: '#CADDE9', shade: '#A6C0D4', deep: '#7C99AE', ink: '#58788F', gold: '#B08E57', light: '#F8F4EC' }, /* 파우더 블루 */
+    { cloth: '#EBDECD', shade: '#D4BD9E', deep: '#B2946F', ink: '#97764F', gold: '#A8874D', light: '#FBF7EE' }, /* 크림·골드 */
+    { cloth: '#D7E1CD', shade: '#B3C4A3', deep: '#8BA17C', ink: '#6B8260', gold: '#A99558', light: '#F8F5EA' }, /* 세이지 */
+    { cloth: '#EDD5D8', shade: '#D9A9B2', deep: '#BA838D', ink: '#A36570', gold: '#B08E57', light: '#FAF5EE' }, /* 더스티 로즈 */
+    { cloth: '#DED5E9', shade: '#BFB1D3', deep: '#9A88B7', ink: '#7A6899', gold: '#AD9463', light: '#F8F5F1' }, /* 라벤더 */
+    { cloth: '#EAE2D1', shade: '#D2C4AA', deep: '#B3A181', ink: '#8A744E', gold: '#A8874D', light: '#FBF8F0' }  /* 파치먼트 */
+  ];
+  function bcHash(s) {
+    var h = 0; s = String(s || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  function bcPaletteIdx(a) {
+    var nm = [a && a.name, a && a.fabric, a && a.memo].join(' ');
+    if (/뜨왈|파우더|블루|하늘/.test(nm)) return 0;
+    if (/로즈|핑크|플라워|장미|벚꽃|체리/.test(nm)) return 3;
+    if (/라벤더|퍼플|보라|라일락/.test(nm)) return 4;
+    if (/세이지|그린|올리브|잎|풀/.test(nm)) return 2;
+    if (/골드|브라스|크림|아이보리|린넨|베이지/.test(nm)) return 1;
+    return bcHash((a && a.id) + '|' + (a && a.name)) % BC_PALETTES.length;
+  }
+  function bcCoverSVG(a) {
+    var p = BC_PALETTES[bcPaletteIdx(a)];
+    var nm = [a && a.name, a && a.fabric, a && a.memo].join(' ');
+    var h = bcHash((a && a.id) + '|' + (a && a.name));
+    var motif;
+    if (/뜨왈/.test(nm)) motif = 'toile';
+    else if (/로즈|장미|플라워|꽃/.test(nm)) motif = 'rose';
+    else if (/다이아|퀼팅|오지|격자|체크/.test(nm)) motif = 'ogee';
+    else motif = ['toile', 'medallion', 'rose', 'ogee'][h % 4];
+
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" aria-hidden="true" focusable="false">';
+    /* 뒤표지·페이지 블록 */
+    s += '<rect x="8" y="6" width="188" height="290" rx="6" fill="' + p.shade + '"/>';
+    s += '<rect x="184" y="10" width="4" height="282" fill="' + p.light + '" opacity=".75"/>';
+    /* 앞표지 */
+    s += '<rect x="4" y="2" width="186" height="292" rx="5" fill="' + p.cloth + '"/>';
+    /* 책등(왼쪽) · 접힘 홈 */
+    s += '<rect x="4" y="2" width="28" height="292" rx="5" fill="' + p.shade + '" opacity=".9"/>';
+    s += '<path d="M36 4V292" stroke="' + p.deep + '" stroke-width="1.5" opacity=".55"/>';
+    s += '<path d="M8 38H27M8 72H27M8 228H27M8 262H27" stroke="' + p.gold + '" stroke-width="2" opacity=".8" stroke-linecap="round"/>';
+    s += '<path d="M9 40.5H26M9 230.5H26" stroke="#fff" stroke-width=".8" opacity=".35"/>';
+    /* 표지 광택·가장자리 음영 */
+    s += '<rect x="40" y="4" width="5" height="288" fill="#ffffff" opacity=".20"/>';
+    s += '<rect x="176" y="2" width="14" height="292" rx="5" fill="#3a2c18" opacity=".07"/>';
+    s += '<rect x="4" y="2" width="186" height="292" rx="5" fill="none" stroke="' + p.deep + '" stroke-width="1" opacity=".5"/>';
+    /* 브라스 이중 프레임 */
+    s += '<rect x="47" y="24" width="128" height="248" rx="3" fill="none" stroke="' + p.gold + '" stroke-width="2"/>';
+    s += '<rect x="53" y="30" width="116" height="236" rx="2" fill="none" stroke="' + p.gold + '" stroke-width=".9" opacity=".75"/>';
+    /* 모서리 장식 */
+    s += '<g fill="' + p.gold + '" opacity=".9">' +
+      '<path d="M54 33C62 34 67 39 68 47C60 46 55 41 54 33Z"/>' +
+      '<path d="M168 33C160 34 155 39 154 47C162 46 167 41 168 33Z"/>' +
+      '<path d="M54 263C62 262 67 257 68 249C60 250 55 255 54 263Z"/>' +
+      '<path d="M168 263C160 262 155 257 154 249C162 250 167 255 168 263Z"/>' +
+      '</g>';
+    /* 제목 라벨 (금박 카르투슈) */
+    s += '<rect x="76" y="42" width="70" height="22" rx="11" fill="' + p.light + '" stroke="' + p.gold + '" stroke-width="1.2"/>';
+    s += '<circle cx="110" cy="48" r="1.5" fill="' + p.gold + '"/>';
+    s += '<path d="M86 53.5H134" stroke="' + p.gold + '" stroke-width="1.1" opacity=".9"/>';
+    s += '<path d="M94 58.5H126" stroke="' + p.ink + '" stroke-width="1" opacity=".55"/>';
+
+    /* 중앙 문양 */
+    if (motif === 'toile') {
+      s += '<g stroke="' + p.ink + '" fill="none" stroke-linecap="round">' +
+        '<path d="M110 214C107 192 112 170 110 140" stroke-width="1.7"/>' +
+        '<path d="M110 190C97 180 90 168 88 152M110 182C123 172 131 160 133 144" stroke-width="1.3"/>' +
+        '<path d="M110 168C100 158 96 144 98 130M110 164C120 154 125 140 123 126" stroke-width="1.2"/>' +
+        '<path d="M110 148C103 140 101 130 102 120M110 146C117 138 120 128 119 118" stroke-width="1.1"/>' +
+        '</g>';
+      /* 잎 */
+      s += '<g fill="' + p.shade + '" stroke="' + p.deep + '" stroke-width=".5">' +
+        '<ellipse cx="94" cy="172" rx="8" ry="3.4" transform="rotate(-32 94 172)"/>' +
+        '<ellipse cx="126" cy="164" rx="8" ry="3.4" transform="rotate(30 126 164)"/>' +
+        '<ellipse cx="97" cy="148" rx="7" ry="3" transform="rotate(-38 97 148)"/>' +
+        '<ellipse cx="124" cy="142" rx="7" ry="3" transform="rotate(36 124 142)"/>' +
+        '<ellipse cx="102" cy="126" rx="6" ry="2.6" transform="rotate(-42 102 126)"/>' +
+        '<ellipse cx="120" cy="122" rx="6" ry="2.6" transform="rotate(40 120 122)"/>' +
+        '</g>';
+      /* 꽃송이 */
+      var bl = function (x, y, r) {
+        var o = '';
+        for (var i = 0; i < 5; i++) {
+          var ang = -Math.PI / 2 + i * Math.PI * 2 / 5;
+          o += '<circle cx="' + (x + Math.cos(ang) * r * 0.62).toFixed(1) + '" cy="' + (y + Math.sin(ang) * r * 0.62).toFixed(1) + '" r="' + (r * 0.52).toFixed(1) + '" fill="' + p.light + '" stroke="' + p.deep + '" stroke-width=".6"/>';
+        }
+        o += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.3).toFixed(1) + '" fill="' + p.gold + '"/>';
+        return o;
+      };
+      s += bl(110, 108, 14) + bl(88, 146, 11) + bl(131, 138, 11) + bl(112, 174, 10) + bl(95, 190, 8) + bl(126, 186, 8);
+      s += '<g fill="' + p.gold + '" opacity=".7"><circle cx="76" cy="82" r="1.6"/><circle cx="146" cy="86" r="1.6"/><circle cx="80" cy="204" r="1.4"/><circle cx="142" cy="208" r="1.4"/></g>';
+    } else if (motif === 'medallion') {
+      s += '<g fill="none" stroke="' + p.gold + '" stroke-width="1.8">' +
+        '<path d="M110 86L148 126L110 166L72 126Z"/>' +
+        '<path d="M110 99L135 126L110 153L85 126Z" opacity=".8" stroke-width="1.1"/>' +
+        '</g>';
+      s += '<path d="M110 86L148 126L110 166L72 126Z" fill="' + p.light + '" opacity=".35"/>';
+      s += '<g fill="' + p.light + '" stroke="' + p.deep + '" stroke-width=".7">';
+      for (var mi = 0; mi < 8; mi++) {
+        var ma = mi * Math.PI / 4;
+        s += '<circle cx="' + (110 + Math.cos(ma) * 15).toFixed(1) + '" cy="' + (126 + Math.sin(ma) * 15).toFixed(1) + '" r="4.2"/>';
+      }
+      s += '</g><circle cx="110" cy="126" r="9" fill="' + p.cloth + '" stroke="' + p.gold + '" stroke-width="1.4"/><circle cx="110" cy="126" r="2.4" fill="' + p.gold + '"/>';
+      s += '<g fill="' + p.ink + '" opacity=".75"><circle cx="88" cy="178" r="2"/><circle cx="110" cy="186" r="2.4"/><circle cx="132" cy="178" r="2"/><circle cx="99" cy="196" r="1.6"/><circle cx="121" cy="196" r="1.6"/></g>';
+      s += '<path d="M78 206C92 214 128 214 142 206" fill="none" stroke="' + p.ink + '" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>';
+    } else if (motif === 'ogee') {
+      var og = function (cy, fillOp) {
+        return '<path d="M110 ' + (cy - 26) + 'C128 ' + (cy - 19) + ' 140 ' + (cy - 5) + ' 135 ' + (cy + 7) + 'C132 ' + (cy + 17) + ' 120 ' + (cy + 24) + ' 110 ' + (cy + 26) + 'C100 ' + (cy + 24) + ' 88 ' + (cy + 17) + ' 85 ' + (cy + 7) + 'C80 ' + (cy - 5) + ' 92 ' + (cy - 19) + ' 110 ' + (cy - 26) + 'Z" fill="' + p.light + '" fill-opacity="' + fillOp + '" stroke="' + p.gold + '" stroke-width="1.6"/>';
+      };
+      s += og(96, '.5');
+      s += og(144, '.25');
+      s += og(192, '.5');
+      s += '<g fill="' + p.ink + '" opacity=".7"><circle cx="110" cy="96" r="2.8"/><circle cx="110" cy="144" r="2.8"/><circle cx="110" cy="192" r="2.8"/></g>';
+      s += '<g fill="none" stroke="' + p.ink + '" stroke-width="1.1" opacity=".65">' +
+        '<path d="M110 121C102 119 98 112 100 105M110 121C118 119 122 112 120 105"/>' +
+        '<path d="M110 169C102 167 98 160 100 153M110 169C118 167 122 160 120 153"/>' +
+        '<path d="M110 217C102 215 98 208 100 201M110 217C118 215 122 208 120 201"/>' +
+        '</g>';
+      s += '<g fill="' + p.shade + '" opacity=".9"><circle cx="83" cy="119" r="3.2"/><circle cx="137" cy="119" r="3.2"/><circle cx="83" cy="167" r="3.2"/><circle cx="137" cy="167" r="3.2"/></g>';
+    } else { /* rose */
+      s += '<circle cx="110" cy="126" r="36" fill="' + p.light + '" opacity=".55" stroke="' + p.gold + '" stroke-width="1.2"/>';
+      s += '<g fill="none" stroke="' + p.ink + '" stroke-linecap="round" stroke-width="1.5">' +
+        '<path d="M110 108C121 104 132 110 134 121"/>' +
+        '<path d="M134 130C131 141 120 148 108 147"/>' +
+        '<path d="M99 144C88 137 86 124 93 113"/>' +
+        '<path d="M99 110C106 101 120 100 128 108"/>' +
+        '</g>';
+      s += '<g fill="none" stroke="' + p.ink + '" stroke-linecap="round">' +
+        '<path d="M110 116C118 115 124 121 123 128C121 136 112 139 105 135C97 130 97 118 104 112C110 107 121 107 127 114" stroke-width="1.3"/>' +
+        '<path d="M110 126C112 122 117 122 119 126C121 132 116 138 110 137C103 136 100 128 104 122" stroke-width="1.2"/>' +
+        '</g>';
+      s += '<g fill="' + p.shade + '" stroke="' + p.deep + '" stroke-width=".6">' +
+        '<ellipse cx="78" cy="150" rx="12" ry="5" transform="rotate(-38 78 150)"/>' +
+        '<ellipse cx="142" cy="150" rx="12" ry="5" transform="rotate(38 142 150)"/>' +
+        '<ellipse cx="110" cy="170" rx="12" ry="5" transform="rotate(90 110 170)"/>' +
+        '</g>';
+      s += '<g fill="' + p.gold + '" opacity=".8"><circle cx="80" cy="88" r="2"/><circle cx="140" cy="88" r="2"/><circle cx="110" cy="78" r="2"/></g>';
+    }
+    /* 하단 플뢰롱 */
+    s += '<path d="M110 228C117 236 117 244 110 252C103 244 103 236 110 228Z" fill="' + p.gold + '" opacity=".9"/>';
+    s += '<path d="M86 242C96 246 102 244 110 238M134 242C124 246 118 244 110 238" fill="none" stroke="' + p.gold + '" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>';
+    s += '<circle cx="110" cy="259" r="1.8" fill="' + p.gold + '"/>';
+    /* 책갈피 리본 (브러시드 골드) */
+    s += '<path d="M150 294V270l5 3.6 5-3.6v24z" fill="' + p.gold + '"/>';
+    s += '<path d="M152 273v17" stroke="#fff" stroke-width=".8" opacity=".3"/>';
+    s += '</svg>';
+    return s;
+  }
+
   /* garment illustrations (ported from 내 발레복 옷장) */
   var artSeq = 0;
   function parseHex(h) {
@@ -592,13 +747,15 @@
     var world = $('.scene[data-room="cabinet"] .world');
     if (!world) return;
     if (rebuild) {
-      ['cabinet', 'armoire', 'atelier'].forEach(function (k) {
+      ['cabinet', 'armoire', 'atelier', 'bookcovers'].forEach(function (k) {
         var w = $('.scene[data-room="' + k + '"] .world');
         if (!w) return;
         $$('.hotspot.cab', w).forEach(function (h) { h.parentNode.removeChild(h); });
       });
       var oldDisp = $('#pfDisplay');
       if (oldDisp && oldDisp.parentNode) oldDisp.parentNode.removeChild(oldDisp);
+      var oldBc = $('#bcDisplay');
+      if (oldBc && oldBc.parentNode) oldBc.parentNode.removeChild(oldBc);
     } else if (world.querySelector('.hotspot.pf-niche')) return; // already built
 
     // perfume · 24 domed niches (소장) + left shelf (시향) + right shelf (위시)
@@ -632,6 +789,21 @@
     zoneGeo('atelier').forEach(function (z) {
       addHotspot('atelier', 'at-zone', z.rect, { action: 'at-zone', cat: z.cat }, z.label || (z.cat + ' 보기'));
     });
+
+    // bookcovers shelf · 16 slots (4 rows × 4 cols)
+    var BG = bcGeo();
+    var bcWorld = $('.scene[data-room="bookcovers"] .world');
+    if (BG && BG.cols && bcWorld) {
+      var bcDisp = document.createElement('div');
+      bcDisp.id = 'bcDisplay'; bcDisp.className = 'bc-display'; bcDisp.setAttribute('aria-hidden', 'true');
+      bcWorld.appendChild(bcDisp);
+      for (var bSlotI = 0; bSlotI < 16; bSlotI++) {
+        var bRect = bcSlotRect(bSlotI); if (!bRect) continue;
+        addHotspot('bookcovers', 'bc-slot', bRect,
+          { action: 'bc-slot', slot: String(bSlotI) },
+          '북커버 칸 ' + (bSlotI + 1));
+      }
+    }
   }
   function pfSlotRect(slot) {
     var G = pfGeo(); if (!G || !G.nicheX) return null;
@@ -736,23 +908,86 @@
     });
   }
 
+  /* ────────────────────────── 북커버 책 선반 (La Bibliothèque de Couvertures) ────────────────────────── */
+  function bcItems() {
+    return AT.items.filter(function (a) { return a.cat === '북커버'; });
+  }
+  /* 북커버를 16칸 선반(0..15)에 배치: 명시한 slot이 있으면 그 자리에, 없으면 오래된 순서대로 빈 칸에 앉힌다. */
+  function bcAssign() {
+    var placed = {};
+    var overflow = [];
+    bcItems().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function (a) {
+      var raw = (a.slot === '' || a.slot == null) ? NaN : Number(a.slot);
+      if (raw >= 0 && raw < 16 && !placed[raw]) placed[raw] = a;
+      else overflow.push(a);
+    });
+    overflow.forEach(function (a) {
+      for (var i = 0; i < 16; i++) { if (!placed[i]) { placed[i] = a; break; } }
+    });
+    return placed;
+  }
+  function bcSlotRect(slot) {
+    var G = bcGeo(); if (!G || !G.cols || !G.rows) return null;
+    var n = Number(slot);
+    if (!(n >= 0 && n < 16)) return null;
+    var c = n % 4, r = Math.floor(n / 4);
+    var row = G.rows[r]; if (!row) return null;
+    return { x: G.cols[c], y: row.y, w: G.colW, h: row.h };
+  }
+  function bcMediaHTML(a) {
+    if (a && a.photo) return '<img src="' + esc(a.photo) + '" alt="" draggable="false">';
+    return bcCoverSVG(a || {});
+  }
+  function renderBookcoverDisplay() {
+    var layer = $('#bcDisplay'); if (!layer) return;
+    var G = bcGeo(); if (!G || !G.cols) return;
+    var placed = bcAssign();
+    var html = '';
+    Object.keys(placed).forEach(function (s) {
+      var rect = bcSlotRect(Number(s)); if (!rect) return;
+      html += '<span class="bc-book" data-slot="' + esc(s) + '" style="left:' + rect.x + 'px;top:' + rect.y + 'px;width:' + rect.w + 'px;height:' + rect.h + 'px">' +
+        '<span class="bc-book-shadow"></span>' + bcMediaHTML(placed[s]) + '</span>';
+    });
+    layer.innerHTML = html;
+  }
+  function refreshBookcoverMarks() {
+    var G = bcGeo(); if (!G || !G.cols) return;
+    renderBookcoverDisplay();
+    var placed = bcAssign();
+    $$('.hotspot.bc-slot').forEach(function (b) {
+      var s = Number(b.dataset.slot);
+      var a = placed[s];
+      b.classList.toggle('has-item', !!a);
+      b.setAttribute('aria-label', '북커버 칸 ' + (s + 1) + (a ? ' — ' + (a.name || '북커버') + ' 보기' : ' — 이 칸에 새 북커버 놓기'));
+    });
+  }
+
   /* ────────────────────────── room action pill ────────────────────────── */
-  var ROOM_KIND = { cabinet: 'perfume', armoire: 'armoire', atelier: 'atelier' };
+  var ROOM_KIND = { cabinet: 'perfume', armoire: 'armoire', atelier: 'atelier', bookcovers: 'bookcovers' };
   var KIND_META = {
     perfume: { eyebrow: 'LE CABINET · PARFUMS DE PARIS', action: '전체 컬렉션 보기', listTitle: '나의 향수 컬렉션' },
     armoire: { eyebrow: "L'ARMOIRE · COLLECTION BALLET", action: '전체 옷장 보기', listTitle: '나의 발레복 옷장' },
-    atelier: { eyebrow: "L'ATELIER · ARCHIVE DE COUTURE", action: '전체 공방 보기', listTitle: '미싱 공방 아카이브' }
+    atelier: { eyebrow: "L'ATELIER · ARCHIVE DE COUTURE", action: '전체 공방 보기', listTitle: '미싱 공방 아카이브' },
+    bookcovers: { eyebrow: 'LA BIBLIOTHÈQUE · COUVERTURES', action: '북커버 전체 보기', listTitle: '북커버 책 선반' }
   };
   function currentRoom() { return (window.__sol && window.__sol.room) || 'salon'; }
   function kindCount(kind) {
     if (kind === 'perfume') return PF.items.length;
     if (kind === 'armoire') return AR.items.length + AR.wishes.length;
+    if (kind === 'bookcovers') return bcItems().length;
     return AT.items.length;
   }
   function onRoomChange(room) {
     var kind = ROOM_KIND[room];
     var btn = $('#roomAction');
     if (!btn) return;
+    /* 보조 진입 pill: 공방 → 「북커버 책 선반 보기」 · 북커버 선반 → 「＋ 새 북커버 놓기」 */
+    var sub = $('#subAction'), subLab = $('#subActionLabel');
+    if (sub) {
+      if (room === 'atelier') { sub.hidden = false; sub.dataset.mode = 'shelf'; if (subLab) subLab.textContent = '북커버 책 선반 보기'; }
+      else if (room === 'bookcovers') { sub.hidden = false; sub.dataset.mode = 'add-bc'; if (subLab) subLab.textContent = '＋ 새 북커버 놓기'; }
+      else { sub.hidden = true; sub.dataset.mode = ''; }
+    }
     if (!kind) { btn.hidden = true; return; }
     btn.hidden = false;
     var lab = $('#roomActionLabel');
@@ -761,6 +996,7 @@
     var c = $('#roomActionCount');
     if (c) { c.textContent = String(cnt); c.hidden = !cnt; }
     refreshPerfumeMarks();
+    refreshBookcoverMarks();
   }
   function handleHotspot(el, pointerType) {
     if (!el || !el.dataset) return false;
@@ -789,6 +1025,14 @@
     }
     if (a === 'ar-zone') { openSheet('armoire', { view: 'list', tab: 'closet', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
     if (a === 'at-zone') { openSheet('atelier', { view: 'list', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
+    if (a === 'bc-slot') {
+      var bSlot = Number(el.dataset.slot);
+      var bPlaced = bcAssign();
+      var bItem = bPlaced[bSlot];
+      if (bItem) openSheet('atelier', { view: 'detail', param: String(bItem.id), guardClick: guard });
+      else openSheet('atelier', { view: 'form', param: 'new', cat: '북커버', guardClick: guard });
+      return true;
+    }
     return false;
   }
 
@@ -1153,6 +1397,7 @@
   }
   function atThumbHTML(a) {
     if (a.photo) return '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">';
+    if (a.cat === '북커버') return bcCoverSVG(a);
     return atelierIcon(a.cat);
   }
   function atCardHTML(a) {
@@ -1178,6 +1423,12 @@
     var cats = ['전체'].concat(AT_CATS);
     var counts = {};
     cats.forEach(function (c) { counts[c] = AT.items.filter(function (a) { return c === '전체' || a.cat === c; }).length; });
+    var bcCount = bcItems().length;
+    var shelfBanner = '<button type="button" class="at-shelf-banner" data-act="at-open-shelf" aria-label="북커버 책 선반 보기">' +
+      '<span class="at-shelf-orn" aria-hidden="true">✦</span>' +
+      '<span class="at-shelf-text"><span class="at-shelf-fr">La Bibliothèque de Couvertures</span>' +
+      '<span class="at-shelf-ko">북커버 책 선반 보기 · ' + bcCount + '권</span></span>' +
+      '<span class="at-shelf-arrow" aria-hidden="true">→</span></button>';
     var chips = '<div class="sol-chips" role="group" aria-label="공방 카테고리 필터">' + cats.map(function (c) {
       return '<button type="button" class="sol-chip' + (AT.filter === c ? ' is-active' : '') + '" data-act="at-filter" data-val="' + esc(c) + '">' + esc(c) + '<span class="n">' + counts[c] + '</span></button>';
     }).join('') + '</div>';
@@ -1189,7 +1440,7 @@
     var toolbar = '<div class="sol-toolbar">' +
       '<input id="solSearch" class="sol-input" type="search" inputmode="search" placeholder="작품·원단·메모 검색" value="' + esc(AT.query) + '" aria-label="공방 검색">' +
       '<button type="button" class="sol-btn brass sol-add" data-act="at-add" aria-label="새 작품 기록">＋</button></div>';
-    return chips + statusChips + toolbar + '<div id="solListBox" class="sol-grid list">' + atCardsHTML() + '</div>';
+    return shelfBanner + chips + statusChips + toolbar + '<div id="solListBox" class="sol-grid list">' + atCardsHTML() + '</div>';
   }
 
   /* ────────────────────────── DETAIL VIEWS ────────────────────────── */
@@ -1389,7 +1640,7 @@
     var AT_FLOW = ['만들고싶은것', '진행중', '완성'];
     var curIdx = AT_FLOW.indexOf(stTxt);
     if (curIdx < 0) curIdx = 0;
-    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : atelierIcon(a.cat);
+    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat));
     var html = vitrineHTML('at', esc(a.cat), art);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
@@ -2285,6 +2536,11 @@
       return;
     }
     if (a === 'at-save') { saveAtForm(); return; }
+    if (a === 'at-open-shelf') {
+      closeSheet();
+      if (window.__sol && window.__sol.goTo) window.__sol.goTo('bookcovers');
+      return;
+    }
 
     /* ── photo controls ── */
     if (a === 'pick-photo') {
@@ -2345,7 +2601,15 @@
     var role = $('#roomAction');
     if (role) role.addEventListener('click', function () {
       var kind = ROOM_KIND[currentRoom()];
-      if (kind) openSheet(kind, { view: 'list' });
+      if (!kind) return;
+      if (kind === 'bookcovers') openSheet('atelier', { view: 'list', filter: '북커버' });
+      else openSheet(kind, { view: 'list' });
+    });
+    var sub = $('#subAction');
+    if (sub) sub.addEventListener('click', function () {
+      var mode = sub.dataset.mode;
+      if (mode === 'shelf') { if (window.__sol && window.__sol.goTo) window.__sol.goTo('bookcovers'); }
+      else if (mode === 'add-bc') openSheet('atelier', { view: 'form', param: 'new', cat: '북커버' });
     });
 
     var closeBtn = $('#solClose');
@@ -2437,8 +2701,9 @@
     window.__solCabinet = {
       handleHotspot: handleHotspot,
       onRoomChange: onRoomChange,
-      applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); },
-      open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); }
+      applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); refreshBookcoverMarks(); },
+      open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
+      bcAssign: bcAssign
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

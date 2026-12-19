@@ -4,25 +4,25 @@
 
 - **Live**: https://evenoa9218-gif.github.io/la-chambre-de-sol/
 - **입구**: 실사 문을 탭하면 열리며 3연 아치 아카이브로 들어갑니다.
-- **방**: 향수장 Le Cabinet · 옷장 L'Armoire · 미싱 공방 L'Atelier
+- **방**: 향수장 Le Cabinet · 옷장 L'Armoire · 미싱 공방 L'Atelier · 북커버 책 선반 La Bibliothèque de Couvertures
 - **아이폰 홈 화면 앱**: Safari에서 위 주소를 연 뒤 **공유 → 홈 화면에 추가**
 
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 살롱 전체 (입구 · 3연 아치 · 향수장 · 옷장 · 공방, 페이드 전환, 60fps 줌·팬, 가로 16:9 ↔ 세로 9:16 자동 전환) |
+| `index.html` | 살롱 전체 (입구 · 3연 아치 · 향수장 · 옷장 · 공방 · 북커버 책 선반, 페이드 전환, 60fps 줌·팬, 가로 16:9 ↔ 세로 9:16 자동 전환) |
 | `cabinet.css` | 프렌치 살롱 톤의 캐비넷 핫스팟·바텀시트/사이드 드로어 스타일 |
-| `cabinet.js` | 3개 캐비넷 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·라이트박스) |
+| `cabinet.js` | 3개 캐비넷 + 북커버 책 선반 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·북커버 일러스트·라이트박스) |
 | `room-data.js` | 시드 데이터 (향수 2 · 옷장 10 + 위시 3 · 공방 예시 4) — 블로그 자동연동은 이 배열에 추가 |
 | `manifest.webmanifest` | PWA 매니페스트 (`standalone`, `#F5F0E6`, 아이콘) |
-| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v12) |
-| `assets/` | WebP 플레이트 6장(가로 1344×756) + 세로 9:16 플레이트 6장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
-| `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 · 발레복 위시 사진 3장 |
+| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v14) |
+| `assets/` | WebP 플레이트 7장(가로 1344×756) + 세로 9:16 플레이트 7장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
+| `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 (발레복 위시 사진 3장은 `room-data.js`에 data-URI로 인라인) |
 
 모든 경로는 상대경로(`./`, `assets/...`)라서 GitHub Pages 하위 경로(`/la-chambre-de-sol/`)와 피클 미니앱 폴더 어디에서나 동일하게 동작합니다.
 
-> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. 현재 허용 포맷 파일이 정확히 80개라새 이미지 파일을 더 넣으면 오래된 파일부터 빠집니다 — 앰비언트 이미지 5장을 CSS 그라디언트로 바꿔 세로 플레이트 6장을 위한 자리를 만들었습니다.
+> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. 현재 허용 포맷 파일이 정확히 80개(페이지 포함, 폴더 79개)라 새 파일을 더 넣으면 오래된 파일부터 빠집니다 — 북커버 플레이트 2장을 넣으면서 발레복 위시 사진 3장을 data-URI로 옮겨 자리를 만들었습니다.
 
 ## 입구·아카이브 타이포그래피
 
@@ -56,3 +56,11 @@
 - 향수: `lcs.pf.<id>` (삭제 표시 `{id, deleted:true}`) — `status`: `owned`(소장 · 가운데 24칸 돔형 아치) · `wish`(위시 · 오른쪽 선반 6칸) · `sampled`(시향 · 왼쪽 선반 6칸), `slot`: 구역별 칸 번호(소장 0~23, 위시·시향 0~5)
 - 옷장: `bc.item.<id>` · `bc.wish.<id>` · `bc.coord.<id>` · `bc.settings` · `bc.current` · `bc.analysis`
 - 공방: `at.item.<id>`
+
+## 북커버 책 선반 La Bibliothèque de Couvertures (v14)
+
+- 공방(`atelier`)의 `북커버` 카테고리(`AT.items` 중 `cat === '북커버'`)를 4단 × 4칸 = 16칸 선반에 **표지 정면**으로 자동 진열하는 방(`data-room="bookcovers"`)을 추가했습니다.
+- 플레이트는 확정 디자인 `design-bookcover-shelf-v5-empty.png`(1344×756)와 그것을 `images --edit`으로 9:16 세로(756×1344)로 리컴포즈한 판이며, `assets/bookcovers.webp` · `assets/bookcovers-portrait.webp`로 저장했습니다. 좌표는 `SOL_GEO.bookcovers.{wide,tall}`(cols 4개 · rows 4개 `{y,h}`)로 실측했습니다.
+- 사진(`a.photo`)이 있으면 실제 표지 사진을, 없으면 카테고리 팔레트(파우더블루 · 크림골드 · 세이지 · 더스티로즈 · 라벤더 · 파치먼트)와 문양(뜨왈 · 메달리온 · 오지 · 로즈)으로 그린 프렌치 살롱 북커버 SVG(`bcCoverSVG`)를 표시합니다.
+- 책을 누르면 공방 작품 상세(`atDetailHTML`)가 바로 열리고, 빈 칸을 누르면 `cat: '북커버'` 새 작품 폼이 열립니다. 공방 방 화면의 「북커버 책 선반 보기」 pill(`#subAction`)과 공방 목록 시트 상단 배너(`.at-shelf-banner`)로 선반에 들어가고, 선반에서는 「북커버 전체 보기」·「＋ 새 북커버 놓기」 pill을 둡니다.
+- `sw.js` 캐시 버전 `v13` → `v14`.
