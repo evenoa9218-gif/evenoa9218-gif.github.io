@@ -71,6 +71,34 @@
     transform:scale(1.05);
     opacity:.95;
   }
+  /* 방별 앰비언트 틴트 — 예전 56×32 블러 이미지 5장을 CSS 그라디언트로 대체 (파일 수 절약) */
+  .scene[data-room="salon"] .ambient{
+    background-image:
+      radial-gradient(44% 40% at 64% 72%, rgba(112,134,150,.55) 0%, rgba(112,134,150,0) 72%),
+      radial-gradient(58% 54% at 18% 52%, rgba(146,126,98,.42) 0%, rgba(146,126,98,0) 74%),
+      linear-gradient(180deg, #cbc2b2 0%, #c8c0b1 48%, #b2a998 100%);
+  }
+  .scene[data-room="archive"] .ambient{
+    background-image:
+      radial-gradient(46% 42% at 55% 56%, rgba(110,104,90,.46) 0%, rgba(110,104,90,0) 72%),
+      linear-gradient(180deg, #d0cbbf 0%, #c2bbad 46%, #b0aa9b 100%);
+  }
+  .scene[data-room="cabinet"] .ambient{
+    background-image:
+      radial-gradient(42% 40% at 56% 54%, rgba(116,104,84,.45) 0%, rgba(116,104,84,0) 72%),
+      radial-gradient(50% 42% at 72% 86%, rgba(120,104,84,.36) 0%, rgba(120,104,84,0) 74%),
+      linear-gradient(180deg, #c8bfb0 0%, #c3baa9 46%, #b7ab97 100%);
+  }
+  .scene[data-room="armoire"] .ambient{
+    background-image:
+      radial-gradient(40% 40% at 52% 56%, rgba(112,107,94,.46) 0%, rgba(112,107,94,0) 72%),
+      linear-gradient(180deg, #cac4b8 0%, #c2baac 46%, #b3ac9e 100%);
+  }
+  .scene[data-room="atelier"] .ambient{
+    background-image:
+      radial-gradient(40% 40% at 52% 54%, rgba(120,112,96,.42) 0%, rgba(120,112,96,0) 72%),
+      linear-gradient(180deg, #c5bdaf 0%, #c0b7a9 50%, #c0b8ab 100%);
+  }
   .vignette{
     position:absolute; inset:0; pointer-events:none;
     background:
@@ -292,7 +320,7 @@
 
 <!-- 1 · 살롱 입구 -->
 <section class="scene" data-room="salon" aria-label="살롱 입구">
-  <div class="ambient" style="background-image:url('assets/ambient-salon.webp')"></div>
+  <div class="ambient"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
@@ -313,7 +341,7 @@
 
 <!-- 2 · 3연 아치 통합 아카이브 -->
 <section class="scene" data-room="archive" aria-label="전체 아카이브 — 3연 아치">
-  <div class="ambient" data-bg="assets/ambient-archive.webp"></div>
+  <div class="ambient"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
@@ -334,7 +362,7 @@
 
 <!-- 3 · 향수장 Le Cabinet -->
 <section class="scene" data-room="cabinet" aria-label="향수장 Le Cabinet">
-  <div class="ambient" data-bg="assets/ambient-perfume.webp"></div>
+  <div class="ambient"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
@@ -346,7 +374,7 @@
 
 <!-- 4 · 옷장 L'Armoire -->
 <section class="scene" data-room="armoire" aria-label="옷장 L'Armoire">
-  <div class="ambient" data-bg="assets/ambient-armoire.webp"></div>
+  <div class="ambient"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
@@ -358,7 +386,7 @@
 
 <!-- 5 · 미싱 공방 L'Atelier -->
 <section class="scene" data-room="atelier" aria-label="미싱 공방 L'Atelier">
-  <div class="ambient" data-bg="assets/ambient-atelier.webp"></div>
+  <div class="ambient"></div>
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
@@ -1177,18 +1205,13 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     });
     return true;
   }
-  /* Load a scene's plate/ambient on demand (returns the same promise for repeat calls). */
+  /* Load a scene's plate on demand (returns the same promise for repeat calls). */
   function loadSceneAssets(key) {
     const sc = scenes[key];
     if (!sc) return Promise.resolve();
     if (sc._assetsReady) return Promise.resolve();
     if (sc._assetsPromise) return sc._assetsPromise;
     const jobs = [];
-    const amb = $('.ambient[data-bg]', sc.el);
-    if (amb) {
-      amb.style.backgroundImage = "url('" + amb.dataset.bg + "')";
-      amb.removeAttribute('data-bg');
-    }
     $$('img.plate', sc.el).forEach((img) => {
       const src = plateSrcFor(img);
       if (!src) return;
