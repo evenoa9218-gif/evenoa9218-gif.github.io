@@ -9,6 +9,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<!-- 명조 웹폰트(Noto Serif KR) — 입구 서브타이틀·안내 힌트에 쓰는 74자만 subset으로 요청해 가볍게 불러옵니다.
+     피클 미니앱(오프라인 WebView)에서는 이 링크가 닿지 않고, 아래 --font-myeongjo의 내장 'Hahmlet' 명조로 대체됩니다. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&amp;text=%EC%86%94%EC%9D%98%20%EB%B0%A9%E2%80%94%ED%94%84%EB%9D%BC%EC%9D%B4%EB%B9%97%EC%95%84%ED%8B%80%EB%A6%AC%EC%97%90%ED%95%80%EC%B9%98%EB%A1%9C%ED%99%95%EB%8C%80%C2%B7%EB%93%9C%EB%9E%98%EA%B7%B8%EB%8F%99%EB%8D%94%EB%B8%94%ED%83%AD%EC%8A%A4%ED%81%AC%EB%A1%A4%ED%81%B4%EB%A6%AD%EA%B0%80%EC%9A%B4%EB%8D%B0%3D%EC%86%8C%EC%9E%A5%EC%99%BC%EC%AA%BD%EC%8B%9C%ED%96%A5%EC%98%A4%EB%A5%B8%EC%9C%84%EB%B9%88%EC%B9%B8%EC%9D%84%EB%88%84%EB%A5%B4%EB%A9%B4%EB%86%93%EA%B8%B0%EC%98%B7%EB%82%98%EC%84%A0%EB%B0%98%EC%A0%84%EC%B2%B4%EC%97%B4%EB%A0%A4%EC%9A%94%EC%A2%8C%EC%9A%B0%EB%B0%80%EC%96%B4%EB%B3%B4%EB%91%90%EC%86%90%EB%9D%BD%EC%9C%BC%ED%92%88%EC%9E%91%EB%A1%9D%EA%B3%B5&amp;display=swap">
 <script>
   /* 현재 화면 방향에 맞는 입구 이미지만 즉시 프리로드 (세로 = 9:16 portrait, 가로 = 16:9 wide) */
   (function () {
@@ -37,6 +42,8 @@
     --safe-bottom:env(safe-area-inset-bottom, 0px);
     --paper:#efe9dd;
     --font-serif:'Hahmlet','Bodoni Moda','Nanum Myeongjo',Georgia,serif;
+    /* 입구 한글 명조 — 웹은 Noto Serif KR 웹폰트, 미니앱은 내장 Hahmlet, 오프라인은 기기 명조 */
+    --font-myeongjo:'Noto Serif KR','Nanum Myeongjo','Hahmlet','AppleMyungjo','Batang',Georgia,serif;
     --font-latin:'Bodoni Moda','Hahmlet',Georgia,'Times New Roman',serif;
     --font-sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   }
@@ -289,7 +296,7 @@
     position:fixed; left:50%; bottom:calc(var(--safe-bottom) + 84px);
     transform:translateX(-50%) translateY(8px);
     padding:8px 16px; border-radius:999px; max-width:calc(100vw - 28px);
-    font-family:var(--font-sans); font-size:12px; letter-spacing:.02em; color:rgba(52,43,32,.88);
+    font-family:var(--font-myeongjo); font-size:12px; letter-spacing:.02em; color:rgba(52,43,32,.88);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     background:rgba(251,247,240,.80);
     -webkit-backdrop-filter:blur(14px) saturate(1.2);
@@ -300,6 +307,30 @@
     transition:opacity .45s ease, transform .45s ease;
   }
   .hint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ─────────── 입구 서브타이틀 (명조) ───────────
+     플레이트에 구워져 있던 고딕 한글 「솔의 방 — 프라이빗 아틀리에」 자리를
+     실제 명조 웹폰트로 다시 앉힌 텍스트. .world 안에 있어 판과 함께 확대·이동합니다. */
+  .salon-subtitle{
+    position:absolute; left:671px; top:340.5px; transform:translate(-50%,-50%);
+    margin:0; display:flex; align-items:baseline; justify-content:center; gap:.6em;
+    font-family:var(--font-myeongjo); color:#3a3226; white-space:nowrap; line-height:1;
+    pointer-events:none; text-align:center;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .salon-subtitle .ss-name{
+    font-size:16.5px; font-weight:600; letter-spacing:.16em; margin-right:-.16em; color:#2f281e;
+  }
+  .salon-subtitle .ss-dash{
+    font-size:12px; font-weight:400; letter-spacing:0; color:var(--brass); opacity:.85;
+  }
+  .salon-subtitle .ss-sub{
+    font-size:13px; font-weight:400; letter-spacing:.2em; margin-right:-.2em; color:#463c2e;
+  }
+  html[data-layout="portrait"] .salon-subtitle{ left:377px; top:674.5px; gap:.55em; }
+  html[data-layout="portrait"] .salon-subtitle .ss-name{ font-size:24px; letter-spacing:.14em; margin-right:-.14em; }
+  html[data-layout="portrait"] .salon-subtitle .ss-dash{ font-size:16px; }
+  html[data-layout="portrait"] .salon-subtitle .ss-sub{ font-size:17px; letter-spacing:.18em; margin-right:-.18em; }
 
   /* ─────────── 세로(9:16 portrait) 레이아웃 핫스팟 보정 ─────────── */
   html[data-layout="portrait"] .hotspot.door .hint-ring{
@@ -335,6 +366,7 @@
         <span class="hint-glow" aria-hidden="true"></span>
         <span class="hint-line" aria-hidden="true"></span>
       </button>
+      <p class="salon-subtitle" aria-label="솔의 방 — 프라이빗 아틀리에"><span class="ss-name">솔의 방</span><span class="ss-dash" aria-hidden="true">—</span><span class="ss-sub">프라이빗 아틀리에</span></p>
     </div>
   </div>
 </section>
@@ -1002,7 +1034,6 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   async function doorTransition() {
     const salon = scenes.salon, archive = scenes.archive;
     const openImg = salonOpenEl;
-    const hotspots = $$('.hotspot', salon.el);
     const D1 = reducedMotion ? 160 : 480;    // stage 1 · closed door → open door dissolve
     const HOLD = reducedMotion ? 90 : 220;   // open doorway rests for a beat
     const D2 = reducedMotion ? 220 : 600;    // stage 2 · archive calm crossfade (600ms)
@@ -1036,8 +1067,8 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       openAnim = openImg.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: D1, easing: EASE_SILK, fill: 'both'
       });
-      // The hint ring / button glow fade with the opening door instead of floating over the hallway.
-      hotAnims = hotspots.map((h) => h.animate([{ opacity: 1 }, { opacity: 0 }], {
+      // The hint ring / Explore glow / serif subtitle fade with the opening door instead of floating over the hallway.
+      hotAnims = $$('.hotspot, .salon-subtitle', salon.el).map((h) => h.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: reducedMotion ? 120 : 360, easing: 'ease-out', fill: 'both'
       }));
 

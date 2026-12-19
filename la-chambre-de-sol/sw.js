@@ -1,4 +1,4 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v6)
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v7)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh
@@ -6,7 +6,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v6';
+const CACHE = PREFIX + 'v7';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
