@@ -1168,6 +1168,13 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     });
     applyStaticHotspots();
     if (window.__solCabinet && window.__solCabinet.applyLayout) window.__solCabinet.applyLayout();
+    /* plate size changed → camera fit (and the resting view) must be recomputed for the new world. */
+    ROOM_KEYS.forEach((key) => {
+      const sc = scenes[key];
+      if (!sc) return;
+      sc.cam.measure();
+      sc.cam.snapTo(defaultCamFor(key));
+    });
     return true;
   }
   /* Load a scene's plate/ambient on demand (returns the same promise for repeat calls). */
