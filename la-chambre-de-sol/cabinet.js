@@ -708,7 +708,7 @@
   var ROOM_KIND = { cabinet: 'perfume', armoire: 'armoire', atelier: 'atelier' };
   var KIND_META = {
     perfume: { eyebrow: 'LE CABINET · PARFUMS DE PARIS', action: '전체 컬렉션 보기', listTitle: '나의 향수 컬렉션' },
-    armoire: { eyebrow: "L'ARMOIRE · LA COLLECTION BALLET", action: '전체 옷장 보기', listTitle: '나의 발레복 옷장' },
+    armoire: { eyebrow: "L'ARMOIRE · COLLECTION BALLET", action: '전체 옷장 보기', listTitle: '나의 발레복 옷장' },
     atelier: { eyebrow: "L'ATELIER · ARCHIVE DE COUTURE", action: '전체 공방 보기', listTitle: '미싱 공방 아카이브' }
   };
   function currentRoom() { return (window.__sol && window.__sol.room) || 'salon'; }
@@ -1167,15 +1167,46 @@
     return atDetailHTML(id);
   }
 
+  /* Atelier Fiche — 프렌치 메종 제품 명세표 (2열 브라스 헤어라인 스펙 시트) */
+  function ficheHTML(fr, ko, rows) {
+    var body = '';
+    rows.forEach(function (r) {
+      if (!r || r[1] == null || r[1] === '') return;
+      body += '<div class="sol-row' + (r[2] ? ' row-wide' : '') + '"><span class="k">' + esc(r[0]) + '</span><span class="v">' + r[1] + '</span></div>';
+    });
+    if (!body) return '';
+    return '<div class="sol-fiche"><div class="fiche-head"><span class="fiche-fr">' + esc(fr) + '</span><span class="fiche-ko">' + esc(ko) + '</span></div>' +
+      '<div class="sol-rows">' + body + '</div></div>';
+  }
+  /* Atelier Vitrine — 아치형 몰딩 프레임 · 브라스 이중 헤어라인 · 파우더 블루 실크 매트 */
+  function vitrineHTML(room, tag, art) {
+    return '<div class="sol-detail-hero vitrine vt-' + room + '">' +
+      '<span class="vt-mat" aria-hidden="true"></span>' +
+      (tag ? '<span class="tag">' + tag + '</span>' : '') +
+      '<span class="vt-stage">' + art + '</span>' +
+      '<span class="shelf-line" aria-hidden="true"></span>' +
+      pfOrnHTML() + '</div>';
+  }
+  function pfSlotLabel(p) {
+    var pl = pfAssign();
+    var st = pfStatus(p);
+    var i;
+    if (st === 'owned') {
+      for (i = 0; i < 24; i++) if (pl.owned[i] && String(pl.owned[i].id) === String(p.id)) return (i + 1) + '번 돔 칸';
+    } else {
+      var arr = pl[st] || [];
+      for (i = 0; i < arr.length; i++) if (String(arr[i].id) === String(p.id)) return (st === 'wish' ? '오른쪽 선반 ' : '왼쪽 선반 ') + (i + 1) + '번째 칸';
+    }
+    return st === 'owned' ? '돔형 아치' : (st === 'wish' ? '오른쪽 선반' : '왼쪽 선반');
+  }
+
   function pfDetailHTML(id) {
     var p = PF.items.filter(function (x) { return String(x.id) === String(id); })[0];
-    if (!p) return '<div class="sol-empty">향수를 찾을 수 없어요.</div>';
+    if (!p) return '<div class="sol-empty"><span class="big">◆</span>향수를 찾을 수 없어요.</div>';
     var st = pfStatus(p);
     var heroImg = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">'
       : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">' : bottleSvg(p.color));
-    var html = '<div class="sol-detail-hero pf-hero pf-arch">' +
-      '<span class="tag">' + (p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향') + '</span>' +
-      '<span class="pf-arch-in">' + heroImg + '</span>' + pfOrnHTML() + '</div>';
+    var html = vitrineHTML('pf', p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향', heroImg);
     html += '<div class="sol-brandline">' + esc(p.brand || '—') + '</div>';
     html += '<h2 class="sol-h1">' + esc(p.name) + '</h2>';
     if (p.name_en) html += '<div class="sol-h1-en">' + esc(p.name_en) + '</div>';
@@ -1194,17 +1225,27 @@
       }).join('') + '</div>';
     html += '<div class="sol-seg-note">' + (st === 'owned' ? '가운데 돔형 칸 · 소장' : (st === 'wish' ? '오른쪽 선반 · 위시' : '왼쪽 선반 · 시향')) + '</div>';
 
+    var dated = p.published_at ? { label: '리뷰 발행', value: p.published_at } : (p.createdAt ? { label: '기록일', value: p.createdAt } : null);
+    html += ficheHTML('Fiche de Parfum', '향수 명세', [
+      ['브랜드', esc(p.brand || 'Maison')],
+      ['용량', esc(p.volume || '—')],
+      ['가격', p.price_text ? esc(p.price_text) : '—', true],
+      ['향조', (p.families || []).length ? esc(p.families.join(' · ')) : '—'],
+      ['진열 위치', esc(PF_ZONE[st].label + ' · ' + pfSlotLabel(p))],
+      [dated ? dated.label : '기록일', dated ? esc(fmtDate(dated.value)) : '—']
+    ]);
+
     if ((p.top || []).length || (p.middle || []).length || (p.base || []).length) {
-      html += '<div class="sol-rule"></div><div class="sol-sec">Notes<em>향 노트</em></div><div class="sol-pyr">';
-      [['Top', p.top], ['Heart', p.middle], ['Base', p.base]].forEach(function (row) {
-        if (!(row[1] || []).length) return;
-        html += '<div class="sol-pyr-row"><span class="sol-pyr-lab">' + row[0] + '</span><span class="sol-notes">' +
-          row[1].map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</span></div>';
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">향 노트</span><em>Notes</em></div><div class="sol-pyr">';
+      [['Top', '탑 노트', p.top], ['Heart', '미들 노트', p.middle], ['Base', '베이스 노트', p.base]].forEach(function (row) {
+        if (!(row[2] || []).length) return;
+        html += '<div class="sol-pyr-row"><span class="sol-pyr-lab"><b>' + row[0] + '</b><i>' + row[1] + '</i></span><span class="sol-notes">' +
+          row[2].map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</span></div>';
       });
       html += '</div>';
     }
     if (p.summary) {
-      html += '<div class="sol-rule"></div><div class="sol-sec">Review<em>리뷰 한 조각</em></div><div class="sol-quote">' + esc(p.summary) + '</div>';
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">리뷰 한 조각</span><em>Review</em></div><div class="sol-quote">' + esc(p.summary) + '</div>';
     }
     if (p.review_url) {
       var sid = 'sl-pf-' + p.id;
@@ -1216,14 +1257,14 @@
     }
     var gal = (DATA.gallery && p.post_id && DATA.gallery[p.post_id]) || null;
     if (gal && gal.length) {
-      html += '<div class="sol-rule"></div><div class="sol-sec">Blog Photos<em>블로그 속 사진</em><span class="count">' + gal.length + '장</span></div>' +
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">블로그 속 사진</span><em>Blog Photos</em><span class="count">' + gal.length + '장</span></div>' +
         '<div class="sol-gallery">' + gal.map(function (n) {
           return '<button type="button" data-act="pf-gal" data-post="' + esc(p.post_id) + '" data-n="' + n + '" aria-label="사진 ' + n + ' 크게 보기">' +
             '<img src="assets/items/gallery/' + esc(p.post_id) + '/t' + pad2(n) + '.jpg" alt="" loading="lazy"></button>';
         }).join('') + '</div><p class="sol-gallery-note">사진을 누르면 크게 볼 수 있어요</p>';
     }
 
-    html += '<div class="sol-rule"></div><div class="sol-sec">My Notes<em>나의 기록</em></div><div class="sol-mine">';
+    html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">나의 기록</span><em>Mes Notes</em></div><div class="sol-mine">';
     html += '<div class="sol-mine-row"><span class="sol-label">평점</span><div class="sol-stars">';
     for (var i = 1; i <= 5; i++) {
       html += '<button type="button" class="sol-star' + (i <= (p.rating || 0) ? ' on' : '') + '" data-act="pf-star" data-v="' + i + '" data-id="' + esc(p.id) + '" aria-label="별 ' + i + '개">★</button>';
@@ -1242,42 +1283,61 @@
       '<button type="button" class="sol-btn danger" data-act="pf-del" data-id="' + esc(p.id) + '"' + (sheet.armed === String(p.id) ? ' data-armed="1"' : '') + '>' + (sheet.armed === String(p.id) ? '정말 삭제할까요?' : '삭제') + '</button></div>';
     if (sheet.armed === String(p.id)) html += '<div class="sol-note">한 번 더 누르면 이 향수가 컬렉션에서 사라져요. 블로그 글은 그대로 남습니다.</div>';
     if (p.source === 'blog') {
-      html += '<div class="sol-meta" style="justify-content:center;margin-top:12px">' + esc(String(p.published_at || '').replace(/-/g, '.')) + ' · solely_only 블로그에서</div>';
+      html += '<div class="sol-meta" style="justify-content:center;margin-top:12px;text-align:center">' + esc(String(p.published_at || '').replace(/-/g, '.')) + ' · solely_only 블로그에서</div>';
     }
     return html;
   }
 
   function arDetailHTML(id) {
     var f = findBallet(id);
-    if (!f) return '<div class="sol-empty">옷 정보를 찾을 수 없어요.</div>';
+    if (!f) return '<div class="sol-empty"><span class="big">◆</span>옷 정보를 찾을 수 없어요.</div>';
     var it = f.item, wish = f.wish;
     var url = safeUrl(it.url);
-    var html = '<div class="sol-detail-hero ar"><span class="tag">' + (wish ? '위시리스트' : '내 옷장') + '</span>' +
-      itemArt(it) + '<span class="shelf-line"></span></div>';
+    var stTxt = it.status || (wish ? '입고예정' : '보유');
+    var hex = /^#[0-9a-fA-F]{6}$/.test(it.hex || '') ? it.hex : '#ddd';
+    var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", itemArt(it));
     html += '<div class="sol-brandline">' + esc(it.brand || '기타') + '</div>';
     html += '<h2 class="sol-h1">' + esc(it.name) + '</h2>';
     if (Number(it.price)) html += '<div class="sol-price">' + fmtWon(it.price) + '</div>';
-    if (it.sample) html += '<div class="sol-meta" style="text-align:center;justify-content:center;margin-top:4px">샘플 옷 · 자유롭게 수정하거나 삭제할 수 있어요</div>';
+    html += '<div class="sol-tags"><span>' + esc(it.cat) + '</span><span class="is-brass">' + esc(stTxt) + '</span></div>';
+    if (it.sample) html += '<div class="sol-meta" style="text-align:center;justify-content:center;margin-top:6px">샘플 옷 · 자유롭게 수정하거나 삭제할 수 있어요</div>';
 
-    html += '<div class="sol-rule"></div><div class="sol-rows">';
-    html += '<div class="sol-row"><span class="k">구분</span><span class="v">' + esc(it.cat) + '</span></div>';
-    html += '<div class="sol-row"><span class="k">브랜드</span><span class="v">' + esc(it.brand || '기타') + '</span></div>';
-    html += '<div class="sol-row"><span class="k">색상</span><span class="v"><i class="dot" style="background:' + esc(/^#[0-9a-fA-F]{6}$/.test(it.hex || '') ? it.hex : '#ddd') + ';margin-right:6px"></i>' + esc(it.color || '미지정') + '</span></div>';
-    if (it.size) html += '<div class="sol-row"><span class="k">사이즈</span><span class="v">' + esc(it.size) + '</span></div>';
-    if (it.status) html += '<div class="sol-row"><span class="k">상태</span><span class="v">' + esc(it.status) + '</span></div>';
-    if (it.memo) html += '<div class="sol-row"><span class="k">메모</span><span class="v">' + esc(it.memo).replace(/\n/g, '<br>') + '</span></div>';
-    html += '<div class="sol-row"><span class="k">등록일</span><span class="v">' + fmtDate(it.createdAt || Date.now()) + '</span></div>';
-    html += '</div>';
+    var coordCount = AR.coords.filter(function (c) {
+      return (c.items || []).some(function (i) { return String(i.id) === String(it.id); });
+    }).length;
+    html += ficheHTML('Fiche de Ballet', '발레복 명세', [
+      ['구분', esc(it.cat)],
+      ['브랜드', esc(it.brand || '기타')],
+      ['색상', '<i class="dot" style="background:' + esc(hex) + ';margin-right:6px"></i>' + esc(it.color || '미지정')],
+      ['사이즈', esc(it.size || '—')],
+      ['상태', esc(stTxt)],
+      ['등록일', fmtDate(it.createdAt || Date.now())],
+      ['코디 기록', coordCount ? esc(coordCount + '벌의 저장 코디에 등장') : '아직 저장된 코디가 없어요', true]
+    ]);
 
-    if (wish && url) {
-      var sid = 'sl-bw-' + it.id;
-      if (document.getElementById(sid)) {
-        html += '<div class="sol-link-row"><span class="sol-static-slot" data-slot="' + esc(sid) + '"></span></div>';
+    if (!wish) {
+      var wear = Number(it.wear) || 0;
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">착용 기록</span><em>Porté</em></div>' +
+        '<div class="sol-wearlog"><div class="wear-count"><b>' + wear + '</b><span>번 입었어요</span>' +
+        '<small>' + (it.lastWear ? '마지막 착용 · ' + esc(fmtDate(it.lastWear)) : '아직 착용 기록이 없어요') + '</small></div>' +
+        '<button type="button" class="sol-btn brass" data-act="ar-wear" data-id="' + esc(it.id) + '">오늘 입은 날 +1</button></div>';
+    }
+
+    if (it.memo) {
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">메모</span><em>Mémo</em></div><div class="sol-quote">' + esc(it.memo).replace(/\n/g, '<br>') + '</div>';
+    }
+
+    if (url) {
+      if (wish) {
+        var sid = 'sl-bw-' + it.id;
+        if (document.getElementById(sid)) {
+          html += '<div class="sol-link-row"><span class="sol-static-slot" data-slot="' + esc(sid) + '"></span></div>';
+        } else {
+          html += '<div class="sol-link-row"><a class="sol-btn wide brass" href="' + esc(url) + '">상품 주소 보기 ↗</a></div>';
+        }
       } else {
         html += '<div class="sol-link-row"><a class="sol-btn wide brass" href="' + esc(url) + '">상품 주소 보기 ↗</a></div>';
       }
-    } else if (!wish && url) {
-      html += '<div class="sol-link-row"><a class="sol-btn wide brass" href="' + esc(url) + '">상품 주소 보기 ↗</a></div>';
     }
 
     if (wish) {
@@ -1292,25 +1352,37 @@
 
   function atDetailHTML(id) {
     var a = AT.items.filter(function (x) { return String(x.id) === String(id); })[0];
-    if (!a) return '<div class="sol-empty">작품을 찾을 수 없어요.</div>';
-    var html = '<div class="sol-detail-hero ar"><span class="tag">' + esc(a.cat) + '</span>' +
-      (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : atelierSvg(a.cat === '북커버' || a.cat === '파우치' || a.cat === '패브릭소품' ? a.cat : (a.cat === '기타' ? '보관' : '기타'))) +
-      '<span class="shelf-line"></span></div>';
+    if (!a) return '<div class="sol-empty"><span class="big">◆</span>작품을 찾을 수 없어요.</div>';
+    var stTxt = a.status || '만들고싶은것';
+    var AT_FLOW = ['만들고싶은것', '진행중', '완성'];
+    var curIdx = AT_FLOW.indexOf(stTxt);
+    if (curIdx < 0) curIdx = 0;
+    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : atelierSvg(a.cat === '북커버' || a.cat === '파우치' || a.cat === '패브릭소품' ? a.cat : (a.cat === '기타' ? '보관' : '기타'));
+    var html = vitrineHTML('at', esc(a.cat), art);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
-    html += '<div class="sol-tags"><span>' + esc(a.status || '만들고싶은것') + '</span></div>';
-    html += '<div class="sol-rule"></div><div class="sol-rows">';
-    html += '<div class="sol-row"><span class="k">카테고리</span><span class="v">' + esc(a.cat) + '</span></div>';
-    if (a.fabric) html += '<div class="sol-row"><span class="k">원단·부자재</span><span class="v">' + esc(a.fabric) + '</span></div>';
-    if (a.pattern) html += '<div class="sol-row"><span class="k">패턴</span><span class="v">' + esc(a.pattern) + '</span></div>';
-    if (a.size) html += '<div class="sol-row"><span class="k">사이즈</span><span class="v">' + esc(a.size) + '</span></div>';
-    html += '<div class="sol-row"><span class="k">상태</span><span class="v">' + esc(a.status || '만들고싶은것') + '</span></div>';
-    if (a.date) html += '<div class="sol-row"><span class="k">완성일</span><span class="v">' + esc(String(a.date).replace(/-/g, '.')) + '</span></div>';
-    if (a.memo) html += '<div class="sol-row"><span class="k">메모</span><span class="v">' + esc(a.memo).replace(/\n/g, '<br>') + '</span></div>';
-    html += '<div class="sol-row"><span class="k">기록일</span><span class="v">' + fmtDate(a.createdAt || Date.now()) + '</span></div>';
-    html += '</div>';
+    html += '<div class="sol-tags"><span class="is-brass">' + esc(stTxt) + '</span>' + (a.date ? '<span>' + esc(String(a.date).replace(/-/g, '.')) + '</span>' : '') + '</div>';
+
+    html += '<div class="sol-steps" role="list" aria-label="제작 진행 상태">' + AT_FLOW.map(function (s, i) {
+      var cls = i < curIdx ? 'done' : (i === curIdx ? 'now' : '');
+      return '<span class="step' + (cls ? ' ' + cls : '') + '" role="listitem"><i>' + (i < curIdx ? '✓' : (i + 1)) + '</i>' + esc(s) + '</span>';
+    }).join('') + '</div>';
+
+    html += ficheHTML('Fiche d\'Atelier', '작품 명세', [
+      ['카테고리', esc(a.cat)],
+      ['상태', esc(stTxt)],
+      ['원단·부자재', a.fabric ? esc(a.fabric) : '—', true],
+      ['패턴', esc(a.pattern || '—')],
+      ['사이즈', esc(a.size || '—')],
+      ['완성일', a.date ? esc(String(a.date).replace(/-/g, '.')) : '—'],
+      ['기록일', fmtDate(a.createdAt || Date.now())]
+    ]);
+
+    if (a.memo) {
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">제작 메모</span><em>Note d\'Atelier</em></div><div class="sol-quote">' + esc(a.memo).replace(/\n/g, '<br>') + '</div>';
+    }
     if (a.url) html += '<div class="sol-link-row"><a class="sol-btn wide brass" href="' + esc(safeUrl(a.url)) + '">블로그 글 보기 ↗</a></div>';
-    if (a.sample) html += '<div class="sol-meta" style="justify-content:center;margin-top:8px">초기 예시 항목 · 자유롭게 고치거나 지울 수 있어요</div>';
+    if (a.sample) html += '<div class="sol-meta" style="justify-content:center;margin-top:10px;text-align:center">초기 예시 항목 · 자유롭게 고치거나 지울 수 있어요</div>';
     html += '<div class="sol-btn-row">' +
       '<button type="button" class="sol-btn" data-act="at-edit" data-id="' + esc(a.id) + '">수정</button>' +
       '<button type="button" class="sol-btn danger" data-act="at-del" data-id="' + esc(a.id) + '"' + (sheet.armed === String(a.id) ? ' data-armed="1"' : '') + '>' + (sheet.armed === String(a.id) ? '정말 삭제할까요?' : '삭제') + '</button></div>';
@@ -2062,6 +2134,19 @@
     }
     if (a === 'ar-del-wish') { arDeleteWish(act.getAttribute('data-id')); return; }
     if (a === 'ar-wish-to-closet') { arWishToCloset(act.getAttribute('data-id')); return; }
+    if (a === 'ar-wear') {
+      var wearsid = act.getAttribute('data-id');
+      var wf = findBallet(wearsid);
+      if (!wf || wf.wish) return;
+      var wi = wf.item;
+      wi.wear = (Number(wi.wear) || 0) + 1;
+      wi.lastWear = isoToday();
+      if (saveBalletKey('bc.item.' + wi.id, wi)) {
+        render(false);
+        toast('오늘 입은 날을 기록했어요 · ' + wi.wear + '번');
+      }
+      return;
+    }
     if (a === 'ar-swatch') {
       var hx = act.getAttribute('data-hex'), nm = act.getAttribute('data-name');
       var hi = $('#f-hex'), ci = $('#f-color');

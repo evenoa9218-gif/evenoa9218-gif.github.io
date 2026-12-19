@@ -16,7 +16,7 @@
 | `cabinet.js` | 3개 캐비넷 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·라이트박스) |
 | `room-data.js` | 시드 데이터 (향수 2 · 옷장 10 + 위시 3 · 공방 예시 4) — 블로그 자동연동은 이 배열에 추가 |
 | `manifest.webmanifest` | PWA 매니페스트 (`standalone`, `#F5F0E6`, 아이콘) |
-| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v10) |
+| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v11) |
 | `assets/` | WebP 플레이트 6장(가로 1344×756) + 세로 9:16 플레이트 6장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
 | `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 · 발레복 위시 사진 3장 |
 
@@ -29,6 +29,13 @@
 - 입구(살롱)의 「솔의 방 — 프라이빗 아틀리에」와 3연 아치 아카이브의 「솔의 방 — 전체 아카이브」는 플레이트 이미지에서 걷어내고 `.salon-subtitle` · `.archive-subtitle` HTML 텍스트로 얹었습니다. 두 오버레이는 같은 명조 스타일(굵기·자간·브라스 대시)을 공유합니다.
 - 웹(GitHub Pages·PWA)은 Google Fonts의 **Noto Serif KR**(입구·아카이브 문구·안내 힌트 글자만 subset 요청, 400·600)로, 피클 미니앱은 내장 명조 **Hahmlet**으로, 오프라인은 기기 명조(AppleMyungjo · Batang)로 렌더됩니다 (`--font-myeongjo`).
 - 글자를 걷어낸 플레이트 6장(`salon` · `salon-open` · `salon-portrait` · `salon-open-portrait` · `archive` · `archive-portrait`)은 `?v=2` 쿼리를 붙여 옛 이미지 캐시(HTTP 캐시 · WebView · SW)를 우회합니다. Service Worker는 이미지를 쿼리까지 포함한 전체 URL로 매칭하므로 `?v=2` 요청이 예전 무쿼리 캐시 항목을 집지 않습니다. 혹시 `?v=2` 경로를 파일 이름의 일부로 보는 WebView에서는 이미지 `error` 시 같은 파일을 쿼리 없는 경로로 한 번만 다시 불러오는 폴백이 있습니다.
+
+## 상세 화면 프렌치 살롱 리디자인 (v11)
+
+- 향수장 · 옷장 · 공방의 개별 상세 화면과 컬렉션 목록·카드·폼을 파치먼트 아이보리(`#FBF7F0` / `#F5EFE4`) · 앤틱 브라스(`#A8874D`) 이중 헤어라인 · 파우더 블루(`#8FA8BA`) 실크 매트와 뜨왈(toile) 패턴으로 통일했습니다. 뜨왈·코너 오너먼트는 CSS SVG data-URI라 새 파일이 늘지 않습니다(미니앱 80개 파일 한도 유지).
+- 상세 히어로는 세 방 모두 아치형 몰딩 프레임(Atelier Vitrine) + 브라스 테두리 + 파우더 블루 실크 매트, 구분선은 브라스 다이아몬드 플뢰롱 디바이더, 메타 정보는 2열 `Fiche` 명세표로 정리했습니다.
+- 한글 제목·라벨·인용·메모는 `--font-myeongjo`(웹 Noto Serif KR `400;500;600` 전체 unicode-range 링크 — 동적 한글까지 명조로 렌더, 미니앱은 내장 Hahmlet)를 쓰고, 라틴 소제목은 `Bodoni Moda` 이탤릭·스몰캡스로 조판했습니다.
+- 옷장 상세에는 `착용 기록`(오늘 입은 날 +1, `wear` · `lastWear`를 기존 `bc.item.<id>` 항목에 저장), 공방 상세에는 `만들고싶은것 → 진행중 → 완성` 3단계 진행 표시를 더했습니다.
 
 ## 화면 방향 (가로 / 세로)
 
