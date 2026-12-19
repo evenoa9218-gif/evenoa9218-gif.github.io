@@ -504,6 +504,9 @@
       var p = getComputedStyle(e).position;
       if (p === 'fixed' || p === 'sticky') {
         var r = e.getBoundingClientRect();
+        // 화면을 덮는 창(확인 창 바탕 같은 것)은 띠가 아니다 — 그 밑 띠를 못 보고 단추를 바닥으로 내리면,
+        // 창이 닫힌 뒤 단추가 띠의 「제출」을 덮었다(2026-12-19 점검, 선택형 실전 모드). 창이 떠 있는 동안은 자리를 그대로 둔다.
+        if (r.height >= 200 && r.top <= 2) return;
         if (r.bottom >= innerHeight - 2 && r.height < 200) h = Math.ceil(innerHeight - r.top);
         break;
       }
@@ -518,6 +521,7 @@
   function dodgeSoon() { if (!dodgeT) dodgeT = setTimeout(function () { dodgeT = 0; dodge(); }, 150); }
   addEventListener('scroll', dodgeSoon, { passive: true, capture: true });
   addEventListener('resize', dodgeSoon);
+  addEventListener('popstate', dodgeSoon);   // 폰 뒤로로 창·화면이 바뀌어도 다시 비켜 선다
   document.addEventListener('click', dodgeSoon, true);
   setTimeout(dodge, 600);
   $('.x').addEventListener('click', close);
