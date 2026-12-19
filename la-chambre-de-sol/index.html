@@ -9,8 +9,17 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/salon.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ambient-salon.webp">
+<script>
+  /* 현재 화면 방향에 맞는 입구 이미지만 즉시 프리로드 (세로 = 9:16 portrait, 가로 = 16:9 wide) */
+  (function () {
+    var tall = window.innerWidth < window.innerHeight;
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'image';
+    l.href = tall ? 'assets/salon-portrait.webp' : 'assets/salon.webp';
+    l.setAttribute('fetchpriority', 'high');
+    document.head.appendChild(l);
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -264,6 +273,14 @@
   }
   .hint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
+  /* ─────────── 세로(9:16 portrait) 레이아웃 핫스팟 보정 ─────────── */
+  html[data-layout="portrait"] .hotspot.door .hint-ring{
+    width:150px; height:150px; left:50%; top:56%; margin:-75px 0 0 -75px;
+  }
+  html[data-layout="portrait"] .hotspot.explore .hint-glow{ left:56px; right:56px; top:4px; bottom:0; }
+  html[data-layout="portrait"] .hotspot.explore .hint-line{ left:96px; right:96px; bottom:1px; }
+  html[data-layout="portrait"] .hotspot.arch{ border-radius:50% 50% 6px 6px / 17% 17% 6px 6px; }
+
   #probe{ position:fixed; left:0; top:0; width:0; height:0; visibility:hidden; pointer-events:none;
     padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px); }
 </style>
@@ -279,9 +296,9 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" src="assets/salon.webp" width="1344" height="756" draggable="false" fetchpriority="high"
+      <img class="plate" data-wide="assets/salon.webp" data-tall="assets/salon-portrait.webp" width="1344" height="756" draggable="false" fetchpriority="high"
            alt="파리지앵 살롱 입구 — 크림빛 프렌치 도어, 문고리에 걸린 Sol's Room 쿠션 백, 블루 소파와 극세사 담요, 플로럴 뜨왈 램프">
-      <img id="salonOpen" class="plate plate-open" data-src="assets/salon-open.webp" width="1344" height="756" draggable="false"
+      <img id="salonOpen" class="plate plate-open" data-wide="assets/salon-open.webp" data-tall="assets/salon-open-portrait.webp" width="1344" height="756" draggable="false"
            alt="" aria-hidden="true">
       <button class="hotspot door" data-action="enter-door" aria-label="문을 열고 전체 아카이브로 들어가기">
         <span class="hint-ring" aria-hidden="true"></span>
@@ -300,7 +317,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-src="assets/archive.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/archive.webp" data-tall="assets/archive-portrait.webp" width="1344" height="756" draggable="false"
            alt="3연 아치 아카이브 — 왼쪽 Le Cabinet 향수장, 가운데 L'Armoire 발레복 옷장, 오른쪽 L'Atelier 미싱 공방">
       <button class="hotspot arch arch-left" data-action="open-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet 열기">
         <span class="arch-glow" aria-hidden="true"></span>
@@ -321,7 +338,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-src="assets/perfume.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/perfume.webp" data-tall="assets/perfume-portrait.webp" width="1344" height="756" draggable="false"
            alt="Le Cabinet — 24칸 돔형 아치와 양옆 선반이 있는 빈 앤틱 향수 진열장">
     </div>
   </div>
@@ -333,7 +350,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-src="assets/armoire.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/armoire.webp" data-tall="assets/armoire-portrait.webp" width="1344" height="756" draggable="false"
            alt="L'Armoire — 활짝 열린 앤틱 옷장에 걸린 파스텔 발레복과 발레 슈즈">
     </div>
   </div>
@@ -345,7 +362,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-src="assets/atelier.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/atelier.webp" data-tall="assets/atelier-portrait.webp" width="1344" height="756" draggable="false"
            alt="L'Atelier — 원단과 리본, 미싱 도구, 작업 상자가 담긴 공방 캐비닛">
     </div>
   </div>
@@ -416,47 +433,98 @@
 
 <script src="room-data.js"></script>
 <script>
-/* 캐비넷 핫스팟 좌표 & 세로 화면(portrait) 전용 프레이밍 (plate 1344×756 기준 design px) */
+/* 캐비넷 핫스팟 좌표 — 가로(wide, 1344×756) / 세로(tall, 756×1344) 두 레이아웃 (design px) */
 window.SOL_GEO = {
   salon: {
-    portrait: { x: 556, rs: 0.76 }
+    wide: {
+      door:    { x: 158, y: 86,  w: 352, h: 620 },
+      explore: { x: 500, y: 648, w: 344, h: 108 }
+    },
+    tall: {
+      door:    { x: 0,   y: 480, w: 238, h: 625 },
+      explore: { x: 150, y: 1290, w: 456, h: 54 }
+    }
   },
   archive: {
-    portrait: { x: 672, rs: 1.0 }
+    wide: {
+      arches: [
+        { x: 274, y: 288, w: 256, h: 427 },
+        { x: 538, y: 288, w: 266, h: 427 },
+        { x: 812, y: 288, w: 264, h: 427 }
+      ]
+    },
+    tall: {
+      arches: [
+        { x: 70,  y: 600, w: 184, h: 338 },
+        { x: 281, y: 601, w: 186, h: 336 },
+        { x: 496, y: 601, w: 172, h: 336 }
+      ]
+    }
   },
   perfume: {
-    /* 24 domed (arched) niches — interior openings measured on perfume.webp (1344×756) */
-    grid: { x: 497, y: 266, w: 348, h: 258, cols: 6, rows: 4 },
-    nicheX: [497, 556, 615, 674, 733, 793],
-    nicheW: [54, 53, 54, 53, 53, 52],
-    nicheY: [266, 333, 400, 467],
-    nicheH: [59, 59, 59, 58],
-    /* left shelf (시향) & right shelf (위시): 6 rectangular compartments each, [top, bottom] */
-    sideL: { x: 340, y: 269, w: 112, h: 419, rows: [[269, 327], [333, 395], [402, 463], [470, 530], [538, 604], [613, 687]] },
-    sideR: { x: 875, y: 269, w: 128, h: 419, rows: [[269, 327], [333, 396], [401, 464], [469, 532], [538, 609], [614, 687]] },
-    portrait: { x: 672, rs: 1.0 },
+    wide: {
+      /* 24 domed (arched) niches — interior openings measured on perfume.webp (1344×756) */
+      grid: { x: 497, y: 266, w: 348, h: 258, cols: 6, rows: 4 },
+      nicheX: [497, 556, 615, 674, 733, 793],
+      nicheW: [54, 53, 54, 53, 53, 52],
+      nicheY: [266, 333, 400, 467],
+      nicheH: [59, 59, 59, 58],
+      /* left shelf (시향) & right shelf (위시): 6 rectangular compartments each, [top, bottom] */
+      sideL: { x: 340, y: 269, w: 112, h: 419, rows: [[269, 327], [333, 395], [402, 463], [470, 530], [538, 604], [613, 687]] },
+      sideR: { x: 875, y: 269, w: 128, h: 419, rows: [[269, 327], [333, 396], [401, 464], [469, 532], [538, 609], [614, 687]] }
+    },
+    tall: {
+      /* measured on perfume-portrait.webp (756×1344): 6×4 arched niches + 6-row side towers */
+      grid: { x: 240, y: 690, w: 276, h: 274, cols: 6, rows: 4 },
+      nicheX: [240, 287, 334, 380, 428, 474],
+      nicheW: [42, 42, 42, 42, 41, 42],
+      nicheY: [690, 762, 833, 905],
+      nicheH: [62, 61, 61, 60],
+      sideL: { x: 122, y: 693, w: 82, h: 434, rows: [[693, 754], [761, 827], [834, 900], [906, 970], [979, 1047], [1058, 1126]] },
+      sideR: { x: 553, y: 692, w: 82, h: 442, rows: [[692, 755], [760, 828], [833, 900], [906, 973], [978, 1051], [1059, 1133]] }
+    },
     focus: { x: 672, y: 400, scale: 0.74 }
   },
   armoire: {
-    zones: [
-      { cat: '레오타드', rect: { x: 561, y: 346, w: 142, h: 192 }, label: '걸린 레오타드 보기' },
-      { cat: '스커트', rect: { x: 703, y: 346, w: 100, h: 228 }, label: '걸린 스커트 보기' },
-      { cat: '니트·워머', rect: { x: 561, y: 550, w: 234, h: 68 }, label: '선반의 니트·워머 보기' },
-      { cat: '슈즈', rect: { x: 561, y: 625, w: 234, h: 52 }, label: '슈즈 보기' }
-    ],
-    portrait: { x: 672, rs: 1.0 },
+    wide: {
+      zones: [
+        { cat: '레오타드', rect: { x: 561, y: 346, w: 142, h: 192 }, label: '걸린 레오타드 보기' },
+        { cat: '스커트', rect: { x: 703, y: 346, w: 100, h: 228 }, label: '걸린 스커트 보기' },
+        { cat: '니트·워머', rect: { x: 561, y: 550, w: 234, h: 68 }, label: '선반의 니트·워머 보기' },
+        { cat: '슈즈', rect: { x: 561, y: 625, w: 234, h: 52 }, label: '슈즈 보기' }
+      ]
+    },
+    tall: {
+      zones: [
+        { cat: '레오타드', rect: { x: 236, y: 735, w: 160, h: 243 }, label: '걸린 레오타드 보기' },
+        { cat: '스커트', rect: { x: 400, y: 748, w: 128, h: 238 }, label: '걸린 스커트 보기' },
+        { cat: '니트·워머', rect: { x: 232, y: 995, w: 306, h: 50 }, label: '선반의 니트·워머 보기' },
+        { cat: '슈즈', rect: { x: 232, y: 1082, w: 306, h: 52 }, label: '슈즈 보기' }
+      ]
+    },
     focus: { x: 672, y: 470, scale: 0.86 }
   },
   atelier: {
-    zones: [
-      { cat: '북커버', rect: { x: 545, y: 288, w: 120, h: 76 }, label: '북커버 보기' },
-      { cat: '파우치', rect: { x: 678, y: 288, w: 127, h: 76 }, label: '파우치 보기' },
-      { cat: '패브릭소품', rect: { x: 545, y: 378, w: 120, h: 80 }, label: '패브릭 소품 보기' },
-      { cat: '기타', rect: { x: 678, y: 378, w: 127, h: 80 }, label: '실타래·부자재 보기' },
-      { cat: '전체', rect: { x: 545, y: 470, w: 120, h: 86 }, label: '원단 바구니 보기' },
-      { cat: '전체', rect: { x: 678, y: 470, w: 127, h: 86 }, label: '보관 상자 보기' }
-    ],
-    portrait: { x: 675, rs: 1.0 },
+    wide: {
+      zones: [
+        { cat: '북커버', rect: { x: 545, y: 288, w: 120, h: 76 }, label: '북커버 보기' },
+        { cat: '파우치', rect: { x: 678, y: 288, w: 127, h: 76 }, label: '파우치 보기' },
+        { cat: '패브릭소품', rect: { x: 545, y: 378, w: 120, h: 80 }, label: '패브릭 소품 보기' },
+        { cat: '기타', rect: { x: 678, y: 378, w: 127, h: 80 }, label: '실타래·부자재 보기' },
+        { cat: '전체', rect: { x: 545, y: 470, w: 120, h: 86 }, label: '원단 바구니 보기' },
+        { cat: '전체', rect: { x: 678, y: 470, w: 127, h: 86 }, label: '보관 상자 보기' }
+      ]
+    },
+    tall: {
+      zones: [
+        { cat: '북커버', rect: { x: 202, y: 552, w: 160, h: 128 }, label: '북커버 보기' },
+        { cat: '파우치', rect: { x: 406, y: 550, w: 158, h: 130 }, label: '파우치 보기' },
+        { cat: '패브릭소품', rect: { x: 202, y: 688, w: 160, h: 130 }, label: '패브릭 소품 보기' },
+        { cat: '기타', rect: { x: 406, y: 688, w: 158, h: 132 }, label: '실타래·부자재 보기' },
+        { cat: '전체', rect: { x: 202, y: 824, w: 160, h: 124 }, label: '원단 바구니 보기' },
+        { cat: '전체', rect: { x: 406, y: 826, w: 158, h: 124 }, label: '보관 상자 보기' }
+      ]
+    },
     focus: { x: 675, y: 425, scale: 0.75 }
   }
 };
@@ -467,7 +535,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   'use strict';
 
   /* ────────────────────────── 상수 & 유틸 ────────────────────────── */
-  const IMG_W = 1344, IMG_H = 756;
+  /* 두 방향의 판(plate) 크기 — 가로 16:9(1344×756) ↔ 세로 9:16(756×1344). LAY는 현재 레이아웃. */
+  const WIDE_W = 1344, WIDE_H = 756;
+  const TALL_W = 756, TALL_H = 1344;
+  const LAY = { w: WIDE_W, h: WIDE_H, tall: false };
   const MAX_ZOOM = 5;                  // 100% ~ 500%
   const ROOM_KEYS = ['salon', 'archive', 'cabinet', 'armoire', 'atelier'];
   const CAB_KEYS = ['cabinet', 'armoire', 'atelier'];
@@ -506,8 +577,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
       const safe = readSafe();
+      const tall = isPortraitLayout();
       const narrow = vw < 700;
-      const padX = narrow ? 10 : 26;
+      const padX = tall ? 0 : (narrow ? 10 : 26);
       const topRes = 66 + safe.top;
       const botRes = 84 + safe.bottom;
       const availW = Math.max(120, vw - padX * 2);
@@ -515,12 +587,12 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       this.vw = vw; this.vh = vh;
       this.topRes = topRes; this.botRes = botRes;
       this.availW = availW; this.availH = availH;
-      this.fit = Math.min(availW / IMG_W, availH / IMG_H);
+      this.fit = Math.min(availW / LAY.w, availH / LAY.h);
       this.maxScale = Math.max(this.fit * MAX_ZOOM, 3.6);
     }
     clamp(s, tx, ty) {
       const vw = this.vw, vh = this.vh;
-      const W = IMG_W * s, H = IMG_H * s;
+      const W = LAY.w * s, H = LAY.h * s;
       if (W <= vw) tx = (vw - W) / 2;
       else tx = clamp(tx, vw - W, 0);
       if (H <= vh) ty = this.topRes + (this.availH - H) / 2;
@@ -529,7 +601,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     }
     fitCam() {
       const s = this.fit;
-      const W = IMG_W * s, H = IMG_H * s;
+      const W = LAY.w * s, H = LAY.h * s;
       return this.clamp(s, (this.vw - W) / 2, this.topRes + (this.availH - H) / 2);
     }
     snapTo(cam) {
@@ -1033,28 +1105,70 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     if (sc) sc.cam.reset(9);
   }
 
-  /* ────────────────────────── Portrait framing · lazy plates · room hints ────────────────────────── */
+  /* ────────────────────────── Portrait framing · layout switch · lazy plates · room hints ────────────────────────── */
   function isPortraitLayout() {
     return window.innerWidth < window.innerHeight;
   }
-  /* Each room's resting camera: on a tall phone screen, cover-fit the plate and centre on the
-     key furniture/arch/door (letterbox blended with cream wall + marble tones); otherwise classic fit. */
+  /* Each room's resting camera: the active plate (wide 16:9 or tall 9:16) fits the area between
+     the top chrome and the bottom navigation bar; on a tall phone the 9:16 plate fills the width. */
   function defaultCamFor(key) {
     const sc = scenes[key];
     if (!sc) return { s: 1, tx: 0, ty: 0 };
-    const cam = sc.cam;
-    const G = window.SOL_GEO && window.SOL_GEO[key];
-    if (isPortraitLayout() && G && G.portrait) {
-      const cover = Math.max(cam.vw / IMG_W, cam.availH / IMG_H);
-      const rs = Number(G.portrait.rs) || 1;
-      const s = clamp(cover * rs, cam.fit, cam.maxScale);
-      const cx = Number(G.portrait.x) || IMG_W / 2;
-      const cy = Number(G.portrait.y) || IMG_H / 2;
-      const tx = cam.vw / 2 - cx * s;
-      const ty = cam.topRes + cam.availH / 2 - cy * s;
-      return cam.clamp(s, tx, ty);
+    return sc.cam.fitCam();
+  }
+  function plateSrcFor(img) {
+    return LAY.tall ? img.dataset.tall : img.dataset.wide;
+  }
+  function setRect(el, r) {
+    if (!el || !r) return;
+    el.style.left = r.x + 'px'; el.style.top = r.y + 'px';
+    el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
+  }
+  /* Place the entrance door / Explore pill / 3 arch hotspots for the active orientation. */
+  function applyStaticHotspots() {
+    const S = window.SOL_GEO || {};
+    const mode = LAY.tall ? 'tall' : 'wide';
+    const salonG = S.salon && S.salon[mode];
+    const archiveG = S.archive && S.archive[mode];
+    if (salonG) {
+      setRect($('.scene[data-room="salon"] .hotspot.door'), salonG.door);
+      setRect($('.scene[data-room="salon"] .hotspot.explore'), salonG.explore);
     }
-    return cam.fitCam();
+    if (archiveG && archiveG.arches) {
+      const els = [
+        $('.hotspot.arch.arch-left'),
+        $('.hotspot.arch.arch-mid'),
+        $('.hotspot.arch.arch-right')
+      ];
+      archiveG.arches.forEach((r, i) => setRect(els[i], r));
+    }
+  }
+  /* Switch between the wide (16:9) and portrait (9:16) worlds: plate size, image sources,
+     hotspot coordinates and cabinet hotspots. Returns true when the layout actually changed. */
+  function applyLayout(force = false) {
+    const tall = isPortraitLayout();
+    if (!force && tall === LAY.tall) return false;
+    LAY.tall = tall;
+    LAY.w = tall ? TALL_W : WIDE_W;
+    LAY.h = tall ? TALL_H : WIDE_H;
+    document.documentElement.setAttribute('data-layout', tall ? 'portrait' : 'wide');
+    ROOM_KEYS.forEach((key) => {
+      const sc = scenes[key];
+      if (!sc) return;
+      const world = $('.world', sc.el);
+      if (world) { world.style.width = LAY.w + 'px'; world.style.height = LAY.h + 'px'; }
+      $$('img.plate', sc.el).forEach((img) => {
+        img.setAttribute('width', LAY.w); img.setAttribute('height', LAY.h);
+        const want = plateSrcFor(img);
+        if (!want) return;
+        if (sc._assetsReady || img.getAttribute('src')) {
+          if (img.getAttribute('src') !== want) img.src = want;
+        }
+      });
+    });
+    applyStaticHotspots();
+    if (window.__solCabinet && window.__solCabinet.applyLayout) window.__solCabinet.applyLayout();
+    return true;
   }
   /* Load a scene's plate/ambient on demand (returns the same promise for repeat calls). */
   function loadSceneAssets(key) {
@@ -1068,9 +1182,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       amb.style.backgroundImage = "url('" + amb.dataset.bg + "')";
       amb.removeAttribute('data-bg');
     }
-    $$('img[data-src]', sc.el).forEach((img) => {
-      const src = img.dataset.src;
-      img.removeAttribute('data-src');
+    $$('img.plate', sc.el).forEach((img) => {
+      const src = plateSrcFor(img);
+      if (!src) return;
+      if (img.getAttribute('src') === src && img.complete && img.naturalWidth) return;
       jobs.push(new Promise((res) => {
         let done = false;
         const fin = () => { if (done) return; done = true; res(); };
@@ -1340,11 +1455,13 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     if (rszRaf) cancelAnimationFrame(rszRaf);
     rszRaf = requestAnimationFrame(() => {
       rszRaf = 0;
+      const changed = applyLayout(false);
       ROOM_KEYS.forEach((key) => {
         const sc = scenes[key];
         sc.cam.measure();
         sc.cam.snapTo(defaultCamFor(key));
       });
+      if (changed && isCab(room)) focusCabinetView(room);
       lastPct = -1;
       updateZoomLabel(true);
     });
@@ -1362,7 +1479,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     if (saved && ROOM_KEYS.indexOf(saved) !== -1) startRoom = saved;
   } catch (e) {}
 
+  applyLayout(true);
   ROOM_KEYS.forEach((key) => scenes[key].cam.snapTo(defaultCamFor(key)));
+  loadSceneAssets('salon');
 
   room = startRoom;
   activate(room);
@@ -1380,14 +1499,25 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     get busy() { return busy; },
     get zoom() { return scenes[room].cam.cur.s / scenes[room].cam.fit; },
     get goalZoom() { return scenes[room].cam.goal.s / scenes[room].cam.fit; },
+    get layout() { return LAY.tall ? 'portrait' : 'wide'; },
+    get lay() { return { w: LAY.w, h: LAY.h, fit: scenes[room].cam.fit }; },
     goTo
   };
 })();
 </script>
 <script src="cabinet.js"></script>
 <script>
-  /* PWA: lightweight Service Worker (http/https only — skipped inside the Pickle mini-app) */
+  /* PWA: lightweight Service Worker (http/https only — skipped inside the Pickle mini-app).
+     If a new worker takes over mid-load (an older cache served stale JS/CSS), reload once
+     so the fresh scripts run together with the fresh HTML. */
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    var solHadSW = !!navigator.serviceWorker.controller;
+    var solReloadedForSW = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!solHadSW || solReloadedForSW) return;
+      solReloadedForSW = true;
+      location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     });

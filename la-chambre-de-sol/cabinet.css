@@ -719,6 +719,8 @@ button.sol-card{ appearance:none; -webkit-appearance:none; }
 .scene .ambient{ opacity:.22; }
 .viewport{ background:transparent; }
 .plate{ border-radius:6px; }
-@media (orientation: portrait) and (max-width: 899px){
-  .plate{ border-radius:0; box-shadow:0 18px 44px rgba(58,44,24,.20), 0 4px 12px rgba(58,44,24,.10); }
-}
+/* ─────────── portrait (9:16) hotspot & bottle tweaks ─────────── */
+html[data-layout="portrait"] .hotspot.pf-niche{ border-radius:50% 50% 5px 5px / 34% 34% 5px 5px; }
+html[data-layout="portrait"] .pf-bottle img,
+html[data-layout="portrait"] .pf-bottle svg{ max-height:84%; max-width:80%; }
+html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgba(58,44,24,.16), 0 3px 10px rgba(58,44,24,.08); }

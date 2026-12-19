@@ -14,6 +14,19 @@
   var DATA = window.SOL_ROOM_DATA || { perfumes: [], gallery: {}, balletItems: [], balletWishes: [], atelierItems: [] };
   var GEO = window.SOL_GEO || {};
 
+  /* 듀얼 레이아웃: 가로(wide, 16:9) ↔ 세로(tall, 9:16). data-layout 속성은 index.html이 관리. */
+  function layoutMode() {
+    return document.documentElement.getAttribute('data-layout') === 'portrait' ? 'tall' : 'wide';
+  }
+  function pfGeo() {
+    var P = GEO.perfume || {};
+    return P[layoutMode()] || P;
+  }
+  function zoneGeo(room) {
+    var Z = GEO[room] || {};
+    return (Z[layoutMode()] || Z).zones || [];
+  }
+
   /* ────────────────────────── helpers ────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -543,13 +556,21 @@
     world.appendChild(b);
     return b;
   }
-  function buildHotspots() {
+  function buildHotspots(rebuild) {
     var world = $('.scene[data-room="cabinet"] .world');
     if (!world) return;
-    if (typeof document.querySelector('.scene[data-room="cabinet"] .hotspot.pf-niche') !== 'undefined' && world.querySelector('.hotspot.pf-niche')) return; // already built
+    if (rebuild) {
+      ['cabinet', 'armoire', 'atelier'].forEach(function (k) {
+        var w = $('.scene[data-room="' + k + '"] .world');
+        if (!w) return;
+        $$('.hotspot.cab', w).forEach(function (h) { h.parentNode.removeChild(h); });
+      });
+      var oldDisp = $('#pfDisplay');
+      if (oldDisp && oldDisp.parentNode) oldDisp.parentNode.removeChild(oldDisp);
+    } else if (world.querySelector('.hotspot.pf-niche')) return; // already built
 
     // perfume · 24 domed niches (소장) + left shelf (시향) + right shelf (위시)
-    var G = GEO.perfume;
+    var G = pfGeo();
     if (G && G.nicheX) {
       var disp = document.createElement('div');
       disp.id = 'pfDisplay'; disp.className = 'pf-display'; disp.setAttribute('aria-hidden', 'true');
@@ -571,24 +592,25 @@
     });
 
     // armoire zones
-    ((GEO.armoire && GEO.armoire.zones) || []).forEach(function (z) {
+    zoneGeo('armoire').forEach(function (z) {
       addHotspot('armoire', 'ar-zone', z.rect, { action: 'ar-zone', cat: z.cat, zone: z.key || '' }, z.label || (z.cat + ' 보기'));
     });
 
     // atelier zones
-    ((GEO.atelier && GEO.atelier.zones) || []).forEach(function (z) {
+    zoneGeo('atelier').forEach(function (z) {
       addHotspot('atelier', 'at-zone', z.rect, { action: 'at-zone', cat: z.cat }, z.label || (z.cat + ' 보기'));
     });
   }
   function pfSlotRect(slot) {
-    var G = GEO.perfume; if (!G || !G.nicheX) return null;
+    var G = pfGeo(); if (!G || !G.nicheX) return null;
     var n = Number(slot);
     if (!(n >= 0 && n < 24)) return null;
     var c = n % 6, r = Math.floor(n / 6);
     return { x: G.nicheX[c], y: G.nicheY[r], w: G.nicheW[c], h: G.nicheH[r] };
   }
   function pfShelfRect(side, idx) {
-    var sh = GEO.perfume && (side === 'L' ? GEO.perfume.sideL : GEO.perfume.sideR);
+    var G = pfGeo();
+    var sh = G && (side === 'L' ? G.sideL : G.sideR);
     if (!sh || !sh.rows || !sh.rows[idx]) return null;
     var a = sh.rows[idx];
     return { x: sh.x, y: a[0], w: sh.w, h: a[1] - a[0] + 1 };
@@ -642,7 +664,8 @@
   }
   function renderPerfumeDisplay() {
     var layer = $('#pfDisplay'); if (!layer) return;
-    if (!GEO.perfume || !GEO.perfume.nicheX) return;
+    var G = pfGeo();
+    if (!G || !G.nicheX) return;
     var loaded = pfDisplayLoaded();
     var placed = pfAssign();
     var html = '';
@@ -661,7 +684,8 @@
     if (loaded) pfHydrateDisplay();
   }
   function refreshPerfumeMarks() {
-    if (!GEO.perfume || !GEO.perfume.nicheX) return;
+    var G = pfGeo();
+    if (!G || !G.nicheX) return;
     var placed = pfAssign();
     renderPerfumeDisplay();
     $$('.hotspot.pf-niche').forEach(function (b) {
@@ -2296,6 +2320,7 @@
     window.__solCabinet = {
       handleHotspot: handleHotspot,
       onRoomChange: onRoomChange,
+      applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); },
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); }
     };
   }

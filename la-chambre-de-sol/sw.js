@@ -1,19 +1,19 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v5)
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v6)
    - install: only the tiny core shell is precached (fast first load, no network contention)
-   - runtime: static assets are cached on first fetch (cache-first + quiet background refresh)
-   - HTML navigations: network-first, cached shell when offline.
+   - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
+   - images: cache-first + quiet background refresh
+   - activate: drops every older cache of this app at once (old versions never stick on the home screen)
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v5';
+const CACHE = PREFIX + 'v6';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './assets/salon.webp'
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', (event) => {
@@ -51,23 +51,34 @@ self.addEventListener('fetch', (event) => {
   const scopePath = new URL('./', self.location.href).pathname;
   if (url.pathname.indexOf(scopePath) !== 0) return;
 
-  // HTML navigations: network first (fresh content when online), cached shell offline.
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1) {
+  const accept = req.headers.get('accept') || '';
+  const isHTML = req.mode === 'navigate' || accept.indexOf('text/html') !== -1;
+  const ext = (url.pathname.split('.').pop() || '').toLowerCase();
+  const isCode = isHTML || ext === 'js' || ext === 'css' || ext === 'webmanifest' || ext === 'json';
+
+  // HTML navigations + scripts/styles/manifest: network first (fresh content when online),
+  // cached copy only when offline. The fresh copy is written back to the cache.
+  if (isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+            const putKey = isHTML ? './index.html' : req;
+            caches.open(CACHE).then((cache) => cache.put(putKey, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => {
+          if (r) return r;
+          if (isHTML) return caches.match('./index.html').then((h) => h || caches.match('./'));
+          return undefined;
+        }))
     );
     return;
   }
 
-  // Static plates, scripts, styles, item images: cache first, refresh quietly in the background.
+  // Static plates (wide/portrait), item images, icons: cache first, refresh quietly in the background.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req)
