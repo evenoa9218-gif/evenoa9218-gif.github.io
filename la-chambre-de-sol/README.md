@@ -16,7 +16,7 @@
 | `cabinet.js` | 3개 캐비넷 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·라이트박스) |
 | `room-data.js` | 시드 데이터 (향수 2 · 옷장 10 + 위시 3 · 공방 예시 4) — 블로그 자동연동은 이 배열에 추가 |
 | `manifest.webmanifest` | PWA 매니페스트 (`standalone`, `#F5F0E6`, 아이콘) |
-| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v7) |
+| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v8) |
 | `assets/` | WebP 플레이트 6장(가로 1344×756) + 세로 9:16 플레이트 6장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
 | `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 · 발레복 위시 사진 3장 |
 

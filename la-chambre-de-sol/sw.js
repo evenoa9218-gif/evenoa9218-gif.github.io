@@ -1,4 +1,4 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v7)
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v8)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh
@@ -6,7 +6,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v7';
+const CACHE = PREFIX + 'v8';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
@@ -79,9 +79,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static plates (wide/portrait), item images, icons: cache first, refresh quietly in the background.
+  // The server fetch revalidates (`no-cache`) so a freshly deployed plate is never shadowed by
+  // a still-fresh HTTP-cache copy from before the Service Worker upgrade.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(req)
+      const network = fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
