@@ -28,7 +28,7 @@
 
 - 입구(살롱)의 「솔의 방 — 프라이빗 아틀리에」와 3연 아치 아카이브의 「솔의 방 — 전체 아카이브」는 플레이트 이미지에서 걷어내고 `.salon-subtitle` · `.archive-subtitle` HTML 텍스트로 얹었습니다. 두 오버레이는 같은 명조 스타일(굵기·자간·브라스 대시)을 공유합니다.
 - 웹(GitHub Pages·PWA)은 Google Fonts의 **Noto Serif KR**(입구·아카이브 문구·안내 힌트 글자만 subset 요청, 400·600)로, 피클 미니앱은 내장 명조 **Hahmlet**으로, 오프라인은 기기 명조(AppleMyungjo · Batang)로 렌더됩니다 (`--font-myeongjo`).
-- 글자를 걷어낸 플레이트 6장(`salon` · `salon-open` · `salon-portrait` · `salon-open-portrait` · `archive` · `archive-portrait`)은 `?v=2` 쿼리를 붙여 옛 이미지 캐시(HTTP 캐시 · WebView · SW)를 우회합니다. Service Worker는 이미지를 쿼리까지 포함한 전체 URL로 매칭하므로 `?v=2` 요청이 예전 무쿼리 캐시 항목을 집지 않습니다.
+- 글자를 걷어낸 플레이트 6장(`salon` · `salon-open` · `salon-portrait` · `salon-open-portrait` · `archive` · `archive-portrait`)은 `?v=2` 쿼리를 붙여 옛 이미지 캐시(HTTP 캐시 · WebView · SW)를 우회합니다. Service Worker는 이미지를 쿼리까지 포함한 전체 URL로 매칭하므로 `?v=2` 요청이 예전 무쿼리 캐시 항목을 집지 않습니다. 혹시 `?v=2` 경로를 파일 이름의 일부로 보는 WebView에서는 이미지 `error` 시 같은 파일을 쿼리 없는 경로로 한 번만 다시 불러오는 폴백이 있습니다.
 
 ## 화면 방향 (가로 / 세로)
 

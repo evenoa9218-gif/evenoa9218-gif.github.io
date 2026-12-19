@@ -616,6 +616,16 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   const isCab = (k) => CAB_KEYS.indexOf(k) !== -1;
   const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* 캐시 무효화용 `…webp?v=2` 경로를 정적 호스트가 파일 이름의 일부로 읽어 실패하는 환경(일부 번들 WebView)에서는
+     같은 판을 쿼리 없는 경로로 한 번만 다시 불러옵니다. (반드시 필요할 때만 동작) */
+  document.addEventListener('error', function (e) {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.classList || !img.classList.contains('plate')) return;
+    const src = img.getAttribute('src') || '';
+    if (src.indexOf('?') === -1) return;
+    img.setAttribute('src', src.split('?')[0]);
+  }, true);
+
   const probe = $('#probe');
   function readSafe() {
     const cs = getComputedStyle(probe);
