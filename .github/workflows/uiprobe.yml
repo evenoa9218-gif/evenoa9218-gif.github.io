@@ -60,8 +60,9 @@ jobs:
           ls
       - name: 점검
         run: |
-          if [ "$SELF" = evenoa9218-gif.github.io ]; then cp self/tools/uiprobe/* probe/; else cp hubtools/tools/uiprobe/* probe/; fi
-          cd probe && node uiprobe.js --site ../site --pk pk --out ../uiprobe.md
+          # 허브는 다섯 앱 전부를 잰다. 앱 PR 은 제 화면만 잰다 — 다른 앱 main 의 일로 막히지 않게(전부는 허브 밤 점검이 본다).
+          if [ "$SELF" = evenoa9218-gif.github.io ]; then cp self/tools/uiprobe/* probe/; ONLY=; else cp hubtools/tools/uiprobe/* probe/; ONLY="--only $SELF"; fi
+          cd probe && node uiprobe.js --site ../site --pk pk --out ../uiprobe.md $ONLY
       - name: 결과 요약
         if: always()
         run: test -f uiprobe.md && cat uiprobe.md >> "$GITHUB_STEP_SUMMARY" || true
