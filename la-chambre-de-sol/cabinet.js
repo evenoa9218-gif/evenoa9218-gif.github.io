@@ -126,7 +126,7 @@
   /* ────────────────────────── constants / state ────────────────────────── */
   var CATS = ['레오타드', '상의워머', '스커트', '팬츠', '레그워머', '슈즈'];
   var AR_FILTERS = ['전체', '레오타드', '스커트', '니트·워머', '슈즈', '팬츠'];
-  var AT_CATS = ['북커버', '파우치', '패브릭소품', '기타'];
+  var AT_CATS = ['북커버', '노트북파우치', '강아지옷', '휴지케이스', '기타'];
   var AT_STATUS = ['완성', '진행중', '만들고싶은것'];
   var SWATCHES = [
     { name: '로즈핑크', hex: '#E39AB2' }, { name: '블러쉬', hex: '#F0C6D4' },
@@ -326,34 +326,66 @@
       '<path d="M28 46 C30 40 35 37 42 36" fill="none" stroke="#fff" stroke-width="2" opacity=".35" stroke-linecap="round"/>' +
       '</svg>';
   }
+  /* 예전 카테고리('파우치'·'패브릭소품')로 저장된 항목도 새 5종 아이콘으로 폴백 */
+  function atCatKey(cat) {
+    if (AT_CATS.indexOf(cat) >= 0) return cat;
+    if (cat === '파우치') return '노트북파우치';
+    return '기타';
+  }
   function atelierSvg(cat) {
     var b = '#9FB3C0', d = '#7b93a3', c = '#F5F0E6', g = '#A8874D';
+    cat = atCatKey(cat);
     if (cat === '북커버') {
       return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-        '<rect x="20" y="11" width="44" height="58" rx="4" fill="' + c + '" stroke="' + g + '" stroke-width="1.5"/>' +
-        '<rect x="20" y="11" width="9" height="58" rx="4" fill="' + b + '" opacity=".72"/>' +
-        '<rect x="34" y="20" width="23" height="12" rx="2" fill="' + b + '" opacity=".5"/>' +
-        '<path d="M34 40h20M34 46h15" stroke="' + g + '" stroke-width="1.3" opacity=".65" stroke-linecap="round"/>' +
-        '<path d="M52 14v22l3.5-2.6L59 36V14z" fill="' + b + '" opacity=".85"/></svg>';
+        '<rect x="25" y="14" width="41" height="55" rx="3" fill="' + c + '" stroke="' + g + '" stroke-width="1.3"/>' +
+        '<rect x="19" y="10" width="44" height="59" rx="4" fill="' + b + '" opacity=".78" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M28 10v59" stroke="' + g + '" stroke-width="1.2" opacity=".7"/>' +
+        '<rect x="19" y="10" width="10" height="59" rx="4" fill="' + d + '" opacity=".34"/>' +
+        '<path d="M19 18h10M19 61h10" stroke="' + g + '" stroke-width="1.2" opacity=".85"/>' +
+        '<rect x="35" y="18" width="21" height="16" rx="2" fill="' + c + '" stroke="' + g + '" stroke-width="1.1"/>' +
+        '<circle cx="45.5" cy="26" r="2" fill="' + b + '" opacity=".85"/>' +
+        '<path d="M45.5 21.5v2M45.5 28.5v2M41 26h2M48 26h2" stroke="' + g + '" stroke-width=".9" opacity=".7" stroke-linecap="round"/>' +
+        '<path d="M35 42h21M35 47h14M35 52h18" stroke="' + g + '" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>' +
+        '<path d="M51 12v22l3.4-2.5L58 34V12z" fill="' + c + '" stroke="' + g + '" stroke-width=".8"/>' +
+        '<path d="M50 69v6l3-2.2 3 2.2v-6z" fill="' + g + '" opacity=".75"/></svg>';
     }
-    if (cat === '파우치') {
+    if (cat === '노트북파우치') {
       return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-        '<path d="M14 34 C14 26 22 20 40 20 C58 20 66 26 66 34 L68 58 C68 66 60 68 52 68 L28 68 C20 68 12 66 12 58 Z" fill="' + b + '" opacity=".62" stroke="' + g + '" stroke-width="1.5"/>' +
-        '<path d="M16 34h48" stroke="' + g + '" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>' +
-        '<circle cx="52" cy="34" r="2.4" fill="' + g + '"/>' +
-        '<path d="M22 48 L58 60M58 48 L22 60" stroke="' + c + '" stroke-width="1" opacity=".55" stroke-dasharray="2 3"/></svg>';
+        '<rect x="7" y="21" width="66" height="42" rx="8" fill="' + b + '" opacity=".72" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<rect x="11" y="25" width="58" height="34" rx="6" fill="none" stroke="' + c + '" stroke-width="1.1" opacity=".75"/>' +
+        '<path d="M12 41L30 26M17 57L45 32M28 61L56 36M40 61L68 38M53 61L68 48" stroke="' + c + '" stroke-width="1" opacity=".5" stroke-linecap="round"/>' +
+        '<path d="M68 41L50 26M63 57L35 32M52 61L24 36M40 61L12 38M27 61L12 48" stroke="' + c + '" stroke-width="1" opacity=".5" stroke-linecap="round"/>' +
+        '<path d="M12 32h56" stroke="' + g + '" stroke-width="1.6" stroke-dasharray="1.6 2.2"/>' +
+        '<circle cx="62" cy="32" r="2.6" fill="' + g + '"/>' +
+        '<path d="M64 34l5 4" stroke="' + g + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<rect x="15" y="37" width="11" height="5" rx="1.2" fill="' + c + '" stroke="' + g + '" stroke-width=".9"/>' +
+        '</svg>';
     }
-    if (cat === '패브릭소품') {
+    if (cat === '강아지옷') {
       return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-        '<path d="M34 38 C24 26 14 28 14 37 C14 45 25 47 34 42 C25 50 18 58 24 63 C30 68 36 56 39 45 C42 56 48 68 54 63 C60 58 53 50 44 42 C53 47 64 45 64 37 C64 28 54 26 44 38 Z" fill="' + b + '" opacity=".72" stroke="' + g + '" stroke-width="1.4"/>' +
-        '<circle cx="39" cy="41" r="6.5" fill="' + c + '" stroke="' + g + '" stroke-width="1.4"/></svg>';
+        '<circle cx="40" cy="15.5" r="3.4" fill="none" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M22 30C12 31 8 37 9 44C10 49 16 50 21 47Z" fill="' + b + '" opacity=".72" stroke="' + g + '" stroke-width="1.4"/>' +
+        '<path d="M58 30C68 31 72 37 71 44C70 49 64 50 59 47Z" fill="' + b + '" opacity=".72" stroke="' + g + '" stroke-width="1.4"/>' +
+        '<path d="M22 26Q22 20 30 20L50 20Q58 20 58 26L60 53Q60 60 52 60L28 60Q20 60 20 53Z" fill="' + b + '" opacity=".76" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M27 21Q40 31 53 21" fill="none" stroke="' + g + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M27 21Q40 31 53 21" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M21 36Q40 40 59 36M21 44Q40 48 59 44" fill="none" stroke="' + c + '" stroke-width="2.4" opacity=".9"/>' +
+        '<path d="M20 54Q40 58 60 54L60 58Q40 62 20 58Z" fill="' + c + '" stroke="' + g + '" stroke-width="1.1"/>' +
+        '<path d="M27 56v3M34 57v3M40 57v3M46 57v3M53 56v3" stroke="' + g + '" stroke-width=".9" opacity=".6"/>' +
+        '<circle cx="40" cy="33" r="1.8" fill="' + g + '"/></svg>';
     }
-    if (cat === '보관') {
+    if (cat === '휴지케이스') {
       return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-        '<rect x="15" y="30" width="50" height="34" rx="3" fill="' + c + '" stroke="' + g + '" stroke-width="1.5"/>' +
-        '<rect x="13" y="24" width="54" height="9" rx="2.5" fill="' + b + '" opacity=".7" stroke="' + g + '" stroke-width="1.2"/>' +
-        '<path d="M40 33v26" stroke="' + g + '" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>' +
-        '<circle cx="40" cy="46" r="3.4" fill="' + g + '" opacity=".8"/></svg>';
+        '<rect x="14" y="34" width="52" height="32" rx="4" fill="' + b + '" opacity=".62" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M18 34Q40 26 62 34L62 39Q40 32 18 39Z" fill="' + d + '" opacity=".45" stroke="' + g + '" stroke-width="1.3"/>' +
+        '<ellipse cx="40" cy="34.5" rx="15" ry="3.4" fill="' + d + '" opacity=".8" stroke="' + g + '" stroke-width="1.1"/>' +
+        '<path d="M28 35C26 25 30 17 36 21C38 15 45 15 46 22C52 18 56 26 52 35Q40 38 28 35Z" fill="#FBF7F0" stroke="' + g + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<path d="M37 23C38 28 37 31 36 34M45 24C44 28 45 31 46 34" fill="none" stroke="' + g + '" stroke-width=".8" opacity=".45"/>' +
+        '<rect x="21" y="41" width="38" height="18" rx="2" fill="' + c + '" opacity=".9" stroke="' + g + '" stroke-width="1"/>' +
+        '<circle cx="30" cy="50" r="2.1" fill="' + b + '" opacity=".85"/>' +
+        '<path d="M30 46v1.5M30 52.5V54M26 50h1.5M32.5 50H34" stroke="' + g + '" stroke-width=".9" opacity=".7" stroke-linecap="round"/>' +
+        '<path d="M39 46h15M39 50h11M39 54h14" stroke="' + g + '" stroke-width="1.1" opacity=".6" stroke-linecap="round"/>' +
+        '<path d="M16 61h48" stroke="' + g + '" stroke-width="1.1" opacity=".65" stroke-linecap="round"/></svg>';
     }
     /* 기타 · 실타래 */
     return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
@@ -363,7 +395,7 @@
       '<path d="M26 26h28M26 32h28M26 38h28M26 44h28M26 50h28M26 56h28" stroke="' + c + '" stroke-width="1.1" opacity=".6"/>' +
       '<path d="M56 40 C64 42 66 50 62 58" fill="none" stroke="' + g + '" stroke-width="1.3" stroke-linecap="round"/></svg>';
   }
-  function atelierIcon(cat) { return atelierSvg(cat === '기타' ? '기타' : (cat === '북커버' || cat === '파우치' || cat === '패브릭소품') ? cat : '기타'); }
+  function atelierIcon(cat) { return atelierSvg(cat); }
 
   /* garment illustrations (ported from 내 발레복 옷장) */
   var artSeq = 0;
@@ -1121,7 +1153,7 @@
   }
   function atThumbHTML(a) {
     if (a.photo) return '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">';
-    return atelierSvg(a.cat === '북커버' || a.cat === '파우치' || a.cat === '패브릭소품' ? a.cat : (a.cat === '기타' ? '보관' : '기타'));
+    return atelierIcon(a.cat);
   }
   function atCardHTML(a) {
     return '<button type="button" class="sol-card at-card" data-act="at-open" data-id="' + esc(a.id) + '">' +
@@ -1357,7 +1389,7 @@
     var AT_FLOW = ['만들고싶은것', '진행중', '완성'];
     var curIdx = AT_FLOW.indexOf(stTxt);
     if (curIdx < 0) curIdx = 0;
-    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : atelierSvg(a.cat === '북커버' || a.cat === '파우치' || a.cat === '패브릭소품' ? a.cat : (a.cat === '기타' ? '보관' : '기타'));
+    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : atelierIcon(a.cat);
     var html = vitrineHTML('at', esc(a.cat), art);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
@@ -1901,15 +1933,15 @@
     var stOpts = AT_STATUS.map(function (s) { return '<option value="' + esc(s) + '"' + (st === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
     var html = '<div class="sol-form">';
     html += '<div class="sol-field"><label class="sol-label">사진 <span class="hint">선택 · 작품 사진</span></label><div id="solPhotoBox">' + photoBoxHTML() + '</div></div>';
-    html += '<div class="sol-field"><label class="sol-label" for="f-name">작품명 <span class="hint">필수</span></label><input class="sol-input" id="f-name" type="text" placeholder="예: 프렌치 토쉴 북커버" value="' + esc(it.name || '') + '"></div>';
+    html += '<div class="sol-field"><label class="sol-label" for="f-name">작품명 <span class="hint">필수</span></label><input class="sol-input" id="f-name" type="text" placeholder="예: 프렌치 뜨왈 북커버 · 프릴 강아지 옷" value="' + esc(it.name || '') + '"></div>';
     html += '<div class="sol-row2"><div class="sol-field"><label class="sol-label" for="f-cat">카테고리</label><select class="sol-select" id="f-cat">' + cats + '</select></div>' +
       '<div class="sol-field"><label class="sol-label" for="f-status">상태</label><select class="sol-select" id="f-status">' + stOpts + '</select></div></div>';
-    html += '<div class="sol-field"><label class="sol-label" for="f-fabric">원단·부자재</label><input class="sol-input" id="f-fabric" type="text" placeholder="예: 파우더블루 토쉴 면 · 골드 지퍼" value="' + esc(it.fabric || '') + '"></div>';
-    html += '<div class="sol-row2"><div class="sol-field"><label class="sol-label" for="f-pattern">패턴</label><input class="sol-input" id="f-pattern" type="text" placeholder="접이식 북커버 패턴" value="' + esc(it.pattern || '') + '"></div>' +
-      '<div class="sol-field"><label class="sol-label" for="f-size">사이즈</label><input class="sol-input" id="f-size" type="text" placeholder="152×225mm" value="' + esc(it.size || '') + '"></div></div>';
+    html += '<div class="sol-field"><label class="sol-label" for="f-fabric">원단·부자재</label><input class="sol-input" id="f-fabric" type="text" placeholder="예: 파우더블루 뜨왈 면 · 골드 지퍼" value="' + esc(it.fabric || '') + '"></div>';
+    html += '<div class="sol-row2"><div class="sol-field"><label class="sol-label" for="f-pattern">패턴</label><input class="sol-input" id="f-pattern" type="text" placeholder="예: 접이식 북커버 패턴 · 다이아몬드 퀼팅" value="' + esc(it.pattern || '') + '"></div>' +
+      '<div class="sol-field"><label class="sol-label" for="f-size">사이즈</label><input class="sol-input" id="f-size" type="text" placeholder="예: 152×225mm · 13인치" value="' + esc(it.size || '') + '"></div></div>';
     html += '<div class="sol-field"><label class="sol-label" for="f-date">완성일 <span class="hint">선택</span></label><input class="sol-input" id="f-date" type="date" value="' + esc(it.date || '') + '"></div>';
     html += '<div class="sol-field"><label class="sol-label" for="f-url">블로그 링크 <span class="hint">선택</span></label><input class="sol-input" id="f-url" type="url" inputmode="url" placeholder="https://m.blog.naver.com/solely_only/…" value="' + esc(it.url || '') + '"></div>';
-    html += '<div class="sol-field"><label class="sol-label" for="f-memo">메모</label><textarea class="sol-textarea" id="f-memo" placeholder="만든 과정, 어울리는 옷…">' + esc(it.memo || '') + '</textarea></div>';
+    html += '<div class="sol-field"><label class="sol-label" for="f-memo">메모</label><textarea class="sol-textarea" id="f-memo" placeholder="만든 과정, 선물한 분, 어울리는 책·노트북…">' + esc(it.memo || '') + '</textarea></div>';
     html += '<div class="sol-note" id="solFormNotice">' + esc(f.notice || '') + '</div>';
     html += '<div class="sol-btn-row"><button type="button" class="sol-btn dark" data-act="at-save">' + (f.editing ? '저장' : '작품 기록하기') + '</button></div>';
     if (f.editing) html += '<div class="sol-btn-row"><button type="button" class="sol-btn danger" data-act="at-del" data-id="' + esc(it.id) + '"' + (sheet.armed === String(it.id) ? ' data-armed="1"' : '') + '>' + (sheet.armed === String(it.id) ? '정말 삭제할까요?' : '이 작품 삭제') + '</button></div>';
