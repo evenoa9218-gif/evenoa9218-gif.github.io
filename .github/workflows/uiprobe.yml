@@ -1,0 +1,67 @@
+name: 화면 실측 점검
+
+# tools/uiprobe — 다섯 앱(허브·선택형·암기장·사례형·기록형)을 실제 브라우저로 폰 폭(390·360px)에 띄워
+# 손끝 단추 크기·입력칸 글자·가로 넘침·겹창 뒤로가기·떠 있는 단추 가림을 잰다(CLAUDE.md 「화면 규칙」 1~4).
+# tools/uilint(코드만 읽는 점검)가 못 보는 것을 잡는다. 앱 저장소 PR 에서도 이 워크플로를 불러 쓴다
+# (각 앱의 .github/workflows/uiprobe.yml — 그 앱은 PR 의 글로, 나머지는 main 으로 한 사이트를 꾸민다).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '30 21 * * *'      # 매일 아침 6시 30분(한국 시각)
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SELF: ${{ github.event.repository.name }}
+    steps:
+      - name: 이 저장소(PR 의 글)
+        uses: actions/checkout@v4
+        with:
+          path: self
+      - name: 허브 점검 도구
+        uses: actions/checkout@v4
+        with:
+          repository: evenoa9218-gif/evenoa9218-gif.github.io
+          path: hubtools
+          sparse-checkout: tools/uiprobe
+      - name: 사이트 꾸미기(허브 / · 앱 /MCQ/ /Core_Notes/ /CASE_Practice/ /RECORD_Practice/)
+        run: |
+          set -e
+          mkdir site
+          fetch() {   # $1 저장소 이름 → $2 자리 (이 저장소면 PR 의 글을 쓴다)
+            if [ "$1" = "$SELF" ]; then cp -r self/. "$2"; else git clone -q --depth 1 "https://github.com/evenoa9218-gif/$1.git" "$2"; fi
+            rm -rf "$2/.git"
+          }
+          fetch evenoa9218-gif.github.io site
+          for a in MCQ Core_Notes CASE_Practice RECORD_Practice; do rm -rf "site/$a"; fetch "$a" "site/$a"; done
+          ls site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 브라우저·React 꾸러미(CDN 대신)
+        run: |
+          set -e
+          mkdir probe && cd probe
+          npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          mkdir pk && cd pk
+          npm pack -q react@18.2.0 react-dom@18.2.0 react@18.3.1 react-dom@18.3.1 @babel/standalone@7.23.2 >/dev/null
+          for f in *.tgz; do d="${f%.tgz}"; mkdir -p "$d"; tar xzf "$f" -C "$d"; done
+          ls
+      - name: 점검
+        run: |
+          if [ "$SELF" = evenoa9218-gif.github.io ]; then cp self/tools/uiprobe/* probe/; else cp hubtools/tools/uiprobe/* probe/; fi
+          cd probe && node uiprobe.js --site ../site --pk pk --out ../uiprobe.md
+      - name: 결과 요약
+        if: always()
+        run: test -f uiprobe.md && cat uiprobe.md >> "$GITHUB_STEP_SUMMARY" || true

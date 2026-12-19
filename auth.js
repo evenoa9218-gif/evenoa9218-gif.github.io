@@ -270,6 +270,27 @@
     draw(tab || 'login', message || '', message ? 'err' : '');
   }
 
+  // 「내 계정」 창도 기록 한 칸(화면 규칙 3, 2026-12-19 화면 실측 점검) — 전에는 창을 띄운 채 폰 뒤로를 누르면 허브를 떠났다.
+  // 다른 창(/prefs.js·/lawgo.js)과 같은 __lawLayers 를 써서, 닫으며 물리는 칸의 popstate 를 앱이 「뒤로」로 알아듣지 않게 한다.
+  var LL = window.__lawLayers || (window.__lawLayers = { st: [], un: 0, wait: [], t: 0 });
+  var acctPushed = false;
+  function llDone() { LL.un = 0; clearTimeout(LL.t); var w = LL.wait.splice(0); for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} } }
+  window.addEventListener('popstate', function (e) {
+    if (LL.un > 0) { e.stopImmediatePropagation(); if (--LL.un <= 0) llDone(); return; }
+    if (acctPushed && LL.st[LL.st.length - 1] === 'acct') { e.stopImmediatePropagation(); acctPushed = false; LL.st.pop(); unmount(); }
+  }, true);
+  function acctIn() {
+    var go = function () { if (!host || acctPushed) return; try { history.pushState({ __acct: 1 }, ''); acctPushed = true; LL.st.push('acct'); } catch (e) {} };
+    if (LL.un > 0) LL.wait.push(go); else go();
+  }
+  function acctClose() {
+    unmount();
+    if (!acctPushed) return;
+    acctPushed = false;
+    var i = LL.st.lastIndexOf('acct'); if (i >= 0) LL.st.splice(i, 1);
+    try { LL.un++; history.back(); clearTimeout(LL.t); LL.t = setTimeout(llDone, 1200); } catch (e) { LL.un = Math.max(0, LL.un - 1); }
+  }
+
   // 내 계정 — 비밀번호 바꾸기·로그아웃 (허브가 부른다)
   function account() {
     var s = session();
@@ -298,7 +319,8 @@
       }, function () { go.disabled = false; say('서버에 닿지 못했습니다.', 'err'); });
     };
     var out = el('button', 'ghost', '로그아웃'); out.type = 'button'; out.onclick = logout; card.appendChild(out);
-    var close = el('button', 'ghost', '닫기'); close.type = 'button'; close.onclick = unmount; card.appendChild(close);
+    var close = el('button', 'ghost', '닫기'); close.type = 'button'; close.onclick = acctClose; card.appendChild(close);
+    acctIn();
   }
 
   window.LawAuth = {
