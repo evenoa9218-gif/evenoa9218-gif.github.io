@@ -171,6 +171,15 @@
 
   var sheet = { kind: null, view: 'list', param: null, hist: [], form: null, armed: null, notice: '', manualSel: null };
   var lb = { post: null, list: [], idx: 0 };
+  /* v15 · 모션: 목록 첫 진입에만 스태거, 보기 전환 시 크로스페이드/슬라이드 */
+  var enteredKinds = {};
+  var pendingEnter = 0;
+  var enterTimer = 0;
+  var EASE_OUT_JS = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  var EASE_EXPO_JS = 'cubic-bezier(0.16, 1, 0.30, 1)';
+  function prefersReduce() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   /* ────────────────────────── data loading ────────────────────────── */
   function loadPerfumes() {
@@ -1009,7 +1018,7 @@
       var slot = Number(el.dataset.slot);
       var placed = pfAssign();
       var item = placed.owned[slot];
-      if (item) openSheet('perfume', { view: 'detail', param: String(item.id), guardClick: guard });
+      if (item) openPerfumeSpotlight(item, el, guard);
       else openSheet('perfume', { view: 'form', param: 'new', presetSlot: slot, presetStatus: 'owned', guardClick: guard });
       return true;
     }
@@ -1019,7 +1028,7 @@
       var idx = Number(el.dataset.idx);
       var placed2 = pfAssign();
       var item2 = placed2[st][idx];
-      if (item2) openSheet('perfume', { view: 'detail', param: String(item2.id), guardClick: guard });
+      if (item2) openPerfumeSpotlight(item2, el, guard);
       else openSheet('perfume', { view: 'form', param: 'new', presetSlot: idx, presetStatus: st, guardClick: guard });
       return true;
     }
@@ -1029,7 +1038,7 @@
       var bSlot = Number(el.dataset.slot);
       var bPlaced = bcAssign();
       var bItem = bPlaced[bSlot];
-      if (bItem) openSheet('atelier', { view: 'detail', param: String(bItem.id), guardClick: guard });
+      if (bItem) openBookcoverSpotlight(bItem, el, guard);
       else openSheet('atelier', { view: 'form', param: 'new', cat: '북커버', guardClick: guard });
       return true;
     }
@@ -1075,6 +1084,14 @@
     if (sheet.view === 'detail') sheet.hist = [{ view: 'list', param: null }];
     if (sheet.view === 'form') { sheet.hist = [{ view: 'list', param: null }]; startForm(kind, sheet.param, opts); }
 
+    /* 첫 진입(목록)만 비균일 스태거, 그 뒤 열림·상세 이동은 조용한 크로스페이드 */
+    if (sheet.view === 'list') {
+      pendingEnter = enteredKinds[kind] ? 'view' : 'first';
+      enteredKinds[kind] = true;
+    } else {
+      pendingEnter = 'view';
+    }
+
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(function () { modal.classList.add('is-open'); });
@@ -1082,6 +1099,8 @@
   }
   function closeSheet() {
     if (!sheet.kind) return;
+    if (zoomEl && !zoomEl.hidden) closeZoom(true);
+    if (spotEl && !spotEl.hidden) closeSpotlight(true);
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     parkStaticLinks();
@@ -1097,6 +1116,7 @@
     sheet.view = view;
     sheet.param = param != null ? String(param) : null;
     sheet.armed = null; sheet.notice = '';
+    pendingEnter = 'view';
     if (view === 'form') startForm(sheet.kind, sheet.param, opts || {});
     render(true);
   }
@@ -1105,6 +1125,7 @@
     sheet.param = param != null ? String(param) : null;
     if (view === 'list') sheet.hist = [];
     sheet.armed = null; sheet.notice = '';
+    pendingEnter = 'view';
     if (view === 'form') startForm(sheet.kind, sheet.param, opts || {});
     else sheet.form = null;
     render(true);
@@ -1116,6 +1137,7 @@
     sheet.armed = null; sheet.notice = '';
     if (sheet.view === 'form') { /* keep existing form state if we came from it */ }
     else sheet.form = null;
+    pendingEnter = 'view';
     render(true);
   }
 
@@ -1171,6 +1193,21 @@
     body.innerHTML = html;
     mountStaticLinks();
     body.scrollTop = resetScroll ? 0 : prevScroll;
+
+    if (pendingEnter) {
+      var enterMode = pendingEnter; pendingEnter = 0;
+      body.classList.remove('is-enter');
+      body.setAttribute('data-enter', enterMode);
+      void body.offsetWidth;
+      body.classList.add('is-enter');
+      var grid = $('#solListBox', body);
+      if (grid && enterMode === 'first') {
+        grid.classList.add('is-stagger');
+        setTimeout(function () { if (grid) grid.classList.remove('is-stagger'); }, 760);
+      }
+      clearTimeout(enterTimer);
+      enterTimer = setTimeout(function () { if (body) body.classList.remove('is-enter'); }, 400);
+    }
   }
 
   /* ────────────────────────── LIST VIEWS ────────────────────────── */
@@ -1181,6 +1218,7 @@
   }
   function updateListBox() {
     var box = $('#solListBox'); if (!box) return;
+    box.classList.remove('is-stagger');
     if (sheet.kind === 'perfume') box.innerHTML = pfCardsHTML();
     else if (sheet.kind === 'armoire') {
       if (AR.tab === 'wish') box.innerHTML = arWishCardsHTML();
@@ -1462,13 +1500,14 @@
       '<div class="sol-rows">' + body + '</div></div>';
   }
   /* Atelier Vitrine — 아치형 몰딩 프레임 · 브라스 이중 헤어라인 · 파우더 블루 실크 매트 */
-  function vitrineHTML(room, tag, art) {
-    return '<div class="sol-detail-hero vitrine vt-' + room + '">' +
+  function vitrineHTML(room, tag, art, name) {
+    return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
       '<span class="vt-mat" aria-hidden="true"></span>' +
       (tag ? '<span class="tag">' + tag + '</span>' : '') +
       '<span class="vt-stage">' + art + '</span>' +
       '<span class="shelf-line" aria-hidden="true"></span>' +
-      pfOrnHTML() + '</div>';
+      pfOrnHTML() +
+      '<span class="vt-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg></span></button>';
   }
   function pfSlotLabel(p) {
     var pl = pfAssign();
@@ -1489,7 +1528,7 @@
     var st = pfStatus(p);
     var heroImg = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">'
       : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">' : bottleSvg(p.color));
-    var html = vitrineHTML('pf', p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향', heroImg);
+    var html = vitrineHTML('pf', p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향', heroImg, p.name);
     html += '<div class="sol-brandline">' + esc(p.brand || '—') + '</div>';
     html += '<h2 class="sol-h1">' + esc(p.name) + '</h2>';
     if (p.name_en) html += '<div class="sol-h1-en">' + esc(p.name_en) + '</div>';
@@ -1578,7 +1617,7 @@
     var url = safeUrl(it.url);
     var stTxt = it.status || (wish ? '입고예정' : '보유');
     var hex = /^#[0-9a-fA-F]{6}$/.test(it.hex || '') ? it.hex : '#ddd';
-    var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", itemArt(it));
+    var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", itemArt(it), it.name);
     html += '<div class="sol-brandline">' + esc(it.brand || '기타') + '</div>';
     html += '<h2 class="sol-h1">' + esc(it.name) + '</h2>';
     if (Number(it.price)) html += '<div class="sol-price">' + fmtWon(it.price) + '</div>';
@@ -1641,7 +1680,7 @@
     var curIdx = AT_FLOW.indexOf(stTxt);
     if (curIdx < 0) curIdx = 0;
     var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat));
-    var html = vitrineHTML('at', esc(a.cat), art);
+    var html = vitrineHTML('at', esc(a.cat), art, a.name);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
     html += '<div class="sol-tags"><span class="is-brass">' + esc(stTxt) + '</span>' + (a.date ? '<span>' + esc(String(a.date).replace(/-/g, '.')) + '</span>' : '') + '</div>';
@@ -2320,6 +2359,7 @@
 
     /* ── common ── */
     if (a === 'close-sheet') { closeSheet(); return; }
+    if (a === 'zoom-hero') { openHeroZoom(act); return; }
 
     /* ── perfume ── */
     if (a === 'pf-filter') { PF.filter = act.getAttribute('data-val'); render(false); return; }
@@ -2563,6 +2603,273 @@
     }
   }
 
+  /* ────────────────────────── SPOTLIGHT ZOOM (선반 위 그 물건 하나만) ──────────────────────────
+     · 향수장·북커버 선반의 채워진 물건을 누르면, 시트가 덮기 전에 그 물건만 크게 솟아오른다.
+     · 아래 캡션의 「상세 명세 보기」 또는 확대된 물건을 다시 탭하면 상세 시트로 이어진다.
+     · 빈 칸은 기존대로 새 추가 폼이 열린다(handleHotspot). */
+  var spotEl = null, zoomEl = null;
+  var spotState = null, zoomState = null;
+  var spotCloseTimer = 0, zoomCloseTimer = 0;
+
+  /* 일러스트 SVG(발레복 등)는 viewBox 안에 여백이 커서 작게 보인다 —
+     스포트라이트·줌에서만 실제 그림 영역(getBBox)에 맞게 viewBox를 조여 '아주 크게' 채운다. */
+  function tightenArtSvg(root) {
+    if (!root) return;
+    $$('svg', root).forEach(function (svg) {
+      try {
+        var vb = svg.getAttribute('viewBox');
+        if (!vb) return;
+        var parts = vb.trim().split(/[\s,]+/).map(Number);
+        if (parts.length !== 4 || !(parts[2] > 0) || !(parts[3] > 0)) return;
+        var bb = svg.getBBox();
+        if (!bb || !(bb.width > 0) || !(bb.height > 0)) return;
+        var pad = Math.max(bb.width, bb.height) * 0.05;
+        var x0 = Math.max(parts[0], bb.x - pad), y0 = Math.max(parts[1], bb.y - pad);
+        var x1 = Math.min(parts[0] + parts[2], bb.x + bb.width + pad);
+        var y1 = Math.min(parts[1] + parts[3], bb.y + bb.height + pad);
+        if (!(x1 - x0 > 0) || !(y1 - y0 > 0)) return;
+        var round = function (n) { return Math.round(n * 100) / 100; };
+        svg.setAttribute('viewBox', round(x0) + ' ' + round(y0) + ' ' + round(x1 - x0) + ' ' + round(y1 - y0));
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      } catch (err) { /* measure not available — leave the SVG as is */ }
+    });
+  }
+
+  function ensureSpotlight() {
+    if (spotEl) return spotEl;
+    var d = document.createElement('div');
+    d.id = 'solSpotlight'; d.className = 'sol-spotlight';
+    d.hidden = true; d.setAttribute('aria-hidden', 'true');
+    d.tabIndex = -1;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'solSpotTitle');
+    d.innerHTML = '<div class="sol-spot-bg" data-spot="close"></div>' +
+      '<button type="button" class="sol-spot-x" data-spot="close" aria-label="닫기">✕</button>' +
+      '<div class="sol-spot-stage"><span class="sol-spot-glow" aria-hidden="true"></span>' +
+      '<button type="button" class="sol-spot-art" data-spot="detail"></button></div>' +
+      '<div class="sol-spot-cap">' +
+      '<span class="sol-spot-kicker"></span>' +
+      '<h3 class="sol-spot-name" id="solSpotTitle"></h3>' +
+      '<span class="sol-spot-badge" hidden></span>' +
+      '<div class="sol-spot-meta"></div>' +
+      '<div class="sol-spot-actions">' +
+      '<button type="button" class="sol-btn brass" data-spot="detail">상세 명세 보기</button>' +
+      '<button type="button" class="sol-btn ghost" data-spot="close">닫기</button>' +
+      '</div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-spot]') : null;
+      if (!t) return;
+      var act = t.getAttribute('data-spot');
+      if (act === 'close') closeSpotlight();
+      else if (act === 'detail') spotToDetail();
+    });
+    spotEl = d;
+    return d;
+  }
+
+  function openSpotlight(opts) {
+    opts = opts || {};
+    var el = ensureSpotlight();
+    clearTimeout(spotCloseTimer);
+    if (spotState && spotState.anim) { try { spotState.anim.cancel(); } catch (err) {} }
+    if (opts.guardClick) ghostGuardUntil = performance.now() + 700;
+    var q = function (sel) { return el.querySelector(sel); };
+    var art = q('.sol-spot-art');
+    art.innerHTML = opts.artHTML || '';
+    art.setAttribute('aria-label', (opts.name || '물건') + ' — 상세 명세 보기');
+    q('.sol-spot-kicker').textContent = opts.kicker || '';
+    q('.sol-spot-name').textContent = opts.name || '';
+    var badge = q('.sol-spot-badge');
+    if (opts.badge) {
+      badge.hidden = false;
+      badge.textContent = opts.badge;
+      badge.className = 'sol-spot-badge' + (opts.badgeCls ? ' ' + opts.badgeCls : '');
+    } else { badge.hidden = true; badge.textContent = ''; }
+    var meta = (opts.meta || []).filter(Boolean);
+    q('.sol-spot-meta').innerHTML = meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    void el.offsetWidth;
+    tightenArtSvg(art);
+    el.classList.add('is-open');
+    spotState = { kind: opts.kind, id: opts.id, sourceEl: opts.sourceEl || null, anim: null };
+    /* 클릭한 물건의 화면 위치에서 중앙으로 솟아오르는 FLIP 줌 (--ease-expo) */
+    if (!prefersReduce() && opts.sourceEl && opts.sourceEl.getBoundingClientRect) {
+      var target = art.getBoundingClientRect();
+      var src = opts.sourceEl.getBoundingClientRect();
+      if (target.width > 4 && target.height > 4 && src.width > 0) {
+        var dx = (src.left + src.width / 2) - (target.left + target.width / 2);
+        var dy = (src.top + src.height / 2) - (target.top + target.height / 2);
+        var sc = Math.max(0.1, Math.min(1, Math.max(src.width / target.width, src.height / target.height)));
+        var anim = art.animate([
+          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')' },
+          { transform: 'none' }
+        ], { duration: 520, easing: EASE_EXPO_JS, fill: 'both' });
+        spotState.anim = anim;
+        anim.onfinish = function () { try { anim.cancel(); } catch (err) {} if (spotState && spotState.anim === anim) spotState.anim = null; };
+      }
+    }
+    setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (err) {} }, 40);
+  }
+
+  function closeSpotlight(instant) {
+    if (!spotEl || spotEl.hidden) return;
+    var el = spotEl;
+    var st = spotState; spotState = null;
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    if (st && st.anim) { try { st.anim.cancel(); } catch (err) {} }
+    var art = el.querySelector('.sol-spot-art');
+    if (art && !instant && !prefersReduce()) {
+      var a = art.animate([
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'scale(.94)' }
+      ], { duration: 220, easing: EASE_OUT_JS, fill: 'both' });
+      a.onfinish = function () { try { a.cancel(); } catch (err) {} };
+    }
+    clearTimeout(spotCloseTimer);
+    spotCloseTimer = setTimeout(function () {
+      if (spotEl && !spotEl.classList.contains('is-open')) {
+        spotEl.hidden = true;
+        var ar = spotEl.querySelector('.sol-spot-art');
+        if (ar) ar.innerHTML = '';
+      }
+    }, instant ? 0 : 260);
+    if (st && st.sourceEl && document.documentElement.contains(st.sourceEl)) {
+      try { st.sourceEl.focus({ preventScroll: true }); } catch (err) {}
+    }
+  }
+
+  function spotToDetail() {
+    if (!spotState) return;
+    var st = spotState;
+    var kind = st.kind, id = st.id;
+    closeSpotlight(true);
+    if (kind === 'perfume') openSheet('perfume', { view: 'detail', param: String(id) });
+    else openSheet('atelier', { view: 'detail', param: String(id) });
+  }
+
+  function openPerfumeSpotlight(p, el, guard) {
+    var st = pfStatus(p);
+    var zone = PF_ZONE[st];
+    var art = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name || '향수') + '" draggable="false">'
+      : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc((p.name || '향수') + ' 향수병') + '" draggable="false">' : bottleSvg(p.color));
+    var meta = [];
+    if (p.volume) meta.push(p.volume);
+    if ((p.families || []).length) meta.push(p.families.slice(0, 3).join(' · '));
+    openSpotlight({
+      kind: 'perfume', id: p.id, artHTML: art,
+      kicker: p.brand || 'Maison',
+      name: p.name || '향수',
+      badge: zone.label, badgeCls: zone.badge || '',
+      meta: meta, sourceEl: el, guardClick: guard
+    });
+  }
+
+  function openBookcoverSpotlight(a, el, guard) {
+    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name || '북커버') + '" draggable="false">' : bcCoverSVG(a);
+    var meta = [];
+    if (a.fabric) meta.push(a.fabric);
+    if (a.size) meta.push(a.size);
+    var stTxt = a.status || '만들고싶은것';
+    openSpotlight({
+      kind: 'atelier', id: a.id, artHTML: art,
+      kicker: 'La Bibliothèque · 북커버',
+      name: a.name || '북커버',
+      badge: stTxt, badgeCls: atStatusClass(stTxt),
+      meta: meta, sourceEl: el, guardClick: guard
+    });
+  }
+
+  /* ── 상세 히어로 비트리느 확대(라이트박스 줌) — 향수·발레복·공방·북커버 공통 ── */
+  function ensureZoom() {
+    if (zoomEl) return zoomEl;
+    var d = document.createElement('div');
+    d.id = 'solZoom'; d.className = 'sol-spotlight sol-zoom';
+    d.hidden = true; d.setAttribute('aria-hidden', 'true');
+    d.tabIndex = -1;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '크게 보기');
+    d.innerHTML = '<div class="sol-spot-bg" data-zoom="close"></div>' +
+      '<button type="button" class="sol-spot-x" data-zoom="close" aria-label="닫기">✕</button>' +
+      '<div class="sol-spot-stage"><span class="sol-spot-glow" aria-hidden="true"></span>' +
+      '<button type="button" class="sol-spot-art" data-zoom="close" aria-label="닫기"></button></div>' +
+      '<div class="sol-spot-cap">' +
+      '<span class="sol-spot-kicker"></span>' +
+      '<h3 class="sol-spot-name"></h3>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-zoom]') : null;
+      if (!t) return;
+      closeZoom();
+    });
+    zoomEl = d;
+    return d;
+  }
+
+  function openHeroZoom(heroBtn) {
+    if (!heroBtn) return;
+    var stage = heroBtn.querySelector('.vt-stage');
+    if (!stage) return;
+    var el = ensureZoom();
+    clearTimeout(zoomCloseTimer);
+    if (zoomState && zoomState.anim) { try { zoomState.anim.cancel(); } catch (e) {} }
+    var art = el.querySelector('.sol-spot-art');
+    art.innerHTML = stage.innerHTML;
+    var tagEl = heroBtn.querySelector('.tag');
+    var brandEl = document.querySelector('#solBody .sol-brandline');
+    var h1El = document.querySelector('#solBody .sol-h1');
+    el.querySelector('.sol-spot-kicker').textContent = (tagEl ? tagEl.textContent : '') || (brandEl ? brandEl.textContent : '') || '';
+    el.querySelector('.sol-spot-name').textContent = h1El ? h1El.textContent : '';
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    void el.offsetWidth;
+    tightenArtSvg(art);
+    el.classList.add('is-open');
+    zoomState = { sourceEl: stage, anim: null };
+    if (!prefersReduce()) {
+      var target = art.getBoundingClientRect();
+      var src = stage.getBoundingClientRect();
+      if (target.width > 4 && target.height > 4 && src.width > 0) {
+        var dx = (src.left + src.width / 2) - (target.left + target.width / 2);
+        var dy = (src.top + src.height / 2) - (target.top + target.height / 2);
+        var sc = Math.max(0.12, Math.min(1, Math.max(src.width / target.width, src.height / target.height)));
+        var anim = art.animate([
+          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')' },
+          { transform: 'none' }
+        ], { duration: 480, easing: EASE_EXPO_JS, fill: 'both' });
+        zoomState.anim = anim;
+        anim.onfinish = function () { try { anim.cancel(); } catch (e) {} if (zoomState && zoomState.anim === anim) zoomState.anim = null; };
+      }
+    }
+    setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+
+  function closeZoom(instant) {
+    if (!zoomEl || zoomEl.hidden) return;
+    var el = zoomEl;
+    var z = zoomState; zoomState = null;
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    if (z && z.anim) { try { z.anim.cancel(); } catch (e) {} }
+    var art = el.querySelector('.sol-spot-art');
+    if (art && !instant && !prefersReduce()) {
+      var a = art.animate([
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'scale(.94)' }
+      ], { duration: 220, easing: EASE_OUT_JS, fill: 'both' });
+      a.onfinish = function () { try { a.cancel(); } catch (e) {} };
+    }
+    clearTimeout(zoomCloseTimer);
+    zoomCloseTimer = setTimeout(function () {
+      if (zoomEl && !zoomEl.classList.contains('is-open')) {
+        zoomEl.hidden = true;
+        var ar = zoomEl.querySelector('.sol-spot-art');
+        if (ar) ar.innerHTML = '';
+      }
+    }, instant ? 0 : 260);
+  }
+
   /* ────────────────────────── LIGHTBOX ────────────────────────── */
   function openLightbox(post, n) {
     var list = (DATA.gallery && DATA.gallery[post]) || [];
@@ -2683,6 +2990,8 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        if (zoomEl && !zoomEl.hidden) { closeZoom(); return; }
+        if (spotEl && !spotEl.hidden) { closeSpotlight(); return; }
         if (lbEl && !lbEl.hidden) { closeLightbox(); return; }
         if (sheet.kind) closeSheet();
       }
@@ -2703,7 +3012,8 @@
       onRoomChange: onRoomChange,
       applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); refreshBookcoverMarks(); },
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
-      bcAssign: bcAssign
+      bcAssign: bcAssign,
+      openLightbox: openLightbox,
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

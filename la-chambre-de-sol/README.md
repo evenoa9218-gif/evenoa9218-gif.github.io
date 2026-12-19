@@ -16,7 +16,7 @@
 | `cabinet.js` | 3개 캐비넷 + 북커버 책 선반 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·북커버 일러스트·라이트박스) |
 | `room-data.js` | 시드 데이터 (향수 2 · 옷장 10 + 위시 3 · 공방 예시 4) — 블로그 자동연동은 이 배열에 추가 |
 | `manifest.webmanifest` | PWA 매니페스트 (`standalone`, `#F5F0E6`, 아이콘) |
-| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v14) |
+| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v15) |
 | `assets/` | WebP 플레이트 7장(가로 1344×756) + 세로 9:16 플레이트 7장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
 | `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 (발레복 위시 사진 3장은 `room-data.js`에 data-URI로 인라인) |
 
@@ -62,5 +62,17 @@
 - 공방(`atelier`)의 `북커버` 카테고리(`AT.items` 중 `cat === '북커버'`)를 4단 × 4칸 = 16칸 선반에 **표지 정면**으로 자동 진열하는 방(`data-room="bookcovers"`)을 추가했습니다.
 - 플레이트는 확정 디자인 `design-bookcover-shelf-v5-empty.png`(1344×756)와 그것을 `images --edit`으로 9:16 세로(756×1344)로 리컴포즈한 판이며, `assets/bookcovers.webp` · `assets/bookcovers-portrait.webp`로 저장했습니다. 좌표는 `SOL_GEO.bookcovers.{wide,tall}`(cols 4개 · rows 4개 `{y,h}`)로 실측했습니다.
 - 사진(`a.photo`)이 있으면 실제 표지 사진을, 없으면 카테고리 팔레트(파우더블루 · 크림골드 · 세이지 · 더스티로즈 · 라벤더 · 파치먼트)와 문양(뜨왈 · 메달리온 · 오지 · 로즈)으로 그린 프렌치 살롱 북커버 SVG(`bcCoverSVG`)를 표시합니다.
-- 책을 누르면 공방 작품 상세(`atDetailHTML`)가 바로 열리고, 빈 칸을 누르면 `cat: '북커버'` 새 작품 폼이 열립니다. 공방 방 화면의 「북커버 책 선반 보기」 pill(`#subAction`)과 공방 목록 시트 상단 배너(`.at-shelf-banner`)로 선반에 들어가고, 선반에서는 「북커버 전체 보기」·「＋ 새 북커버 놓기」 pill을 둡니다.
+- 책을 누르면 스포트라이트로 표지를 크게 보여 주고(아래 캡션 · 「상세 명세 보기」 또는 표지 재탭) 공방 작품 상세(`atDetailHTML`)로 이어집니다. 빈 칸을 누르면 `cat: '북커버'` 새 작품 폼이 열립니다. 공방 방 화면의 「북커버 책 선반 보기」 pill(`#subAction`)과 공방 목록 시트 상단 배너(`.at-shelf-banner`)로 선반에 들어가고, 선반에서는 「북커버 전체 보기」·「＋ 새 북커버 놓기」 pill을 둡니다.
 - `sw.js` 캐시 버전 `v13` → `v14`.
+
+## 감각적인 모션 · 스포트라이트 줌 (v15)
+
+- **모션 토큰** — `cabinet.css`·`index.html` `:root`에 `--ease-out` `cubic-bezier(0.23,1,0.32,1)` · `--ease-in-out` · `--ease-drawer` `cubic-bezier(0.32,0.72,0,1)` · `--ease-expo` `cubic-bezier(0.16,1,0.30,1)`와 `--dur-press:140ms` · `--dur-menu:200ms` · `--dur-modal:250ms` · `--dur-sheet-open:480ms` · `--dur-sheet-close:300ms` · `--dur-room:360ms`를 두고, 일회성 `ease`/`.18s` 전환을 모두 토큰으로 바꿨습니다. 터치 기기에서 가짜 호버가 남지 않게 `:hover` 규칙은 `@media (hover:hover) and (pointer:fine)` 안에 두었습니다.
+- **상세 시트 열림·닫힘** — 열릴 때 `480ms --ease-drawer`로 묵직하게 올라오고(데스크톱 사이드 드로어 포함), 닫힐 때는 `300ms --ease-out`으로 더 빠르게 내려갑니다. 닫힘 시작과 동시에 `.sol-modal`·시트·`.sol-veil`이 `pointer-events:none`이 되어 뒤 화면 클릭을 삼키지 않습니다. `.sol-veil`도 같은 리듬으로 페이드합니다.
+- **방 전환·문 열림** — `fadeThrough`는 짧은 `--ease-out` 크로스페이드(280ms/380ms, 120ms 겹침)에 미세한 `blur(2px)`를 한 스푼 넣어 두 방이 겹칠 때의 어색함을 지웠습니다. 입구 문은 `600ms --ease-expo`로 열립니다. `prefers-reduced-motion`에서는 이동·블러 없이 160–180ms 크로스페이드만 남깁니다.
+- **촉각 피드백** — 버튼·칩·탭·카드·핫스팟을 누르면 `140ms --ease-out`으로 `scale(0.97)`. `prefers-reduced-motion`에서는 눌림 축소를 끄고 배경색 변화만 남깁니다.
+- **목록→상세** — 화면(view)이 바뀔 때 `.sol-body` 콘텐츠가 살짝 떠오르며 크로스페이드되고, 각 목록을 처음 열 때만 앞 카드 6장에 45–70ms 비균일 스태거가 붙습니다(재방문·필터·검색에는 없음).
+- **타이포·마감** — `.sol-h1`·`.sol-title` 큰 명조 제목 자간 `-0.02em` + `text-wrap: balance`, 설명·인용·메모 `text-wrap: pretty`, 숫자 `tabular-nums`.
+- **스포트라이트 줌 `.sol-spotlight`** — 향수장(`.pf-niche`·`.pf-shelf`)과 북커버 책 선반(`.bc-slot`)의 **채워진 물건**을 누르면(700ms 고스트 클릭 가드 유지) 시트 대신 그 물건만 화면 중앙에 크게 솟아오릅니다(`--ease-expo` FLIP 줌, 클릭한 물건의 화면 위치에서 확대; 배경은 크림-브라스 비네팅 + `blur(4px)`). 아래 프렌치 캡션에 브랜드·이름·상태 배지·용량/향조(또는 원단/사이즈)와 **「상세 명세 보기」** · **「닫기」**가 있고, 확대된 물건을 한 번 더 탭하거나 배경·✕를 눌러 선반으로 돌아갑니다. 빈 칸은 기존처럼 새 추가 폼이 열립니다. 일러스트 SVG(발레복 등)는 `getBBox()`로 viewBox를 조여 화면 가득 크게 보여 줍니다.
+- **상세 히어로 줌** — 상세 시트의 비트리느 히어로(`.sol-detail-hero.vitrine`, 향수·발레복·공방·북커버 공통)는 이제 버튼(`data-act="zoom-hero"`)이라 탭하면 라이트박스 줌(`#solZoom`, z 72)으로 크게 볼 수 있습니다. Escape는 줌 → 스포트라이트 → 블로그 사진 라이트박스 → 시트 순으로 닫습니다.
+- **새 파일 없음** — `index.html` · `cabinet.css` · `cabinet.js` · `sw.js` · `README.md`만 수정했습니다(미니앱 파일 수 유지). `sw.js` 캐시 버전 `v14` → `v15`.

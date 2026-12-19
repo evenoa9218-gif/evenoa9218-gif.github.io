@@ -48,6 +48,17 @@
     --font-myeongjo:'Noto Serif KR','Hahmlet','Nanum Myeongjo','AppleMyungjo','Batang',Georgia,serif;
     --font-latin:'Bodoni Moda','Noto Serif KR',Georgia,'Times New Roman',serif;
     --font-sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    /* Motion tokens · web-design-motion-playbook (cabinet.css와 같은 값) */
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
+    --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+    --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+    --ease-expo:cubic-bezier(0.16,1,0.30,1);
+    --dur-press:140ms;
+    --dur-menu:200ms;
+    --dur-modal:250ms;
+    --dur-sheet-open:480ms;
+    --dur-sheet-close:300ms;
+    --dur-room:360ms;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{
@@ -155,7 +166,9 @@
     position:absolute; display:block; padding:0; margin:0;
     border:0; background:transparent; color:inherit;
     overflow:hidden;
+    transition:transform var(--dur-press) var(--ease-out);
   }
+  .hotspot:active{ transform:scale(.97); }
   .hotspot.door{
     left:158px; top:86px; width:352px; height:620px; border-radius:14px;
     overflow:visible;
@@ -213,7 +226,7 @@
   .arch-right{ left:812px; width:264px; }
   .arch-glow{
     position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    opacity:0; transition:opacity .28s ease;
+    opacity:0; transition:opacity 280ms var(--ease-out);
     background:radial-gradient(70% 60% at 50% 47%, rgba(255,247,222,.42) 0%, rgba(255,245,214,.14) 55%, rgba(255,245,214,0) 78%);
     box-shadow:inset 0 0 0 1.5px rgba(255,246,220,0), inset 0 0 46px rgba(255,244,214,0);
   }
@@ -230,12 +243,13 @@
   }
   @media (prefers-reduced-motion: reduce){
     .hint-ring, .hint-ring::after, .hint-glow, .hint-line, .hotspot.arch.is-hinting .arch-glow{ animation:none !important; }
+    .hotspot:active{ transform:none; }
   }
 
   /* ─────────── Chrome (nav / zoom) ─────────── */
   .chrome{
     position:fixed; inset:0; z-index:20; pointer-events:none;
-    opacity:1; transition:opacity .35s ease;
+    opacity:1; transition:opacity var(--dur-room) var(--ease-out);
   }
   .chrome.is-hidden{ opacity:0; }
   .chrome.is-hidden .topbar > *,
@@ -259,7 +273,7 @@
     display:inline-flex; align-items:center; gap:6px;
     height:44px; padding:0 16px 0 12px; border-radius:999px;
     font-family:var(--font-serif); font-size:13.5px; font-weight:500; letter-spacing:.02em; color:var(--ink);
-    transition:transform .15s ease, background .2s ease;
+    transition:transform var(--dur-press) var(--ease-out), background var(--dur-menu) var(--ease-out);
   }
   .backbtn:active{ transform:scale(.97); background:rgba(255,255,255,.55); }
   .backbtn .arrow{ font-family:var(--font-sans); font-size:15px; line-height:1; color:var(--brass); margin-top:-1px; }
@@ -271,11 +285,11 @@
   .zbtn, .zval{
     height:44px; border:0; background:transparent; color:var(--ink);
     display:flex; align-items:center; justify-content:center; border-radius:999px;
-    transition:background .18s ease, transform .15s ease, opacity .2s ease;
+    transition:background var(--dur-menu) var(--ease-out), transform var(--dur-press) var(--ease-out), opacity var(--dur-menu) var(--ease-out);
   }
   .zbtn{ width:44px; font-family:var(--font-sans); font-size:21px; font-weight:300; line-height:1; padding-bottom:2px; }
   .zval{ min-width:58px; padding:0 6px; font-family:var(--font-latin); font-size:13px; letter-spacing:.03em; font-variant-numeric:tabular-nums; }
-  .zbtn:active, .zval:active{ background:rgba(255,255,255,.58); transform:scale(.94); }
+  .zbtn:active, .zval:active{ background:rgba(255,255,255,.58); transform:scale(.97); }
   .zbtn:disabled{ opacity:.30; cursor:default; }
 
   .navbar{
@@ -287,9 +301,9 @@
     position:relative; height:44px; padding:0 15px; border:0; background:transparent; border-radius:999px;
     font-family:var(--font-serif); font-size:13.5px; font-weight:500; letter-spacing:.03em;
     color:var(--ink-soft); white-space:nowrap;
-    transition:color .2s ease, background .2s ease, transform .15s ease;
+    transition:color var(--dur-menu) var(--ease-out), background var(--dur-menu) var(--ease-out), transform var(--dur-press) var(--ease-out);
   }
-  .navbtn:active{ transform:scale(.95); background:rgba(255,255,255,.55); }
+  .navbtn:active{ transform:scale(.97); background:rgba(255,255,255,.55); }
   .navbtn.is-active{ color:var(--ink-strong); }
   .navbtn.is-active::after{
     content:''; position:absolute; left:50%; bottom:6px; width:14px; height:1.5px; margin-left:-7px;
@@ -313,7 +327,7 @@
     border:1px solid rgba(255,255,255,.72);
     box-shadow:0 8px 22px rgba(72,54,28,.14);
     opacity:0; pointer-events:none; z-index:30;
-    transition:opacity .45s ease, transform .45s ease;
+    transition:opacity var(--dur-room) var(--ease-out), transform var(--dur-room) var(--ease-out);
   }
   .hint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
@@ -650,8 +664,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   const MAX_ZOOM = 5;                  // 100% ~ 500%
   const ROOM_KEYS = ['salon', 'archive', 'cabinet', 'armoire', 'atelier', 'bookcovers'];
   const CAB_KEYS = ['cabinet', 'armoire', 'atelier', 'bookcovers'];
-  const EASE_SILK = 'cubic-bezier(0.22, 1, 0.36, 1)';   // silky ease-out for the door swing
-  const EASE_SINE = 'cubic-bezier(0.37, 0, 0.63, 1)';   // smooth sine in-out for every room fade
+  const EASE_SILK = 'cubic-bezier(0.22, 1, 0.36, 1)';   // silky ease-out (camera glide)
+  const EASE_SINE = 'cubic-bezier(0.37, 0, 0.63, 1)';   // smooth sine in-out (legacy)
+  const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';    // playbook: 등장·퇴장·호버 기본
+  const EASE_EXPO = 'cubic-bezier(0.16, 1, 0.30, 1)';   // playbook: '자신 있는 도착' (문 열림)
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -929,6 +945,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     sc.el.style.opacity = '1';
     sc.el.style.transform = 'none';
     sc.el.style.transformOrigin = '';
+    sc.el.style.filter = 'none';
   }
   function prepIncoming(key) {
     const sc = scenes[key];
@@ -936,6 +953,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     sc.el.style.opacity = '1';
     sc.el.style.transform = 'none';
     sc.el.style.transformOrigin = '';
+    sc.el.style.filter = 'none';
     sc.el.classList.add('is-active');
     liveSet.add(sc);
   }
@@ -951,6 +969,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     sc.el.style.opacity = '1';
     sc.el.style.transform = 'none';
     sc.el.style.transformOrigin = '';
+    sc.el.style.filter = '';
     sc.el.style.zIndex = '';
   }
   function animAll(list) {
@@ -1023,15 +1042,16 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
      (opacity 1 → 0, scale 1 → 1.015) over FADE_OUT_MS; the incoming room breathes
      in (opacity 0 → 1, scale 1.015 → 1) over FADE_IN_MS, starting FADE_OVERLAP_MS
      before the fade-out ends. Both share the soft sine in-out curve. */
-  const FADE_OUT_MS = 440;
-  const FADE_IN_MS = 540;
-  const FADE_OVERLAP_MS = 180;
-  const FADE_BREATH = 1.015;
+  const FADE_OUT_MS = 280;
+  const FADE_IN_MS = 380;
+  const FADE_OVERLAP_MS = 120;
+  const FADE_BREATH = 1.012;
+  const FADE_BLUR = 'blur(2px)';   // 두 방이 겹쳐 두 물체로 보이지 않게 한 스푼
 
   async function fadeThrough(fromKey, toKey, cfg = {}) {
     const from = scenes[fromKey], to = scenes[toKey];
-    const outMs = reducedMotion ? 200 : (cfg.outDur || FADE_OUT_MS);
-    const inMs = reducedMotion ? 220 : (cfg.inDur || FADE_IN_MS);
+    const outMs = reducedMotion ? 160 : (cfg.outDur || FADE_OUT_MS);
+    const inMs = reducedMotion ? 180 : (cfg.inDur || FADE_IN_MS);
     const overlap = reducedMotion ? 0 : (cfg.overlap != null ? cfg.overlap : FADE_OVERLAP_MS);
     const delay = Math.max(0, outMs - overlap);
 
@@ -1042,22 +1062,24 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
 
     let outAnim, inAnim;
     if (reducedMotion) {
+      /* reduced motion: 이동·블러 없이 짧은 크로스페이드만 */
       outAnim = from.el.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: outMs, easing: EASE_SINE, fill: 'both'
+        duration: outMs, easing: EASE_OUT, fill: 'both'
       });
       inAnim = to.el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: inMs, easing: EASE_SINE, delay, fill: 'both'
+        duration: inMs, easing: EASE_OUT, delay, fill: 'both'
       });
     } else {
+      /* playbook §8.3: 짧은 --ease-out 크로스페이드 + 미세한 blur(2px) 로 겹침 정리 */
       const S = cfg.scale || FADE_BREATH;
       outAnim = from.el.animate([
-        { opacity: 1, transform: 'scale(1)' },
-        { opacity: 0, transform: 'scale(' + S + ')' }
-      ], { duration: outMs, easing: EASE_SINE, fill: 'both' });
+        { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
+        { opacity: 0, transform: 'scale(' + S + ')', filter: FADE_BLUR }
+      ], { duration: outMs, easing: EASE_OUT, fill: 'both' });
       inAnim = to.el.animate([
-        { opacity: 0, transform: 'scale(' + S + ')' },
-        { opacity: 1, transform: 'scale(1)' }
-      ], { duration: inMs, easing: EASE_SINE, delay, fill: 'both' });
+        { opacity: 0, transform: 'scale(' + S + ')', filter: FADE_BLUR },
+        { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }
+      ], { duration: inMs, easing: EASE_OUT, delay, fill: 'both' });
     }
     await animAll([outAnim, inAnim]);
     settleIncoming(toKey);
@@ -1092,9 +1114,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   async function doorTransition() {
     const salon = scenes.salon, archive = scenes.archive;
     const openImg = salonOpenEl;
-    const D1 = reducedMotion ? 160 : 480;    // stage 1 · closed door → open door dissolve
-    const HOLD = reducedMotion ? 90 : 220;   // open doorway rests for a beat
-    const D2 = reducedMotion ? 220 : 600;    // stage 2 · archive calm crossfade (600ms)
+    const D1 = reducedMotion ? 140 : 600;    // stage 1 · closed door → open door (--ease-expo 600ms)
+    const HOLD = reducedMotion ? 60 : 160;   // open doorway rests for a beat
+    const D2 = reducedMotion ? 180 : 420;    // stage 2 · archive calm crossfade (--ease-out + blur 2px)
 
     chromeEl.classList.add('is-hidden');
 
@@ -1123,11 +1145,11 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     try {
       // Stage 1 — the real door swings open in place: same framing, same scale.
       openAnim = openImg.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: D1, easing: EASE_SILK, fill: 'both'
+        duration: D1, easing: EASE_EXPO, fill: 'both'
       });
       // The hint ring / Explore glow / serif subtitle fade with the opening door instead of floating over the hallway.
       hotAnims = $$('.hotspot, .salon-subtitle', salon.el).map((h) => h.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: reducedMotion ? 120 : 360, easing: 'ease-out', fill: 'both'
+        duration: reducedMotion ? 100 : 240, easing: EASE_OUT, fill: 'both'
       }));
 
       // Stage 2 is queued now with its delay so the archive stays hidden behind its
@@ -1135,9 +1157,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       const inn = archive.el.animate(reducedMotion
         ? [{ opacity: 0 }, { opacity: 1 }]
         : [
-            { opacity: 0, transform: 'scale(' + FADE_BREATH + ')' },
-            { opacity: 1, transform: 'scale(1)' }
-          ], { duration: D2, easing: EASE_SINE, delay: D1 + HOLD, fill: 'both' });
+            { opacity: 0, transform: 'scale(' + FADE_BREATH + ')', filter: FADE_BLUR },
+            { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }
+          ], { duration: D2, easing: EASE_OUT, delay: D1 + HOLD, fill: 'both' });
 
       // If the visitor had zoomed into the salon, glide back to full view while the door opens,
       // so the open doorway and the archive share one framing.
@@ -1353,10 +1375,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   }
   function showRoomHint(key) {
     const msgs = {
-      cabinet: isPortraitLayout() ? '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기' : '가운데=소장 · 왼쪽=시향 · 오른쪽=위시 · 빈 칸을 누르면 놓기',
+      cabinet: isPortraitLayout() ? '향수를 누르면 크게 보기 · 가운데 소장 · 왼쪽 시향 · 오른쪽 위시' : '향수를 누르면 크게 보기 · 가운데 소장 · 왼쪽 시향 · 오른쪽 위시',
       armoire: isPortraitLayout() ? '옷이나 선반을 누르면 옷장 전체가 열려요 · 좌우로 밀어 보기' : '옷이나 선반을 누르면 옷장 전체가 열려요 · 두 손가락으로 확대',
       atelier: isPortraitLayout() ? '소품을 누르면 작품 기록이 열려요 · 좌우로 밀어 보기' : '공방 소품을 누르면 작품 기록이 열려요 · 두 손가락으로 확대',
-      bookcovers: '북커버를 누르면 작품 기록 · 빈 칸은 새 북커버 놓기'
+      bookcovers: '북커버를 누르면 크게 보기 · 빈 칸은 새 북커버 놓기'
     };
     if (!msgs[key]) return;
     try {
