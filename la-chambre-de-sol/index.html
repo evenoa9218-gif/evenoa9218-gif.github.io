@@ -9,11 +9,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<!-- 명조 웹폰트(Noto Serif KR) — 입구 서브타이틀·안내 힌트에 쓰는 74자만 subset으로 요청해 가볍게 불러옵니다.
+<!-- 명조 웹폰트(Noto Serif KR) — 입구·아카이브 서브타이틀·안내 힌트에 쓰는 76자만 subset으로 요청해 가볍게 불러옵니다.
      피클 미니앱(오프라인 WebView)에서는 이 링크가 닿지 않고, 아래 --font-myeongjo의 내장 'Hahmlet' 명조로 대체됩니다. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&amp;text=%EC%86%94%EC%9D%98%20%EB%B0%A9%E2%80%94%ED%94%84%EB%9D%BC%EC%9D%B4%EB%B9%97%EC%95%84%ED%8B%80%EB%A6%AC%EC%97%90%ED%95%80%EC%B9%98%EB%A1%9C%ED%99%95%EB%8C%80%C2%B7%EB%93%9C%EB%9E%98%EA%B7%B8%EB%8F%99%EB%8D%94%EB%B8%94%ED%83%AD%EC%8A%A4%ED%81%AC%EB%A1%A4%ED%81%B4%EB%A6%AD%EA%B0%80%EC%9A%B4%EB%8D%B0%3D%EC%86%8C%EC%9E%A5%EC%99%BC%EC%AA%BD%EC%8B%9C%ED%96%A5%EC%98%A4%EB%A5%B8%EC%9C%84%EB%B9%88%EC%B9%B8%EC%9D%84%EB%88%84%EB%A5%B4%EB%A9%B4%EB%86%93%EA%B8%B0%EC%98%B7%EB%82%98%EC%84%A0%EB%B0%98%EC%A0%84%EC%B2%B4%EC%97%B4%EB%A0%A4%EC%9A%94%EC%A2%8C%EC%9A%B0%EB%B0%80%EC%96%B4%EB%B3%B4%EB%91%90%EC%86%90%EB%9D%BD%EC%9C%BC%ED%92%88%EC%9E%91%EB%A1%9D%EA%B3%B5&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&amp;text=%EC%86%94%EC%9D%98%20%EB%B0%A9%E2%80%94%ED%94%84%EB%9D%BC%EC%9D%B4%EB%B9%97%EC%95%84%ED%8B%80%EB%A6%AC%EC%97%90%ED%95%80%EC%B9%98%EB%A1%9C%ED%99%95%EB%8C%80%C2%B7%EB%93%9C%EB%9E%98%EA%B7%B8%EB%8F%99%EB%8D%94%EB%B8%94%ED%83%AD%EC%8A%A4%ED%81%AC%EB%A1%A4%ED%81%B4%EB%A6%AD%EA%B0%80%EC%9A%B4%EB%8D%B0%3D%EC%86%8C%EC%9E%A5%EC%99%BC%EC%AA%BD%EC%8B%9C%ED%96%A5%EC%98%A4%EB%A5%B8%EC%9C%84%EB%B9%88%EC%B9%B8%EC%9D%84%EB%88%84%EB%A5%B4%EB%A9%B4%EB%86%93%EA%B8%B0%EC%98%B7%EB%82%98%EC%84%A0%EB%B0%98%EC%A0%84%EC%B2%B4%EC%97%B4%EB%A0%A4%EC%9A%94%EC%A2%8C%EC%9A%B0%EB%B0%80%EC%96%B4%EB%B3%B4%EB%91%90%EC%86%90%EB%9D%BD%EC%9C%BC%ED%92%88%EC%9E%91%EB%A1%9D%EA%B3%B5%EC%B9%B4%EB%B8%8C&amp;display=swap">
 <script>
   /* 현재 화면 방향에 맞는 입구 이미지만 즉시 프리로드 (세로 = 9:16 portrait, 가로 = 16:9 wide) */
   (function () {
@@ -308,29 +308,32 @@
   }
   .hint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
-  /* ─────────── 입구 서브타이틀 (명조) ───────────
-     플레이트에 구워져 있던 고딕 한글 「솔의 방 — 프라이빗 아틀리에」 자리를
-     실제 명조 웹폰트로 다시 앉힌 텍스트. .world 안에 있어 판과 함께 확대·이동합니다. */
-  .salon-subtitle{
-    position:absolute; left:671px; top:340.5px; transform:translate(-50%,-50%);
+  /* ─────────── 입구·아카이브 서브타이틀 (명조) ───────────
+     플레이트에 구워져 있던 고딕 한글 「솔의 방 — 프라이빗 아틀리에」 / 「솔의 방 — 전체 아카이브」
+     자리를 실제 명조 웹폰트로 다시 앉힌 텍스트. .world 안에 있어 판과 함께 확대·이동합니다. */
+  .salon-subtitle, .archive-subtitle{
+    position:absolute; transform:translate(-50%,-50%);
     margin:0; display:flex; align-items:baseline; justify-content:center; gap:.6em;
     font-family:var(--font-myeongjo); color:#3a3226; white-space:nowrap; line-height:1;
     pointer-events:none; text-align:center;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  .salon-subtitle .ss-name{
+  .salon-subtitle{ left:671px; top:340.5px; }
+  .archive-subtitle{ left:671.5px; top:177px; }
+  .salon-subtitle .ss-name, .archive-subtitle .ss-name{
     font-size:16.5px; font-weight:600; letter-spacing:.16em; margin-right:-.16em; color:#2f281e;
   }
-  .salon-subtitle .ss-dash{
+  .salon-subtitle .ss-dash, .archive-subtitle .ss-dash{
     font-size:12px; font-weight:400; letter-spacing:0; color:var(--brass); opacity:.85;
   }
-  .salon-subtitle .ss-sub{
+  .salon-subtitle .ss-sub, .archive-subtitle .ss-sub{
     font-size:13px; font-weight:400; letter-spacing:.2em; margin-right:-.2em; color:#463c2e;
   }
   html[data-layout="portrait"] .salon-subtitle{ left:377px; top:674.5px; gap:.55em; }
-  html[data-layout="portrait"] .salon-subtitle .ss-name{ font-size:24px; letter-spacing:.14em; margin-right:-.14em; }
-  html[data-layout="portrait"] .salon-subtitle .ss-dash{ font-size:16px; }
-  html[data-layout="portrait"] .salon-subtitle .ss-sub{ font-size:17px; letter-spacing:.18em; margin-right:-.18em; }
+  html[data-layout="portrait"] .archive-subtitle{ left:377px; top:437px; gap:.55em; }
+  html[data-layout="portrait"] .salon-subtitle .ss-name, html[data-layout="portrait"] .archive-subtitle .ss-name{ font-size:24px; letter-spacing:.14em; margin-right:-.14em; }
+  html[data-layout="portrait"] .salon-subtitle .ss-dash, html[data-layout="portrait"] .archive-subtitle .ss-dash{ font-size:16px; }
+  html[data-layout="portrait"] .salon-subtitle .ss-sub, html[data-layout="portrait"] .archive-subtitle .ss-sub{ font-size:17px; letter-spacing:.18em; margin-right:-.18em; }
 
   /* ─────────── 세로(9:16 portrait) 레이아웃 핫스팟 보정 ─────────── */
   html[data-layout="portrait"] .hotspot.door .hint-ring{
@@ -379,6 +382,7 @@
     <div class="world">
       <img class="plate" data-wide="assets/archive.webp" data-tall="assets/archive-portrait.webp" width="1344" height="756" draggable="false"
            alt="3연 아치 아카이브 — 왼쪽 Le Cabinet 향수장, 가운데 L'Armoire 발레복 옷장, 오른쪽 L'Atelier 미싱 공방">
+      <p class="archive-subtitle" aria-label="솔의 방 — 전체 아카이브"><span class="ss-name">솔의 방</span><span class="ss-dash" aria-hidden="true">—</span><span class="ss-sub">전체 아카이브</span></p>
       <button class="hotspot arch arch-left" data-action="open-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet 열기">
         <span class="arch-glow" aria-hidden="true"></span>
       </button>
