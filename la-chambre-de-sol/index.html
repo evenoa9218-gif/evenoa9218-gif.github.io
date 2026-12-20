@@ -560,6 +560,8 @@
   <span class="st-bars" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="st-label" id="soundToggleLabel">SOUND OFF</span>
 </button>
+<!-- v23 · 살롱 앰비언트 — 드뷔시·쇼팽풍 클래식 피아노(61초, 96kbps, 루프 페이드) -->
+<audio id="salonAudio" loop preload="none" src="assets/audio/salon-ambient.mp3"></audio>
 
 <!-- 3개 캐비넷 전체 보기 pill · 방별 보조 진입 pill (공방 ↔ 북커버 책 선반) -->
 <div id="roomActions" class="room-actions">
@@ -1793,110 +1795,71 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
 </script>
 <script src="cabinet.js"></script>
 <script>
-/* v22 · 선택적 룸 톤(사운드) 토글 — 외부 음원 파일 없이 Web Audio API로 만드는
-   따뜻하고 극도로 은은한 살롱 룸 톤(부드러운 화음 패드 + 미세한 공기감).
-   평소에는 꺼진 SOUND OFF. AudioContext가 없는 환경(아이폰 피클 WebView 등)에서는 버튼을 숨깁니다. */
+/* v23 · 선택적 룸 톤(사운드) 토글 — 드뷔시·쇼팽풍 클래식 피아노 앰비언트(61초)를
+   <audio id="salonAudio">로 재생한다. 일반 <audio>라 iPhone Safari · PWA · Pickle WebView
+   모두에서 동작하므로 버튼은 항상 표시한다(기존 AudioContext 유무로 숨기던 코드 제거).
+   평소에는 꺼진 SOUND OFF. 누르면 목표 볼륨 0.32까지 1.5초 페이드인, 다시 누르면 0.9초 페이드아웃 후 일시정지. */
 (() => {
   'use strict';
   const btn = document.getElementById('soundToggle');
-  if (!btn) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { btn.hidden = true; return; }
+  const audio = document.getElementById('salonAudio');
+  if (!btn || !audio) return;
   const labelEl = document.getElementById('soundToggleLabel');
-  const TARGET = 0.07;            /* master volume — 극도로 은은하게 */
-  let ctx = null, master = null, built = false, on = false, offTimer = 0;
+  const TARGET = 0.32;             /* 목표 볼륨 — 은은한 살롱 배경음 */
+  const FADE_IN = 1500, FADE_OUT = 900, STEP = 40;
+  let on = false, fadeTimer = 0, fadeFrom = 0, fadeTo = 0, fadeStart = 0, fadeMs = 0;
 
-  function build() {
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
+  audio.loop = true;
+  audio.volume = 0;
 
-    /* 화음 패드 — 낮은 D 메이저 계열(D3 · A3 · E4 · F#4 · A4)을 살짝 어긋나게 겹친 따뜻한 울림 */
-    const padBus = ctx.createGain();
-    padBus.gain.value = 0.9;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = 0.4;
-    padBus.connect(lp); lp.connect(master);
-
-    const voices = [
-      [146.83, 'sine', 0.26, 0],
-      [147.4, 'sine', 0.12, 0],
-      [220.0, 'triangle', 0.16, -4],
-      [329.63, 'sine', 0.10, 3],
-      [369.99, 'sine', 0.055, 0],
-      [440.0, 'sine', 0.04, -3]
-    ];
-    voices.forEach(([f, type, g, det]) => {
-      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
-      if (det) o.detune.value = det;
-      const vg = ctx.createGain(); vg.gain.value = g;
-      o.connect(vg); vg.connect(padBus); o.start();
-    });
-
-    /* 아주 느린 필터·음량 호흡 */
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
-    const lfoG = ctx.createGain(); lfoG.gain.value = 150;
-    lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
-    const amp = ctx.createOscillator(); amp.frequency.value = 0.09;
-    const ampG = ctx.createGain(); ampG.gain.value = 0.1;
-    amp.connect(ampG); ampG.connect(padBus.gain); amp.start();
-
-    /* 공기감 — 부드러운 대역의 아주 작은 노이즈 숨결 */
-    const len = Math.floor(ctx.sampleRate * 3);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.5;
-    const ng = ctx.createGain(); ng.gain.value = 0.05;
-    noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
-    const air = ctx.createOscillator(); air.frequency.value = 0.07;
-    const airG = ctx.createGain(); airG.gain.value = 0.018;
-    air.connect(airG); airG.connect(ng.gain); air.start();
-  }
-  function fade(to, ms) {
-    if (!ctx || !master) return;
-    const t = ctx.currentTime;
-    try {
-      master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(master.gain.value, t);
-      master.gain.linearRampToValueAtTime(to, t + ms / 1000);
-    } catch (e) { master.gain.value = to; }
-  }
   function paint() {
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? '살롱 룸 톤 끄기' : '살롱 룸 톤 켜기');
     if (labelEl) labelEl.textContent = on ? 'SOUND ON' : 'SOUND OFF';
   }
-  function toggle() {
-    if (!on) {
-      clearTimeout(offTimer);
-      try {
-        if (!built) { build(); built = true; }
-        if (ctx.state === 'suspended') ctx.resume();
-        on = true;
-        fade(TARGET, 1800);
-      } catch (e) { on = false; }
-      paint();
-      return;
+  function stopFade() { clearInterval(fadeTimer); fadeTimer = 0; }
+  function fade(to, ms, done) {
+    stopFade();
+    fadeFrom = audio.volume;
+    fadeTo = to; fadeStart = performance.now(); fadeMs = Math.max(1, ms);
+    fadeTimer = setInterval(() => {
+      const t = Math.min(1, (performance.now() - fadeStart) / fadeMs);
+      audio.volume = Math.max(0, Math.min(1, fadeFrom + (fadeTo - fadeFrom) * t));
+      if (t >= 1) { stopFade(); if (done) done(); }
+    }, STEP);
+  }
+  function start() {
+    stopFade();
+    audio.volume = 0;
+    let p;
+    try { p = audio.play(); } catch (e) { on = false; paint(); return; }
+    if (p && p.then) {
+      p.then(() => { if (on) fade(TARGET, FADE_IN); })
+        .catch(() => { on = false; audio.volume = 0; paint(); });
+    } else if (on) {
+      fade(TARGET, FADE_IN);
     }
-    on = false;
-    fade(0, 900);
-    paint();
-    offTimer = setTimeout(() => { if (!on && ctx && ctx.state === 'running') { try { ctx.suspend(); } catch (e) {} } }, 1100);
+  }
+  function stop() {
+    fade(0, FADE_OUT, () => { if (!on) { try { audio.pause(); } catch (e) {} } });
+  }
+  function toggle() {
+    if (!on) { on = true; paint(); start(); return; }
+    on = false; paint(); stop();
   }
   btn.addEventListener('click', toggle);
   document.addEventListener('visibilitychange', () => {
-    if (!built || !ctx) return;
-    if (document.hidden) { if (ctx.state === 'running') { try { ctx.suspend(); } catch (e) {} } }
-    else if (on) { try { ctx.resume(); } catch (e) {} }
+    if (document.hidden) { stopFade(); if (!audio.paused) { try { audio.pause(); } catch (e) {} } }
+    else if (on && audio.paused) start();
   });
   window.__solSound = {
     get on() { return on; },
-    get state() { return ctx ? ctx.state : 'none'; },
-    get gain() { return master ? master.gain.value : 0; }
+    get state() { return audio.paused ? 'paused' : 'playing'; },
+    get gain() { return audio.volume; },
+    get paused() { return audio.paused; },
+    get currentSrc() { return audio.currentSrc || audio.src; },
+    get error() { return audio.error ? audio.error.code : null; }
   };
 })();
 </script>

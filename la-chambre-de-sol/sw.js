@@ -1,13 +1,15 @@
-/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v22)
+/* La Chambre de Sol — 솔의 방 · lightweight Service Worker (v23)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
      so a cache-busted plate (`assets/salon.webp?v=2`) never hits an older unversioned entry
+   - audio (mp3/m4a/ogg/wav): not intercepted — the browser streams it directly (Range requests),
+     so `<audio>` seeking/looping is never served a partial cached response
    - activate: drops every older cache of this app at once (old versions never stick on the home screen)
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v22';
+const CACHE = PREFIX + 'v23';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
@@ -55,6 +57,8 @@ self.addEventListener('fetch', (event) => {
   const accept = req.headers.get('accept') || '';
   const isHTML = req.mode === 'navigate' || accept.indexOf('text/html') !== -1;
   const ext = (url.pathname.split('.').pop() || '').toLowerCase();
+  // Audio streams (salon-ambient.mp3): leave to the browser — Range requests and looping stay native.
+  if (ext === 'mp3' || ext === 'm4a' || ext === 'ogg' || ext === 'wav') return;
   const isCode = isHTML || ext === 'js' || ext === 'css' || ext === 'webmanifest' || ext === 'json';
 
   // HTML navigations + scripts/styles/manifest: network first (fresh content when online),
