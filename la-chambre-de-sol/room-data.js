@@ -37,7 +37,7 @@ window.SOL_ROOM_DATA = {
       "review_url": "https://m.blog.naver.com/solely_only/224508744216",
       "published_at": "2026-12-08",
       "image": "assets/items/bottles/byredo-casablanca-lily.png",
-      "summary_image": "assets/items/gallery/224508744216/g20.jpg",
+      "summary_image": "assets/items/gallery/224508744216/g01.jpg",
       "color": "#a8534c",
       "memo": "",
       "rating": 0,
