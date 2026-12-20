@@ -368,6 +368,69 @@
 
   #probe{ position:fixed; left:0; top:0; width:0; height:0; visibility:hidden; pointer-events:none;
     padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px); }
+
+  /* ─────────── v22 · Rawpetal 무드 — 터치 전 힌트 캡슐 & 선택적 룸 톤 토글 ─────────── */
+  .tap-hint{
+    position:fixed; left:50%; top:calc(var(--safe-top) + 108px); z-index:29;
+    display:inline-flex; align-items:center; gap:6px;
+    transform:translate(-50%, -6px); opacity:0; pointer-events:none;
+    padding:6px 14px; border-radius:999px; white-space:nowrap;
+    font-family:var(--font-myeongjo); font-size:11.5px; letter-spacing:.04em;
+    color:rgba(61,52,40,.88);
+    background:rgba(251,247,240,.74);
+    -webkit-backdrop-filter:blur(10px) saturate(1.1); backdrop-filter:blur(10px) saturate(1.1);
+    border:1px solid rgba(168,135,77,.32);
+    box-shadow:0 6px 16px rgba(72,54,28,.10), inset 0 1px 0 rgba(255,255,255,.7);
+    transition:opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+  }
+  .tap-hint.show{ opacity:.9; transform:translate(-50%, 0); }
+  .tap-hint .th-en{ font-family:var(--font-latin); font-style:italic; font-size:11.5px; letter-spacing:.08em; color:var(--brass); }
+  .tap-hint .th-sep{ color:rgba(168,135,77,.75); }
+  .tap-hint .th-ko{ font-family:var(--font-myeongjo); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .tap-hint{ background:rgba(251,247,240,.94); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tap-hint{ transition:opacity 200ms ease; transform:translate(-50%, 0); }
+  }
+  .sound-toggle{
+    position:fixed; z-index:24; right:12px; top:calc(var(--safe-top) + 64px);
+    display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px 0 10px;
+    border-radius:999px; border:1px solid rgba(168,135,77,.34);
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 6px 16px rgba(72,54,28,.14), inset 0 1px 0 rgba(255,255,255,.72);
+    font-family:var(--font-latin); font-size:9.5px; font-weight:500; letter-spacing:.14em;
+    color:rgba(61,52,40,.72);
+    transition:transform var(--dur-press) var(--ease-out), color var(--dur-menu) var(--ease-out),
+               background var(--dur-menu) var(--ease-out), border-color var(--dur-menu) var(--ease-out);
+  }
+  .sound-toggle:active{ transform:scale(.96); }
+  .sound-toggle.is-on{
+    color:#5b4520; border-color:rgba(168,135,77,.62);
+    background:linear-gradient(180deg, rgba(255,251,240,.90), rgba(244,233,211,.84));
+  }
+  .sound-toggle .st-bars{ display:inline-flex; align-items:flex-end; gap:2px; height:11px; width:13px; }
+  .sound-toggle .st-bars i{
+    display:block; width:2px; height:4px; border-radius:1px; background:rgba(168,135,77,.72);
+    transform-origin:50% 100%;
+  }
+  .sound-toggle .st-bars i:nth-child(2){ height:7px; }
+  .sound-toggle .st-bars i:nth-child(3){ height:5px; }
+  .sound-toggle.is-on .st-bars i{ background:var(--brass); animation:stTone 1.9s ease-in-out infinite; }
+  .sound-toggle.is-on .st-bars i:nth-child(2){ animation-delay:.28s; }
+  .sound-toggle.is-on .st-bars i:nth-child(3){ animation-delay:.55s; }
+  @keyframes stTone{ 0%,100%{ transform:scaleY(.55); } 50%{ transform:scaleY(1); } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .sound-toggle{ background:rgba(251,247,240,.95); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sound-toggle.is-on .st-bars i{ animation:none; }
+    .sound-toggle:active{ transform:none; }
+  }
+  @media (max-width: 359px){
+    .sound-toggle{ padding:0 10px 0 8px; font-size:9px; letter-spacing:.1em; }
+  }
 </style>
 <link rel="stylesheet" href="cabinet.css">
 </head>
@@ -488,6 +551,15 @@
 </div>
 
 <div id="hint" class="hint" role="status"></div>
+
+<!-- v22 · 터치 전 은은한 힌트 마이크로카피 · 선택적 룸 톤(사운드) 토글 -->
+<div id="tapHint" class="tap-hint" role="note" aria-hidden="true">
+  <span class="th-en">tap softly</span><span class="th-sep" aria-hidden="true">·</span><span class="th-ko">가까이 보기</span>
+</div>
+<button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="살롱 룸 톤 켜기">
+  <span class="st-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="st-label" id="soundToggleLabel">SOUND OFF</span>
+</button>
 
 <!-- 3개 캐비넷 전체 보기 pill · 방별 보조 진입 pill (공방 ↔ 북커버 책 선반) -->
 <div id="roomActions" class="room-actions">
@@ -923,6 +995,29 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     $$('.hotspot.arch').forEach((a) => a.classList.remove('is-hinting'));
   }
   function hideHint() { hintEl.classList.remove('show'); }
+  /* v22 · 터치 전 은은한 힌트 — 방 선반 첫 진입에만 잠깐 떠 있다가 물건을 누르면 부드럽게 사라짐 */
+  const tapHintEl = $('#tapHint');
+  let tapHintShowTimer = 0, tapHintKeepTimer = 0;
+  function hideTapHint() {
+    if (!tapHintEl) return;
+    clearTimeout(tapHintShowTimer); clearTimeout(tapHintKeepTimer);
+    tapHintEl.classList.remove('show');
+  }
+  function showTapHint(key) {
+    if (!tapHintEl || !key || key === 'salon' || key === 'archive') return;
+    let seen = false;
+    try { seen = sessionStorage.getItem('sol.taphint.' + key) === '1'; } catch (e) {}
+    if (seen) return;
+    try { sessionStorage.setItem('sol.taphint.' + key, '1'); } catch (e) {}
+    hideTapHint();
+    tapHintShowTimer = setTimeout(() => { tapHintEl.classList.add('show'); }, 560);
+    tapHintKeepTimer = setTimeout(() => { tapHintEl.classList.remove('show'); }, 9200);
+  }
+  window.__solTapHint = { hide: hideTapHint, show: showTapHint };
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('.viewport')) hideTapHint();
+  }, true);
   function showGestureHintOnce() {
     try {
       if (sessionStorage.getItem('sol.hint') === '1') return;
@@ -1233,6 +1328,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     const from = room;
     busy = true;
     hideHint();
+    hideTapHint();
     clearArchHint();
 
     try {
@@ -1413,6 +1509,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     cam.setGoal(cam.clamp(s, tx, ty), 7.5);
   }
   function showRoomHint(key) {
+    showTapHint(key);
     const msgs = {
       cabinet: isPortraitLayout() ? '향수를 누르면 크게 보기 · 가운데 소장 · 왼쪽 시향 · 오른쪽 위시' : '향수를 누르면 크게 보기 · 가운데 소장 · 왼쪽 시향 · 오른쪽 위시',
       armoire: isPortraitLayout() ? '옷이나 선반을 누르면 옷장 전체가 열려요 · 좌우로 밀어 보기' : '옷이나 선반을 누르면 옷장 전체가 열려요 · 두 손가락으로 확대',
@@ -1688,12 +1785,121 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     get lay() { return { w: LAY.w, h: LAY.h, fit: scenes[room].cam.fit }; },
     get archOrigin() { return pendingArchOrigin || lastArchOrigin[room] || null; },
     get lastArchOrigin() { return { ...lastArchOrigin }; },
+    get tapHint() { return !!(tapHintEl && tapHintEl.classList.contains('show')); },
     archOriginFor,
     goTo
   };
 })();
 </script>
 <script src="cabinet.js"></script>
+<script>
+/* v22 · 선택적 룸 톤(사운드) 토글 — 외부 음원 파일 없이 Web Audio API로 만드는
+   따뜻하고 극도로 은은한 살롱 룸 톤(부드러운 화음 패드 + 미세한 공기감).
+   평소에는 꺼진 SOUND OFF. AudioContext가 없는 환경(아이폰 피클 WebView 등)에서는 버튼을 숨깁니다. */
+(() => {
+  'use strict';
+  const btn = document.getElementById('soundToggle');
+  if (!btn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { btn.hidden = true; return; }
+  const labelEl = document.getElementById('soundToggleLabel');
+  const TARGET = 0.07;            /* master volume — 극도로 은은하게 */
+  let ctx = null, master = null, built = false, on = false, offTimer = 0;
+
+  function build() {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+
+    /* 화음 패드 — 낮은 D 메이저 계열(D3 · A3 · E4 · F#4 · A4)을 살짝 어긋나게 겹친 따뜻한 울림 */
+    const padBus = ctx.createGain();
+    padBus.gain.value = 0.9;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = 0.4;
+    padBus.connect(lp); lp.connect(master);
+
+    const voices = [
+      [146.83, 'sine', 0.26, 0],
+      [147.4, 'sine', 0.12, 0],
+      [220.0, 'triangle', 0.16, -4],
+      [329.63, 'sine', 0.10, 3],
+      [369.99, 'sine', 0.055, 0],
+      [440.0, 'sine', 0.04, -3]
+    ];
+    voices.forEach(([f, type, g, det]) => {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+      if (det) o.detune.value = det;
+      const vg = ctx.createGain(); vg.gain.value = g;
+      o.connect(vg); vg.connect(padBus); o.start();
+    });
+
+    /* 아주 느린 필터·음량 호흡 */
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 150;
+    lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+    const amp = ctx.createOscillator(); amp.frequency.value = 0.09;
+    const ampG = ctx.createGain(); ampG.gain.value = 0.1;
+    amp.connect(ampG); ampG.connect(padBus.gain); amp.start();
+
+    /* 공기감 — 부드러운 대역의 아주 작은 노이즈 숨결 */
+    const len = Math.floor(ctx.sampleRate * 3);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.5;
+    const ng = ctx.createGain(); ng.gain.value = 0.05;
+    noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
+    const air = ctx.createOscillator(); air.frequency.value = 0.07;
+    const airG = ctx.createGain(); airG.gain.value = 0.018;
+    air.connect(airG); airG.connect(ng.gain); air.start();
+  }
+  function fade(to, ms) {
+    if (!ctx || !master) return;
+    const t = ctx.currentTime;
+    try {
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(to, t + ms / 1000);
+    } catch (e) { master.gain.value = to; }
+  }
+  function paint() {
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '살롱 룸 톤 끄기' : '살롱 룸 톤 켜기');
+    if (labelEl) labelEl.textContent = on ? 'SOUND ON' : 'SOUND OFF';
+  }
+  function toggle() {
+    if (!on) {
+      clearTimeout(offTimer);
+      try {
+        if (!built) { build(); built = true; }
+        if (ctx.state === 'suspended') ctx.resume();
+        on = true;
+        fade(TARGET, 1800);
+      } catch (e) { on = false; }
+      paint();
+      return;
+    }
+    on = false;
+    fade(0, 900);
+    paint();
+    offTimer = setTimeout(() => { if (!on && ctx && ctx.state === 'running') { try { ctx.suspend(); } catch (e) {} } }, 1100);
+  }
+  btn.addEventListener('click', toggle);
+  document.addEventListener('visibilitychange', () => {
+    if (!built || !ctx) return;
+    if (document.hidden) { if (ctx.state === 'running') { try { ctx.suspend(); } catch (e) {} } }
+    else if (on) { try { ctx.resume(); } catch (e) {} }
+  });
+  window.__solSound = {
+    get on() { return on; },
+    get state() { return ctx ? ctx.state : 'none'; },
+    get gain() { return master ? master.gain.value : 0; }
+  };
+})();
+</script>
 <script>
   /* PWA: lightweight Service Worker (http/https only — skipped inside the Pickle mini-app).
      If a new worker takes over mid-load (an older cache served stale JS/CSS), reload once

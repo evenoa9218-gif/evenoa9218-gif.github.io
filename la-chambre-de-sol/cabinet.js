@@ -2210,6 +2210,7 @@
   }
   function handleHotspot(el, pointerType) {
     if (!el || !el.dataset) return false;
+    if (el.dataset.action === 'pf-slot' || el.dataset.action === 'pf-shelf' || el.dataset.action === 'bc-slot' || el.dataset.action === 'ar-zone' || el.dataset.action === 'at-zone') solTapHintHide();
     var a = el.dataset.action;
     /* A finger/pen tap opens the sheet on pointerup (before the browser's trailing
        compatibility click). Guard that one ghost click so it can't land on the newly
@@ -2475,6 +2476,14 @@
     }
     syncInkIndicators();
     if (sheet.view === 'form') afterPhotoBoxRender();
+    /* v22 · '기억의 한 조각' 인장 — 상세가 열릴 때 한 번 쾅-하고 찍히듯 내려앉음 */
+    var stampEl = $('.sol-stamp', body);
+    if (stampEl) {
+      stampEl.classList.remove('is-stamping');
+      void stampEl.getBoundingClientRect();
+      stampEl.classList.add('is-stamping');
+      setTimeout(function () { if (stampEl) stampEl.classList.remove('is-stamping'); }, 980);
+    }
   }
 
   /* v20 · 세그먼트(.sol-statusseg) · 탭(.sol-tabs) 활성 알약이 미끄러져 이동 (FLIP) */
@@ -2811,6 +2820,77 @@
     return '<div class="sol-fiche"><div class="fiche-head"><span class="fiche-fr">' + esc(fr) + '</span><span class="fiche-ko">' + esc(ko) + '</span></div>' +
       '<div class="sol-rows">' + body + '</div></div>';
   }
+
+  /* v22 · Rawpetal 무드 — 로마 숫자 인덱스 · 시적 한 줄 캡션 · '기억의 한 조각' 인장 */
+  function solRoman(n) {
+    if (!(n > 0)) return 'I';
+    var table = [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    var out = '';
+    for (var i = 0; i < table.length; i++) {
+      while (n >= table[i][0]) { out += table[i][1]; n -= table[i][0]; }
+    }
+    return out;
+  }
+  function solRomanIndex(kind, id) {
+    var arr;
+    if (kind === 'perfume') arr = PF.items;
+    else if (kind === 'armoire') arr = AR.items.concat(AR.wishes);
+    else arr = AT.items;
+    for (var i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) === String(id)) return solRoman(i + 1);
+    }
+    return 'I';
+  }
+  function solMoodLine(kind, item) {
+    if (!item) return '';
+    if (item.mood) return String(item.mood);
+    if (kind === 'perfume') {
+      var fams = (item.families || []).slice(0, 2).join(' · ');
+      return fams ? fams + '의 잔향' : '기억에 남는 한 모금의 향';
+    }
+    if (kind === 'armoire') {
+      return item.status === '입고예정' ? '언젠가 함께할 날을 기다리는 한 벌' : '옷장 속, 나를 닮은 한 벌';
+    }
+    if (item.status === '완성') return '손끝에서 완성된 작은 정성';
+    if (item.status === '진행중') return '바늘과 실이 이어 가는 중';
+    return '언젠가 만들어 볼 작은 상상';
+  }
+  function solMoodlineHTML(kind, item) {
+    if (!item) return '';
+    var line = solMoodLine(kind, item);
+    if (!line) return '';
+    var idx = solRomanIndex(kind, item.id);
+    return '<div class="sol-moodline" role="note" aria-label="인상 한 줄 · ' + esc(idx) + '">' +
+      '<span class="mood-roman" aria-hidden="true">' + esc(idx) + '</span>' +
+      '<p class="mood-line">' + esc(line) + '</p></div>';
+  }
+  var solStampSeq = 0;
+  function souvenirStampHTML(kind) {
+    var word = kind === 'armoire' ? 'Ballet' : (kind === 'atelier' ? 'Atelier' : 'Parfum');
+    var a1 = 'solStampArc' + (++solStampSeq);
+    var a2 = 'solStampArc' + solStampSeq + 'b';
+    return '<div class="sol-stamp-wrap">' +
+      '<svg class="sol-stamp" viewBox="0 0 120 120" role="img" aria-label="기억의 한 조각 — Souvenir de Sol 2026 인장">' +
+        '<defs>' +
+          '<path id="' + a1 + '" d="M 60 60 m -41 0 a 41 41 0 1 1 82 0"/>' +
+          '<path id="' + a2 + '" d="M 60 60 m -38.5 0 a 38.5 38.5 0 1 0 77 0"/>' +
+        '</defs>' +
+        '<circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+        '<circle cx="60" cy="60" r="52.4" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="1.5 2.3"/>' +
+        '<circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-width=".9"/>' +
+        '<text class="stamp-arc"><textPath href="#' + a1 + '" startOffset="50%" text-anchor="middle">SOUVENIR DE SOL · 2026</textPath></text>' +
+        '<text class="stamp-arc"><textPath href="#' + a2 + '" startOffset="50%" text-anchor="middle">LA CHAMBRE DE SOL</textPath></text>' +
+        '<path d="M17.6 60 l2.2 2.2 -2.2 2.2 -2.2 -2.2z M102.4 60 l2.2 2.2 -2.2 2.2 -2.2 -2.2z" fill="currentColor"/>' +
+        '<text x="60" y="57.5" text-anchor="middle" class="stamp-kind">' + word + '</text>' +
+        '<path d="M60 63.5 l1.9 1.9 -1.9 1.9 -1.9 -1.9z" fill="currentColor"/>' +
+        '<text x="60" y="75" text-anchor="middle" class="stamp-year">MMXXVI</text>' +
+      '</svg>' +
+      '<span class="sol-stamp-cap">기억의 한 조각</span>' +
+    '</div>';
+  }
+  function solTapHintHide() {
+    if (window.__solTapHint && window.__solTapHint.hide) window.__solTapHint.hide();
+  }
   /* Atelier Vitrine — 아치형 몰딩 프레임 · 브라스 이중 헤어라인 · 파우더 블루 실크 매트 */
   function vitrineHTML(room, tag, art, name) {
     return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
@@ -2844,6 +2924,7 @@
     html += '<div class="sol-brandline">' + esc(p.brand || '—') + '</div>';
     html += '<h2 class="sol-h1">' + esc(p.name) + '</h2>';
     if (p.name_en) html += '<div class="sol-h1-en">' + esc(p.name_en) + '</div>';
+    html += solMoodlineHTML('perfume', p);
     if (p.price_text) {
       var parts = String(p.price_text).split('·');
       html += '<div class="sol-price">' + esc(parts[0].trim()) +
@@ -2868,6 +2949,7 @@
       ['진열 위치', esc(PF_ZONE[st].label + ' · ' + pfSlotLabel(p))],
       [dated ? dated.label : '기록일', dated ? esc(fmtDate(dated.value)) : '—']
     ]);
+    html += souvenirStampHTML('perfume');
 
     if ((p.top || []).length || (p.middle || []).length || (p.base || []).length) {
       html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">향 노트</span><em>Notes</em></div><div class="sol-pyr">';
@@ -2932,6 +3014,7 @@
     var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", itemArt(it), it.name);
     html += '<div class="sol-brandline">' + esc(it.brand || '기타') + '</div>';
     html += '<h2 class="sol-h1">' + esc(it.name) + '</h2>';
+    html += solMoodlineHTML('armoire', it);
     if (Number(it.price)) html += '<div class="sol-price">' + fmtWon(it.price) + '</div>';
     html += '<div class="sol-tags"><span>' + esc(it.cat) + '</span><span class="is-brass">' + esc(stTxt) + '</span></div>';
     if (it.sample) html += '<div class="sol-meta" style="text-align:center;justify-content:center;margin-top:6px">샘플 옷 · 자유롭게 수정하거나 삭제할 수 있어요</div>';
@@ -2948,6 +3031,7 @@
       ['등록일', fmtDate(it.createdAt || Date.now())],
       ['코디 기록', coordCount ? esc(coordCount + '벌의 저장 코디에 등장') : '아직 저장된 코디가 없어요', true]
     ]);
+    html += souvenirStampHTML('armoire');
 
     if (!wish) {
       var wear = Number(it.wear) || 0;
@@ -2995,6 +3079,7 @@
     var html = vitrineHTML('at', esc(a.cat), art, a.name);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
+    html += solMoodlineHTML('atelier', a);
     html += '<div class="sol-tags"><span class="is-brass">' + esc(stTxt) + '</span>' + (a.date ? '<span>' + esc(String(a.date).replace(/-/g, '.')) + '</span>' : '') + '</div>';
 
     html += '<div class="sol-steps" role="list" aria-label="제작 진행 상태">' + AT_FLOW.map(function (s, i) {
@@ -3011,6 +3096,7 @@
       ['완성일', a.date ? esc(String(a.date).replace(/-/g, '.')) : '—'],
       ['기록일', fmtDate(a.createdAt || Date.now())]
     ]);
+    html += souvenirStampHTML('atelier');
 
     if (a.memo) {
       html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">제작 메모</span><em>Note d\'Atelier</em></div><div class="sol-quote">' + esc(a.memo).replace(/\n/g, '<br>') + '</div>';
@@ -4334,8 +4420,10 @@
       '<div class="sol-spot-stage"><span class="sol-spot-glow" aria-hidden="true"></span>' +
       '<button type="button" class="sol-spot-art" data-spot="detail"></button></div>' +
       '<div class="sol-spot-cap">' +
+      '<span class="sol-spot-roman" aria-hidden="true"></span>' +
       '<span class="sol-spot-kicker"></span>' +
       '<h3 class="sol-spot-name" id="solSpotTitle"></h3>' +
+      '<p class="sol-spot-mood"></p>' +
       '<span class="sol-spot-badge" hidden></span>' +
       '<div class="sol-spot-meta"></div>' +
       '<div class="sol-spot-actions">' +
@@ -4367,6 +4455,12 @@
     art.setAttribute('aria-label', (opts.name || '물건') + ' — 상세 명세 보기');
     q('.sol-spot-kicker').textContent = opts.kicker || '';
     q('.sol-spot-name').textContent = opts.name || '';
+    var romanEl = q('.sol-spot-roman');
+    romanEl.textContent = opts.roman || '';
+    romanEl.hidden = !opts.roman;
+    var moodEl = q('.sol-spot-mood');
+    moodEl.textContent = opts.mood || '';
+    moodEl.hidden = !opts.mood;
     var badge = q('.sol-spot-badge');
     if (opts.badge) {
       badge.hidden = false;
@@ -4467,6 +4561,8 @@
       kind: 'perfume', id: p.id, artHTML: art, photo: isPhoto,
       kicker: p.brand || 'Maison',
       name: p.name || '향수',
+      roman: solRomanIndex('perfume', p.id),
+      mood: solMoodLine('perfume', p),
       badge: zone.label, badgeCls: zone.badge || '',
       meta: meta, sourceEl: el, guardClick: guard
     });
@@ -4482,6 +4578,8 @@
       kind: 'atelier', id: a.id, artHTML: art,
       kicker: 'La Bibliothèque · 북커버',
       name: a.name || '북커버',
+      roman: solRomanIndex('atelier', a.id),
+      mood: solMoodLine('atelier', a),
       badge: stTxt, badgeCls: atStatusClass(stTxt),
       meta: meta, sourceEl: el, guardClick: guard
     });

@@ -1862,3 +1862,125 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
   .sol-ink{ transition:opacity 140ms ease !important; }
   .sol-view-ghost{ display:none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v22 · Rawpetal 무드
+   ① 선택 집중 아우라 & 배경 블러  · ② 로마 숫자 & 시적 한 줄 캡션
+   ③ '기억의 한 조각' 인장 스탬프  ·  (④ 힌트·⑤ 사운드 토글은 index.html)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 스포트라이트: 배경 블러 10px + 크림·파우더블루·로즈빛 방사형 후광 + 부유 ── */
+.sol-spot-bg{
+  -webkit-backdrop-filter:blur(10px) saturate(1.05);
+  backdrop-filter:blur(10px) saturate(1.05);
+  background:
+    radial-gradient(66% 54% at 50% 40%, rgba(255,244,228,.22) 0%, rgba(232,196,172,.10) 36%, rgba(26,18,10,0) 72%),
+    radial-gradient(120% 92% at 50% 46%, rgba(44,32,24,.50) 0%, rgba(26,18,13,.76) 100%);
+}
+.sol-spot-art{ isolation:isolate; }
+.sol-spot-art::before{
+  content:''; position:absolute; left:50%; top:50%; z-index:0; pointer-events:none;
+  width:min(128vw, 540px); aspect-ratio:1; border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 47%,
+      rgba(255,246,228,.64) 0%,
+      rgba(255,228,208,.40) 22%,
+      rgba(168,198,222,.36) 42%,
+      rgba(224,160,166,.28) 60%,
+      rgba(224,160,166,0) 74%);
+  filter:blur(6px);
+  opacity:0; transform:translate(-50%,-50%) scale(.86);
+  transition:opacity 560ms var(--ease-out) 60ms, transform 900ms var(--ease-expo) 40ms;
+}
+.sol-spotlight.is-open .sol-spot-art::before{
+  opacity:1; transform:translate(-50%,-50%) scale(1);
+  animation:solSpotAura 7.2s ease-in-out .7s infinite;
+}
+@keyframes solSpotAura{
+  0%,100%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+  50%{ opacity:.82; transform:translate(-50%,-50%) scale(1.045); }
+}
+.sol-spot-art img, .sol-spot-art svg{ position:relative; z-index:1; }
+.sol-spotlight.is-open .sol-spot-art img,
+.sol-spotlight.is-open .sol-spot-art svg{ animation:solSpotFloat 5.8s ease-in-out infinite; }
+@keyframes solSpotFloat{
+  0%,100%{ transform:translateY(-2px); }
+  50%{ transform:translateY(2px); }
+}
+
+/* ── ② 스포트라이트 캡션 — 로마 숫자 인덱스 + 시적 한 줄 ── */
+.sol-spot-roman{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-latin); font-size:12px; font-weight:500; letter-spacing:.34em; text-indent:.34em;
+  color:#ecd7a8; text-shadow:0 1px 6px rgba(10,6,2,.5);
+}
+.sol-spot-roman::before, .sol-spot-roman::after{
+  content:''; width:20px; height:1px; flex:0 0 auto;
+  background:linear-gradient(90deg, rgba(236,215,168,0), rgba(236,215,168,.75));
+}
+.sol-spot-roman::after{ transform:scaleX(-1); }
+.sol-spot-mood{
+  margin:2px 0 0; font-family:var(--font-myeongjo); font-size:13.5px; font-weight:500;
+  line-height:1.55; letter-spacing:.04em; color:rgba(255,247,234,.94);
+  text-wrap:balance; word-break:keep-all; text-shadow:0 2px 10px rgba(10,6,2,.5);
+}
+.sol-spot-mood::before{ content:'“'; color:#e6cf9f; margin-right:1px; }
+.sol-spot-mood::after{ content:'”'; color:#e6cf9f; margin-left:1px; }
+.sol-spot-mood:empty{ display:none; }
+@media (max-height: 640px){
+  .sol-spot-roman{ font-size:11px; }
+  .sol-spot-mood{ font-size:12.5px; }
+}
+
+/* ── ② 상세 상단 — 로마 숫자 인덱스 + 시적 한 줄 ── */
+.sol-moodline{
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  margin:9px auto 1px; max-width:34ch; text-align:center;
+}
+.mood-roman{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-latin); font-size:11px; font-weight:500; letter-spacing:.34em; text-indent:.34em;
+  color:var(--lc-brass);
+}
+.mood-roman::before, .mood-roman::after{
+  content:''; width:16px; height:1px; flex:0 0 auto;
+  background:linear-gradient(90deg, rgba(168,135,77,0), rgba(168,135,77,.72));
+}
+.mood-roman::after{ transform:scaleX(-1); }
+.mood-line{
+  margin:0; font-family:var(--font-myeongjo); font-size:14px; font-weight:500; line-height:1.6;
+  letter-spacing:.03em; color:#5c4628; word-break:keep-all; text-wrap:balance;
+}
+.mood-line::before, .mood-line::after{ font-family:var(--font-latin); color:var(--lc-brass); }
+.mood-line::before{ content:'“'; margin-right:2px; }
+.mood-line::after{ content:'”'; margin-left:2px; }
+
+/* ── ③ '기억의 한 조각' 인장 스탬프 — 명세표 아래 앤틱 브라스·크림 ── */
+.sol-stamp-wrap{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:14px auto 2px; }
+.sol-stamp{
+  width:96px; height:96px; color:#9c7c46; opacity:.86;
+  transform:rotate(-7deg); transform-origin:50% 50%;
+  mix-blend-mode:multiply; filter:drop-shadow(0 1px 0 rgba(255,255,255,.55));
+  overflow:visible;
+}
+.sol-stamp.is-stamping{ animation:solStampIn 560ms var(--ease-expo) 140ms backwards; }
+@keyframes solStampIn{
+  from{ opacity:0; transform:rotate(-7deg) scale(1.28); }
+  to{ opacity:.86; transform:rotate(-7deg) scale(1); }
+}
+.sol-stamp .stamp-arc{ font-family:var(--font-latin); font-size:7.2px; font-weight:500; letter-spacing:1.05px; fill:currentColor; }
+.sol-stamp .stamp-kind{ font-family:var(--font-latin); font-style:italic; font-weight:500; font-size:11px; letter-spacing:.5px; fill:currentColor; }
+.sol-stamp .stamp-year{ font-family:var(--font-latin); font-weight:500; font-size:6.2px; letter-spacing:1.3px; fill:currentColor; }
+.sol-stamp-cap{
+  font-family:var(--font-myeongjo); font-size:10px; font-weight:500; letter-spacing:.22em; text-indent:.22em;
+  color:rgba(140,110,62,.92);
+}
+
+/* ── v22 reduced motion: 부유·아우라 호흡·스탬프 낙하를 빼고 페이드만 ── */
+@media (prefers-reduced-motion: reduce){
+  .sol-spot-art::before{ transition:opacity 140ms ease; transform:translate(-50%,-50%); }
+  .sol-spotlight.is-open .sol-spot-art::before{ animation:none; transform:translate(-50%,-50%); }
+  .sol-spotlight.is-open .sol-spot-art img,
+  .sol-spotlight.is-open .sol-spot-art svg{ animation:none; }
+  .sol-stamp.is-stamping{ animation:solFade 160ms ease backwards; transform:rotate(-7deg); }
+}
