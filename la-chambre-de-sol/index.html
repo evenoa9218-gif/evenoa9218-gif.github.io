@@ -1060,9 +1060,20 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     to.cam.snapTo(defaultCamFor(toKey));
     to.cam.setGoal(defaultCamFor(toKey), 12);
 
+    /* v20 · 아치 줌: 누른 아치 중심(뷰포트 px)을 transform-origin으로 삼아 그 점을 향해 살짝 확대하며
+       오가는 전환. 두 장면 모두 같은 원점에서 scale(1)↔scale(1.06)을 오가므로
+       들어갈 때는 아치 속으로 빨려 들어가듯, 돌아올 때는 그 아치에서 빠져나오듯 자연스럽게 이어집니다. */
+    const originCss = (!reducedMotion && cfg.origin)
+      ? (cfg.origin.x.toFixed(1) + 'px ' + cfg.origin.y.toFixed(1) + 'px')
+      : null;
+    if (originCss) {
+      from.el.style.transformOrigin = originCss;
+      to.el.style.transformOrigin = originCss;
+    }
+
     let outAnim, inAnim;
     if (reducedMotion) {
-      /* reduced motion: 이동·블러 없이 짧은 크로스페이드만 */
+      /* reduced motion: 이동·확대·블러 없이 짧은 크로스페이드만 */
       outAnim = from.el.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: outMs, easing: EASE_OUT, fill: 'both'
       });
@@ -1086,14 +1097,42 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     finishOutgoing(fromKey);
   }
 
-  /* Archive → cabinet: the archive softly dissolves away and the cabinet breathes in. */
+  /* v20 · 아치 줌 전환 — 아카이브의 3연 아치별 중심 좌표(뷰포트 px) */
+  const ARCH_ORDER = ['cabinet', 'armoire', 'atelier'];
+  let pendingArchOrigin = null;          // 방금 누른 아치의 중심 (fireHotspot에서 기록)
+  const lastArchOrigin = {};             // 방별로 마지막에 들어간 아치 중심 — 돌아올 때 역방향 원점
+  function archOriginFor(target, el) {
+    if (el && el.getBoundingClientRect) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    const idx = ARCH_ORDER.indexOf(target);
+    const G = window.SOL_GEO && window.SOL_GEO.archive && window.SOL_GEO.archive[LAY.tall ? 'tall' : 'wide'];
+    const a = (idx >= 0 && G && G.arches) ? G.arches[idx] : null;
+    if (!a) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const c = defaultCamFor('archive');
+    return { x: c.tx + (a.x + a.w / 2) * c.s, y: c.ty + (a.y + a.h / 2) * c.s };
+  }
+  const ARCH_ZOOM = 1.06;                // 아치 줌 전환 배율
+
+  /* Archive → cabinet: 누른 아치 중심을 원점으로 아카이브가 그 아치 속으로 빨려 들어가고,
+     새 방은 같은 원점에서 살짝 줌인(1.06 → 1)하며 떠오릅니다. */
   function archTransition(target) {
-    return fadeThrough('archive', target);
+    const origin = pendingArchOrigin || lastArchOrigin[target] || archOriginFor(target, null);
+    pendingArchOrigin = null;
+    lastArchOrigin[target] = origin;
+    return fadeThrough('archive', target, {
+      origin: origin, scale: ARCH_ZOOM, outDur: 300, inDur: 440, overlap: 130
+    });
   }
 
-  /* Cabinet → archive: the cabinet dissolves away and the 3-arch archive breathes in. */
+  /* Cabinet → archive: 역방향 — 같은 아치 중심을 원점으로 방이 아치 속으로 녹아들고
+     아카이브가 그 아치에서 빠져나오듯(1.06 → 1) 제자리로 돌아옵니다. */
   async function backToArchive(fromKey) {
-    await fadeThrough(fromKey, 'archive');
+    const origin = lastArchOrigin[fromKey] || archOriginFor(fromKey, null);
+    await fadeThrough(fromKey, 'archive', {
+      origin: origin, scale: ARCH_ZOOM, outDur: 280, inDur: 430, overlap: 120
+    });
     pulseArches();
   }
 
@@ -1399,7 +1438,11 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     if (action === 'enter-door') {
       goTo('archive');
     } else if (action === 'open-room') {
-      goTo(el.dataset.roomTarget);
+      /* v20 · 누른 아치의 화면 중심을 아치 줌 전환의 transform-origin으로 기록 */
+      const tgt = el.dataset.roomTarget;
+      pendingArchOrigin = archOriginFor(tgt, el);
+      lastArchOrigin[tgt] = pendingArchOrigin;
+      goTo(tgt);
     } else if (window.__solCabinet && window.__solCabinet.handleHotspot(el, pointerType)) {
       /* cabinet hotspot (perfume niche / armoire / atelier) */
     }
@@ -1643,6 +1686,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     get goalZoom() { return scenes[room].cam.goal.s / scenes[room].cam.fit; },
     get layout() { return LAY.tall ? 'portrait' : 'wide'; },
     get lay() { return { w: LAY.w, h: LAY.h, fit: scenes[room].cam.fit }; },
+    get archOrigin() { return pendingArchOrigin || lastArchOrigin[room] || null; },
+    get lastArchOrigin() { return { ...lastArchOrigin }; },
+    archOriginFor,
     goTo
   };
 })();

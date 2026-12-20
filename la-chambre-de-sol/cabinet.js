@@ -1253,15 +1253,78 @@
     }
   };
 
-  /* ────────────────────────── toast ────────────────────────── */
+  /* ────────────────────────── toast (v20 · 프렌치 토스트) ──────────────────────────
+     상단 안전영역 아래에서 크림 아이보리 + 브라스 헤어라인 + 명조체로 내려왔다가,
+     들어온 길(위)로 사라집니다. 위로 살짝 밀면 바로 닫힙니다. */
   var toastTimer = 0;
+  var toastDrag = null;
+  function toastHide() {
+    var el = $('#solToast');
+    if (!el) return;
+    el.classList.remove('is-on', 'is-dragging');
+    el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';
+    clearTimeout(toastTimer);
+  }
   function toast(msg) {
     var el = $('#solToast');
     if (!el) return;
+    if (toastDrag) toastDrag = null;
+    el.classList.remove('is-dragging');
+    el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';
     el.textContent = msg;
-    el.classList.add('is-on');
+    if (!el.classList.contains('is-on')) {
+      void el.offsetWidth;
+      el.classList.add('is-on');
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2600);
+    toastTimer = setTimeout(toastHide, 2600);
+  }
+  function initToastSwipe() {
+    var el = $('#solToast');
+    if (!el) return;
+    el.addEventListener('pointerdown', function (e) {
+      if (!el.classList.contains('is-on')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      toastDrag = { id: e.pointerId, y: e.clientY, ldy: e.clientY, lt: performance.now(), dy: 0, vy: 0 };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!toastDrag || e.pointerId !== toastDrag.id) return;
+      var dy = e.clientY - toastDrag.y;
+      if (dy > 0) dy = dy * 0.2;
+      toastDrag.dy = dy;
+      var now = performance.now(), dt = now - toastDrag.lt;
+      if (dt > 0) toastDrag.vy = toastDrag.vy * 0.6 + ((e.clientY - toastDrag.ldy) / dt) * 0.4;
+      toastDrag.ldy = e.clientY; toastDrag.lt = now;
+      el.style.transform = 'translate(-50%, ' + dy.toFixed(1) + 'px)';
+      el.style.opacity = String(Math.max(0, 1 - Math.max(0, -dy) / 48));
+    });
+    function end(e) {
+      if (!toastDrag || e.pointerId !== toastDrag.id) return;
+      var d = toastDrag; toastDrag = null;
+      try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      el.classList.remove('is-dragging');
+      var up = -d.dy;
+      if (up >= 18 || d.vy < -0.35) {
+        /* 위로 밀어 바로 닫힘 — 들어온 길로 나갑니다 */
+        clearTimeout(toastTimer);
+        el.classList.remove('is-on');
+        el.style.transition = 'opacity 200ms ease, transform 220ms var(--ease-out)';
+        el.style.transform = 'translate(-50%, -28px)';
+        el.style.opacity = '0';
+        setTimeout(function () {
+          if (!el.classList.contains('is-on')) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; }
+        }, 240);
+      } else {
+        el.style.transition = 'opacity 220ms ease, transform 300ms var(--ease-expo)';
+        el.style.transform = ''; el.style.opacity = '';
+        setTimeout(function () { if (!toastDrag) el.style.transition = ''; }, 320);
+      }
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
   }
 
   /* ────────────────────────── constants / state ────────────────────────── */
@@ -1312,6 +1375,7 @@
   var enteredKinds = {};
   var pendingEnter = 0;
   var enterTimer = 0;
+  var inkMemory = {};              // v20 · 세그먼트·탭 활성 알약의 직전 위치(FLIP)
   var EASE_OUT_JS = 'cubic-bezier(0.23, 1, 0.32, 1)';
   var EASE_EXPO_JS = 'cubic-bezier(0.16, 1, 0.30, 1)';
   function prefersReduce() {
@@ -2231,6 +2295,8 @@
 
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
+    resetSheetDragInline();
+    inkMemory = {};
     requestAnimationFrame(function () { modal.classList.add('is-open'); });
     render(true);
   }
@@ -2244,9 +2310,28 @@
     var wasKb = sheet.kind;
     sheet.kind = null; sheet.view = 'list'; sheet.param = null; sheet.hist = []; sheet.form = null;
     setTimeout(function () {
-      if (!sheet.kind) { modal.hidden = true; if (body) body.innerHTML = ''; }
+      if (!sheet.kind) {
+        modal.hidden = true; if (body) body.innerHTML = '';
+        resetSheetDragInline();
+        clearGhosts();
+      }
     }, 340);
     if (wasKb && window.__solCabinet_onClose) window.__solCabinet_onClose();
+  }
+  /* v20 · 시트 스와이프 닫기·뷰 크로스페이드가 남긴 인라인 스타일·고스트 정리 */
+  function resetSheetDragInline() {
+    if (!sheetEl) return;
+    sheetEl.style.transition = ''; sheetEl.style.transform = '';
+    sheetEl.classList.remove('is-dragging');
+    if (modal) {
+      modal.classList.remove('is-dragging');
+      var v = $('.sol-veil', modal);
+      if (v) { v.style.transition = ''; v.style.opacity = ''; }
+    }
+  }
+  function clearGhosts() {
+    if (!sheetEl) return;
+    $$('.sol-view-ghost', sheetEl).forEach(function (g) { if (g.parentNode) g.parentNode.removeChild(g); });
   }
   function goView(view, param, opts) {
     sheet.hist.push({ view: sheet.view, param: sheet.param });
@@ -2254,6 +2339,7 @@
     sheet.param = param != null ? String(param) : null;
     sheet.armed = null; sheet.notice = '';
     pendingEnter = 'view';
+    inkMemory = {};
     if (view === 'form') startForm(sheet.kind, sheet.param, opts || {});
     render(true);
   }
@@ -2263,6 +2349,7 @@
     if (view === 'list') sheet.hist = [];
     sheet.armed = null; sheet.notice = '';
     pendingEnter = 'view';
+    inkMemory = {};
     if (view === 'form') startForm(sheet.kind, sheet.param, opts || {});
     else sheet.form = null;
     render(true);
@@ -2275,6 +2362,7 @@
     if (sheet.view === 'form') { /* keep existing form state if we came from it */ }
     else sheet.form = null;
     pendingEnter = 'view';
+    inkMemory = {};
     render(true);
   }
 
@@ -2327,9 +2415,49 @@
     else if (sheet.view === 'manual') html = manualHTML();
 
     parkStaticLinks();
+
+    /* v20 · 같은 시트 안 뷰 전환 — 옛 내용을 고스트 레이어로 옮겨 180ms 크로스페이드로
+       빼고, 새 내용은 translateY(6px)에서 180ms ease-out 으로 떠오릅니다. */
+    var ghost = null;
+    if (pendingEnter === 'view' && !prefersReduce() && body.childNodes.length && sheetEl) {
+      var bodyRect = body.getBoundingClientRect();
+      var sheetRect = sheetEl.getBoundingClientRect();
+      if (bodyRect.width > 0 && bodyRect.height > 0) {
+        ghost = document.createElement('div');
+        ghost.className = 'sol-view-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.left = (bodyRect.left - sheetRect.left) + 'px';
+        ghost.style.top = (bodyRect.top - sheetRect.top) + 'px';
+        ghost.style.width = bodyRect.width + 'px';
+        ghost.style.height = bodyRect.height + 'px';
+        var gcs = getComputedStyle(body);
+        ghost.style.padding = gcs.padding;
+        var holder = ghost;
+        if (prevScroll > 0) {
+          holder = document.createElement('div');
+          holder.style.transform = 'translateY(' + (-prevScroll) + 'px)';
+          ghost.appendChild(holder);
+        }
+        while (body.firstChild) holder.appendChild(body.firstChild);
+        var gid = ghost.querySelectorAll('[id]');
+        for (var gi = 0; gi < gid.length; gi++) gid[gi].removeAttribute('id');
+        sheetEl.appendChild(ghost);
+      }
+    }
+
     body.innerHTML = html;
     mountStaticLinks();
     body.scrollTop = resetScroll ? 0 : prevScroll;
+
+    if (ghost) {
+      var gout = ghost.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-5px)' }
+      ], { duration: 180, easing: EASE_OUT_JS, fill: 'both' });
+      var gfin = function () { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); };
+      gout.finished.then(gfin, gfin);
+      setTimeout(gfin, 320);
+    }
 
     if (pendingEnter) {
       var enterMode = pendingEnter; pendingEnter = 0;
@@ -2343,9 +2471,55 @@
         setTimeout(function () { if (grid) grid.classList.remove('is-stagger'); }, 760);
       }
       clearTimeout(enterTimer);
-      enterTimer = setTimeout(function () { if (body) body.classList.remove('is-enter'); }, 400);
+      enterTimer = setTimeout(function () { if (body) body.classList.remove('is-enter'); }, enterMode === 'view' ? 300 : 400);
     }
+    syncInkIndicators();
     if (sheet.view === 'form') afterPhotoBoxRender();
+  }
+
+  /* v20 · 세그먼트(.sol-statusseg) · 탭(.sol-tabs) 활성 알약이 미끄러져 이동 (FLIP) */
+  function paintInk(container, key) {
+    if (!container) return;
+    var active = container.querySelector('.is-on, .is-active');
+    var ink = null;
+    var kids = container.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains('sol-ink')) { ink = kids[i]; break; }
+    }
+    if (!ink) {
+      ink = document.createElement('span');
+      ink.className = 'sol-ink';
+      ink.setAttribute('aria-hidden', 'true');
+      container.insertBefore(ink, container.firstChild);
+    }
+    if (!active) { ink.style.opacity = '0'; return; }
+    ink.style.opacity = '';
+    var x = active.offsetLeft, y = active.offsetTop, w = active.offsetWidth, h = active.offsetHeight;
+    ink.setAttribute('data-val', active.getAttribute('data-val') || '');
+    var prev = inkMemory[key];
+    if (prev && Math.abs(prev.w - w) < 0.5 && Math.abs(prev.h - h) < 0.5 && Math.abs(prev.x - x) > 0.5) {
+      ink.style.transition = 'none';
+      ink.style.transform = 'translate(' + prev.x + 'px,' + y + 'px)';
+      ink.style.width = prev.w + 'px';
+      ink.style.height = h + 'px';
+      void ink.offsetWidth;
+      ink.style.transition = '';
+      ink.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      ink.style.width = w + 'px';
+    } else {
+      ink.style.transition = 'none';
+      ink.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      ink.style.width = w + 'px';
+      ink.style.height = h + 'px';
+      void ink.offsetWidth;
+      ink.style.transition = '';
+    }
+    inkMemory[key] = { x: x, y: y, w: w, h: h };
+  }
+  function syncInkIndicators() {
+    if (!body) return;
+    paintInk($('.sol-statusseg', body), 'seg:' + (sheet.kind || ''));
+    paintInk($('.sol-tabs', body), 'tabs:' + (sheet.kind || ''));
   }
 
   /* ────────────────────────── LIST VIEWS ────────────────────────── */
@@ -3875,7 +4049,7 @@
     }
 
     /* ── armoire ── */
-    if (a === 'ar-tab') { AR.tab = act.getAttribute('data-tab'); AR.query = ''; AR.filter = '전체'; AR.wishFilter = '전체'; render(true); return; }
+    if (a === 'ar-tab') { AR.tab = act.getAttribute('data-tab'); AR.query = ''; AR.filter = '전체'; AR.wishFilter = '전체'; pendingEnter = 'view'; render(true); return; }
     if (a === 'ar-filter') { AR.filter = act.getAttribute('data-val'); render(false); return; }
     if (a === 'ar-wish-filter') { AR.wishFilter = act.getAttribute('data-val'); render(false); return; }
     if (a === 'ar-add') { goView('form', 'new', { mode: 'item', cat: (AR.filter !== '전체' && AR.filter !== '니트·워머') ? AR.filter : (AR.filter === '니트·워머' ? '상의워머' : undefined) }); return; }
@@ -4409,6 +4583,7 @@
     if (idx < 0) idx = 0;
     lb = { post: post, list: list, idx: idx };
     if (!lbEl) return;
+    lbDrag = null; lbBusy = false;
     lbEl.hidden = false;
     paintLightbox();
   }
@@ -4416,7 +4591,7 @@
     if (!lbEl) return;
     var n = lb.list[lb.idx];
     var img = $('#solLbImg');
-    if (img) img.src = 'assets/items/gallery/' + lb.post + '/g' + pad2(n) + '.jpg';
+    if (img) { img.style.transform = ''; img.src = 'assets/items/gallery/' + lb.post + '/g' + pad2(n) + '.jpg'; }
     var cnt = $('#solLbCount');
     if (cnt) cnt.textContent = (lb.idx + 1) + ' / ' + lb.list.length;
     var prev = $('[data-lb="prev"]', lbEl), next = $('[data-lb="next"]', lbEl);
@@ -4425,9 +4600,214 @@
   }
   function closeLightbox() {
     if (!lbEl) return;
+    lbDrag = null; lbBusy = false;
     lbEl.hidden = true;
     var img = $('#solLbImg');
-    if (img) img.removeAttribute('src');
+    if (img) { img.style.transform = ''; img.removeAttribute('src'); }
+  }
+
+  /* v20 · 라이트박스 좌우 스와이프 — 1:1 추적, 50px 또는 빠른 플릭으로 이전/다음,
+     양 끝에서는 탄성 저항(러버밴딩). */
+  var lbDrag = null, lbBusy = false, lbSuppressClickUntil = 0;
+  function lbRubber(o, dim, c) {
+    c = c == null ? 0.55 : c;
+    return (o * dim * c) / (dim + c * Math.abs(o));
+  }
+  function initLightboxSwipe() {
+    if (!lbEl) return;
+    lbEl.addEventListener('pointerdown', function (e) {
+      if (lbBusy) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!lb || !lb.list || lb.list.length < 2) return;
+      lbDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: '' };
+    });
+    lbEl.addEventListener('pointermove', function (e) {
+      if (!lbDrag || e.pointerId !== lbDrag.id) return;
+      var dx = e.clientX - lbDrag.x, dy = e.clientY - lbDrag.y;
+      if (!lbDrag.axis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        lbDrag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        /* 가로 드래그임이 확인된 뒤에만 포인터 캡처 — 단순 탭이 배경 클릭으로 오인돼 닫히지 않게 */
+        if (lbDrag.axis === 'x') { try { lbEl.setPointerCapture(e.pointerId); } catch (err) {} }
+      }
+      if (lbDrag.axis !== 'x') return;
+      var now = performance.now(), dt = now - lbDrag.lt;
+      if (dt > 0) {
+        lbDrag.vx = lbDrag.vx * 0.6 + ((e.clientX - lbDrag.lx) / dt) * 0.4;
+        lbDrag.lx = e.clientX; lbDrag.lt = now;
+      }
+      lbDrag.dx = dx;
+      var img = $('#solLbImg');
+      if (!img) return;
+      var W = lbEl.clientWidth || window.innerWidth;
+      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.list.length - 1;
+      var out = dx;
+      if ((atStart && dx > 0) || (atEnd && dx < 0)) out = lbRubber(dx, W, 0.55);
+      img.style.transform = 'translateX(' + out.toFixed(1) + 'px)';
+      e.preventDefault();
+    });
+    function end(e) {
+      if (!lbDrag || e.pointerId !== lbDrag.id) return;
+      var d = lbDrag; lbDrag = null;
+      try { if (lbEl.hasPointerCapture && lbEl.hasPointerCapture(e.pointerId)) lbEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      var img = $('#solLbImg');
+      if (!img) return;
+      img.style.transform = '';
+      if (d.axis !== 'x') return;
+      lbSuppressClickUntil = performance.now() + 400;   /* 스와이프 뒤 따라오는 click이 배경 닫기로 처리되지 않게 */
+      var W = lbEl.clientWidth || window.innerWidth;
+      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.list.length - 1;
+      var goNext = (d.dx < -50 || d.vx < -0.45) && !atEnd;
+      var goPrev = (d.dx > 50 || d.vx > 0.45) && !atStart;
+      var dist = d.dx;
+      if ((d.dx > 0 && atStart) || (d.dx < 0 && atEnd)) dist = lbRubber(d.dx, W, 0.55);
+      if (prefersReduce()) {
+        if (goNext) { lb.idx++; paintLightbox(); } else if (goPrev) { lb.idx--; paintLightbox(); }
+        return;
+      }
+      if (goNext || goPrev) {
+        lbBusy = true;
+        var dir = goNext ? -1 : 1;
+        var a = img.animate([
+          { transform: 'translateX(' + dist.toFixed(1) + 'px)', opacity: 1 },
+          { transform: 'translateX(' + (dir * W * 0.32) + 'px)', opacity: 0.25 }
+        ], { duration: 150, easing: EASE_OUT_JS, fill: 'both' });
+        var settle = function () {
+          try { a.cancel(); } catch (err) {}
+          if (goNext) lb.idx++; else lb.idx--;
+          paintLightbox();
+          var im2 = $('#solLbImg');
+          if (im2) {
+            var b = im2.animate([
+              { transform: 'translateX(' + (-dir * W * 0.32) + 'px)', opacity: 0.25 },
+              { transform: 'translateX(0)', opacity: 1 }
+            ], { duration: 200, easing: EASE_OUT_JS, fill: 'both' });
+            b.finished.catch(function () {}).then(function () { try { b.cancel(); } catch (err) {} lbBusy = false; });
+          } else lbBusy = false;
+          setTimeout(function () { lbBusy = false; }, 340);
+        };
+        a.finished.then(settle, settle);
+        setTimeout(function () { lbBusy = false; }, 650);
+      } else {
+        var back = img.animate([
+          { transform: 'translateX(' + dist.toFixed(1) + 'px)' },
+          { transform: 'translateX(0)' }
+        ], { duration: 340, easing: EASE_EXPO_JS, fill: 'both' });
+        back.finished.catch(function () {}).then(function () { try { back.cancel(); } catch (err) {} });
+      }
+    }
+    lbEl.addEventListener('pointerup', end);
+    lbEl.addEventListener('pointercancel', end);
+  }
+
+  /* ────────────────────────── v20 · SHEET DRAG-DISMISS ──────────────────────────
+     모바일 바텀시트 상단(손잡이·헤더)을 아래로 끌면 손가락에 1:1로 따라오고
+     배경 .sol-veil 투명도도 드래그 비율만큼 옅어집니다. 110px 이상 또는
+     빠른 아래 플릭(vy > 0.55px/ms)이면 닫히고, 그 미만이면 --ease-expo로 제자리 복귀.
+     드래그 도중 다시 잡으면 지금의 translateY에서 시작합니다(인터럽션). */
+  var SHEET_DRAG_CLOSE = 110;      // px
+  var SHEET_DRAG_VEL = 0.55;       // px/ms
+  var sheetDrag = null;
+  function isBottomSheetMode() {
+    try { return !window.matchMedia('(min-width: 900px)').matches; } catch (e) { return true; }
+  }
+  function curTranslateY(el) {
+    var t = '';
+    try { t = getComputedStyle(el).transform; } catch (e) {}
+    if (!t || t === 'none') return 0;
+    var m = t.match(/matrix\(([^)]+)\)/);
+    if (m) { var p = m[1].split(','); return parseFloat(p[5]) || 0; }
+    var m3 = t.match(/matrix3d\(([^)]+)\)/);
+    if (m3) { var p3 = m3[1].split(','); return parseFloat(p3[13]) || 0; }
+    return 0;
+  }
+  function initSheetDrag() {
+    if (!sheetEl || !modal) return;
+    var head = $('.sol-head', sheetEl);
+    var veil = $('.sol-veil', modal);
+
+    sheetEl.addEventListener('pointerdown', function (e) {
+      if (sheetDrag) return;
+      if (!sheet.kind || !modal.classList.contains('is-open')) return;
+      if (!isBottomSheetMode()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('button, a, input, textarea, select')) return;
+      var inHead = !!(t && t.closest && t.closest('.sol-head'));
+      /* .sol-sheet::after 손잡이(의사요소)는 e.target이 .sol-sheet 자신 — 상단 28px 이내면 그립존으로 인정 */
+      var onGrip = (t === sheetEl) && (e.clientY - sheetEl.getBoundingClientRect().top <= 28);
+      if (!inHead && !onGrip) return;
+      var baseY = Math.max(0, curTranslateY(sheetEl));
+      var h = sheetEl.getBoundingClientRect().height || 1;
+      sheetDrag = {
+        id: e.pointerId, startY: e.clientY, baseY: baseY, y: baseY, h: h,
+        vy: 0, lastY: e.clientY, lastT: performance.now(), moved: false, node: sheetEl
+      };
+      try { sheetEl.setPointerCapture(e.pointerId); } catch (err) {}
+      modal.classList.add('is-dragging');
+      sheetEl.classList.add('is-dragging');
+      sheetEl.style.transition = 'none';
+      if (veil) veil.style.transition = 'none';
+      e.preventDefault();
+    });
+
+    function onMove(e) {
+      if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
+      var dy = e.clientY - sheetDrag.startY;
+      var now = performance.now(), dt = now - sheetDrag.lastT;
+      if (dt > 0) {
+        var inst = (e.clientY - sheetDrag.lastY) / dt;
+        sheetDrag.vy = sheetDrag.vy * 0.65 + inst * 0.35;
+        sheetDrag.lastY = e.clientY; sheetDrag.lastT = now;
+      }
+      var y = sheetDrag.baseY + dy;
+      if (y < 0) y = y * 0.22;                       /* 위로는 살짝 탄성 저항 */
+      sheetDrag.y = y;
+      if (Math.abs(dy) > 3) sheetDrag.moved = true;
+      sheetEl.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+      if (veil) {
+        var ratio = clamp(y / sheetDrag.h, 0, 1);
+        veil.style.opacity = String(Math.max(0.04, 1 - ratio * 0.95));
+      }
+      e.preventDefault();
+    }
+    function onEnd(e) {
+      if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
+      var d = sheetDrag; sheetDrag = null;
+      try { if (sheetEl.hasPointerCapture && sheetEl.hasPointerCapture(e.pointerId)) sheetEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      modal.classList.remove('is-dragging');
+      sheetEl.classList.remove('is-dragging');
+      var vel = Math.max(0, d.vy);
+      var cancel = e.type === 'pointercancel';
+      var shouldClose = !cancel && (d.y >= SHEET_DRAG_CLOSE || vel > SHEET_DRAG_VEL);
+      var snapBackMs = prefersReduce() ? 160 : 420;
+      var snapEase = prefersReduce() ? 'ease' : 'var(--ease-expo)';
+      if (shouldClose) {
+        /* 지금 위치에서 그대로 관성대로 닫힘 — .sol-sheet 닫힘 곡선 300ms ease-out */
+        sheetEl.style.transition = 'transform 300ms var(--ease-out)';
+        sheetEl.style.transform = 'translateY(103%)';
+        if (veil) { veil.style.transition = 'opacity 300ms var(--ease-out)'; veil.style.opacity = '0'; }
+        closeSheet();
+      } else {
+        sheetEl.style.transition = 'transform ' + snapBackMs + 'ms ' + snapEase;
+        sheetEl.style.transform = 'translateY(0px)';
+        if (veil) { veil.style.transition = 'opacity ' + snapBackMs + 'ms ' + snapEase; veil.style.opacity = '1'; }
+      }
+      setTimeout(function () {
+        if (sheetDrag) return;
+        if (shouldClose) {
+          if (!sheet.kind) resetSheetDragInline();
+        } else if (sheet.kind) {
+          sheetEl.style.transition = ''; sheetEl.style.transform = '';
+          var v2 = veil;
+          if (v2) { v2.style.transition = ''; v2.style.opacity = ''; }
+        }
+      }, snapBackMs + 40);
+    }
+    sheetEl.addEventListener('pointermove', onMove);
+    sheetEl.addEventListener('pointerup', onEnd);
+    sheetEl.addEventListener('pointercancel', onEnd);
   }
 
   /* ────────────────────────── EVENTS ────────────────────────── */
@@ -4436,6 +4816,9 @@
     body = $('#solBody');
     sheetEl = $('.sol-sheet', modal);
     lbEl = $('#solLightbox');
+    initToastSwipe();
+    initSheetDrag();
+    initLightboxSwipe();
 
     var role = $('#roomAction');
     if (role) role.addEventListener('click', function () {
@@ -4524,6 +4907,7 @@
 
     if (lbEl) {
       lbEl.addEventListener('click', function (e) {
+        if (performance.now() < lbSuppressClickUntil) return;
         var btn = e.target.closest ? e.target.closest('[data-lb]') : null;
         if (btn) {
           var k = btn.getAttribute('data-lb');

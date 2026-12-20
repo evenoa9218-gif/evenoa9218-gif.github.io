@@ -1736,3 +1736,129 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 }
 .sol-studio-panel .sol-btn-row{ gap:7px; }
 .sol-studio-panel .sol-btn-row > .sol-btn{ flex:1 1 auto; padding:0 9px; font-size:12.5px; white-space:nowrap; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v20 · 전환·팝업 모션 고도화 (web-design-motion-playbook §7·§8)
+   ① 바텀시트 1:1 손가락 스와이프 닫기 · 인터럽션
+   ③ 시트 내부 뷰 크로스페이드 · 세그먼트/탭 미끄러지는 활성 표시 · 라이트박스 좌우 스와이프
+   ④ 하단 플로팅 알약 리퀴드 글래스(한 페이지 한 곳)
+   ⑤ 저장·수정·삭제 프렌치 토스트(위로 밀어 닫기)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 바텀시트 스와이프 닫기 ── */
+@media (max-width: 899.98px){
+  .sol-head{ touch-action:none; cursor:grab; }
+  .sol-modal.is-dragging .sol-head{ cursor:grabbing; }
+}
+.sol-sheet.is-dragging,
+.sol-modal.is-open .sol-sheet.is-dragging{ transition:none !important; }
+.sol-modal.is-dragging .sol-veil{ transition:none !important; }
+.sol-modal.is-dragging .sol-sheet{ box-shadow:0 -14px 42px rgba(40,28,12,.34), inset 0 0 0 1px rgba(255,255,255,.65); }
+
+/* ── ③ 시트 내부 뷰 전환 — 180ms ease-out 크로스페이드 + translateY(6px) ── */
+@keyframes solViewCross{ from{ opacity:0; transform:translateY(6px); } }
+.sol-body.is-enter[data-enter="view"] > *{
+  animation:solViewCross 180ms var(--ease-out) backwards;
+}
+.sol-view-ghost{
+  position:absolute; z-index:5; overflow:hidden; pointer-events:none; box-sizing:border-box;
+  background:linear-gradient(180deg,#fbf7f0 0%,#f6f0e4 100%);
+  will-change:transform, opacity;
+}
+
+/* ── ③ 세그먼트(.sol-statusseg) · 탭(.sol-tabs) 미끄러지는 활성 알약 ── */
+.sol-statusseg, .sol-tabs{ position:relative; }
+.sol-ink{
+  position:absolute; left:0; top:0; z-index:0; pointer-events:none; opacity:1;
+  transition:transform 260ms var(--ease-out), width 260ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.sol-statusseg > .sol-ink{
+  border-radius:9px;
+  background:linear-gradient(180deg,#fffdf8,#f5ecdb);
+  box-shadow:0 2px 8px rgba(72,54,28,.14), inset 0 0 0 1px rgba(168,135,77,.42);
+}
+.sol-statusseg > .sol-ink[data-val="wish"]{
+  background:linear-gradient(180deg,#fff8f6,#f6e3e0);
+  box-shadow:0 2px 8px rgba(120,60,52,.14), inset 0 0 0 1px rgba(159,79,72,.45);
+}
+.sol-statusseg > .sol-ink[data-val="sampled"]{
+  background:linear-gradient(180deg,#f4f9fc,#dbe8f1);
+  box-shadow:0 2px 8px rgba(54,86,108,.15), inset 0 0 0 1px rgba(95,120,136,.5);
+}
+.sol-statusseg > .sol-segbtn{ position:relative; z-index:1; }
+.sol-statusseg > .sol-segbtn.is-on,
+.sol-statusseg > .sol-segbtn.is-on[data-val="wish"],
+.sol-statusseg > .sol-segbtn.is-on[data-val="sampled"]{ background:transparent; box-shadow:none; }
+.sol-tabs > .sol-ink{
+  border-radius:10px 10px 0 0;
+  background:linear-gradient(180deg,#fdfaf4,#f3ead9);
+  border:1px solid rgba(168,135,77,.44); border-bottom:1px solid #f3ead9;
+  box-shadow:0 -3px 10px rgba(72,54,28,.08), inset 0 0 0 1px rgba(255,255,255,.7), 0 1px 0 0 #f3ead9;
+}
+.sol-tabs > .sol-ink::before{
+  content:''; position:absolute; left:50%; bottom:6px; width:14px; height:1px; margin-left:-7px;
+  background:linear-gradient(90deg,transparent,var(--lc-brass),transparent);
+}
+.sol-tabs > .sol-tab{ position:relative; z-index:1; }
+.sol-tabs > .sol-tab.is-active{ background:transparent; border-color:transparent; box-shadow:none; }
+.sol-tabs > .sol-tab.is-active::before{ display:none; }
+
+/* ── ③ 사진 라이트박스 좌우 스와이프 ── */
+.sol-lightbox{ touch-action:none; }
+.sol-lightbox img{ will-change:transform, opacity; -webkit-user-drag:none; }
+
+/* ── ④ 리퀴드 글래스 — 하단 플로팅 알약(.navbar · .room-action) 한 곳만 ──
+   상단 specular 하이라이트 림 + 깊이감 있는 blur(20px) saturate(1.35) + 얇은 브라스 외곽선. */
+.navbar, .room-action{
+  background:linear-gradient(180deg, rgba(255,252,246,.72) 0%, rgba(249,243,232,.60) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(1.35);
+  backdrop-filter:blur(20px) saturate(1.35);
+  border:1px solid rgba(168,135,77,.46);
+  box-shadow:
+    0 14px 34px rgba(72,54,28,.20),
+    0 3px 10px rgba(72,54,28,.08),
+    inset 0 1px 0 rgba(255,252,245,.78),
+    inset 0 -1px 0 rgba(168,135,77,.16),
+    inset 0 0 0 1.5px rgba(255,255,255,.28);
+}
+.navbar::before{
+  content:''; position:absolute; left:18px; right:18px; top:1px; height:1px; border-radius:1px; pointer-events:none;
+  background:linear-gradient(90deg, rgba(255,252,245,0), rgba(255,252,245,.92) 22%, rgba(255,252,245,.92) 78%, rgba(255,252,245,0));
+}
+.room-action:active{ background:linear-gradient(180deg, rgba(255,252,246,.92), rgba(246,239,227,.86)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .navbar, .room-action{ background:rgba(251,247,240,.95); }
+}
+
+/* ── ⑤ 프렌치 토스트 — 상단 안전영역 아래 크림 아이보리 + 브라스 헤어라인 + 명조체 ── */
+.sol-toast{
+  position:fixed; left:50%; top:calc(var(--safe-top) + 12px); bottom:auto;
+  transform:translate(-50%, -18px); opacity:0; pointer-events:none; z-index:100;
+  max-width:calc(100vw - 28px); padding:11px 20px 10px; border-radius:14px;
+  background:linear-gradient(180deg, #fffdf8 0%, #f8f2e6 55%, #f2eadb 100%);
+  color:var(--ink-strong);
+  font-family:var(--font-myeongjo); font-size:13px; font-weight:500; letter-spacing:.03em;
+  line-height:1.45; text-align:center; text-wrap:balance;
+  border:1px solid rgba(168,135,77,.55);
+  box-shadow:
+    0 12px 30px rgba(72,54,28,.20),
+    0 2px 6px rgba(72,54,28,.10),
+    inset 0 0 0 1px rgba(255,255,255,.72),
+    inset 0 0 0 3px rgba(168,135,77,.08);
+  transition:opacity 400ms ease, transform 420ms var(--ease-out);
+  touch-action:none; will-change:transform, opacity;
+}
+.sol-toast::before{
+  content:''; position:absolute; left:14px; right:14px; top:4px; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, rgba(168,135,77,.45), transparent);
+}
+.sol-toast.is-on{ opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+.sol-toast.is-dragging{ transition:none !important; }
+
+/* ── v20 reduced motion: 이동·확대는 빼고 페이드만 ── */
+@media (prefers-reduced-motion: reduce){
+  .sol-toast{ transition:opacity 160ms ease; transform:translate(-50%, 0); }
+  .sol-toast.is-on{ transform:translate(-50%, 0); }
+  .sol-ink{ transition:opacity 140ms ease !important; }
+  .sol-view-ghost{ display:none; }
+}
