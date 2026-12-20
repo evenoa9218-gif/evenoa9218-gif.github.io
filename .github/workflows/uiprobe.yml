@@ -53,7 +53,9 @@ jobs:
           mkdir probe && cd probe
           npm init -y >/dev/null
           npm i --no-audit --no-fund playwright >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
+          # 러너에 딸린 남의 apt 저장소(packages.microsoft.com 등)가 깨지면 --with-deps 가 통째로 실패한다(2026-12-20) — 그 목록을 빼고 받는다.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources || true
+          npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
           mkdir pk && cd pk
           npm pack -q react@18.2.0 react-dom@18.2.0 react@18.3.1 react-dom@18.3.1 @babel/standalone@7.23.2 >/dev/null
           for f in *.tgz; do d="${f%.tgz}"; mkdir -p "$d"; tar xzf "$f" -C "$d"; done
