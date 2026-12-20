@@ -4189,6 +4189,7 @@
     var q = function (sel) { return el.querySelector(sel); };
     var art = q('.sol-spot-art');
     art.innerHTML = opts.artHTML || '';
+    art.classList.toggle('is-photo', !!opts.photo);
     art.setAttribute('aria-label', (opts.name || '물건') + ' — 상세 명세 보기');
     q('.sol-spot-kicker').textContent = opts.kicker || '';
     q('.sol-spot-name').textContent = opts.name || '';
@@ -4265,13 +4266,31 @@
   function openPerfumeSpotlight(p, el, guard) {
     var st = pfStatus(p);
     var zone = PF_ZONE[st];
-    var art = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name || '향수') + '" draggable="false">'
-      : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc((p.name || '향수') + ' 향수병') + '" draggable="false">' : bottleSvg(p.color));
+    /* 스포트라이트에는 향수병 대신 블로그 글의 마지막 종합사진을 크게 띄운다.
+       summary_image가 있으면 우선 사용하고, 없으면 블로그 갤러리(DATA.gallery)의 마지막 번호를 쓴다.
+       블로그 갤러리가 없는 사용자 추가 향수만 기존 사진·누끼 병으로 폴백. */
+    var gal = (DATA.gallery && p.post_id && DATA.gallery[p.post_id]) || null;
+    var summarySrc = p.summary_image || '';
+    if (!summarySrc && gal && gal.length) {
+      summarySrc = 'assets/items/gallery/' + esc(p.post_id) + '/g' + pad2(gal[gal.length - 1]) + '.jpg';
+    }
+    var art, isPhoto = false;
+    if (summarySrc) {
+      isPhoto = true;
+      art = '<img src="' + esc(summarySrc) + '" alt="' + esc((p.name || '향수') + ' 종합사진') + '" draggable="false">';
+    } else if (p.photo) {
+      isPhoto = true;
+      art = '<img src="' + esc(p.photo) + '" alt="' + esc(p.name || '향수') + '" draggable="false">';
+    } else if (p.image) {
+      art = '<img src="' + esc(p.image) + '" alt="' + esc((p.name || '향수') + ' 향수병') + '" draggable="false">';
+    } else {
+      art = bottleSvg(p.color);
+    }
     var meta = [];
     if (p.volume) meta.push(p.volume);
     if ((p.families || []).length) meta.push(p.families.slice(0, 3).join(' · '));
     openSpotlight({
-      kind: 'perfume', id: p.id, artHTML: art,
+      kind: 'perfume', id: p.id, artHTML: art, photo: isPhoto,
       kicker: p.brand || 'Maison',
       name: p.name || '향수',
       badge: zone.label, badgeCls: zone.badge || '',
