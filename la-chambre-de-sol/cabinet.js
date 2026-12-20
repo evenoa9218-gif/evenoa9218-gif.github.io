@@ -2181,6 +2181,22 @@
     bookcovers: { eyebrow: 'LA BIBLIOTHÈQUE · COUVERTURES', action: '북커버 전체 보기', listTitle: '북커버 책 선반' }
   };
   function currentRoom() { return (window.__sol && window.__sol.room) || 'salon'; }
+  /* v24 · 겹창이 열리고 닫힐 때 index.html에 알려 기록(뒤로가기) 칸을 맞춥니다. */
+  function layersChanged() { if (window.__solLayersChanged) window.__solLayersChanged(); }
+  function openLayerCount() {
+    var n = 0;
+    if (sheet.kind) n++;
+    if (spotEl && spotEl.classList.contains('is-open')) n++;
+    if (zoomEl && zoomEl.classList.contains('is-open')) n++;
+    if (lbEl && !lbEl.hidden) n++;
+    return n;
+  }
+  function closeTopLayer() {
+    if (zoomEl && zoomEl.classList.contains('is-open')) { closeZoom(); return; }
+    if (spotEl && spotEl.classList.contains('is-open')) { closeSpotlight(); return; }
+    if (lbEl && !lbEl.hidden) { closeLightbox(); return; }
+    if (sheet.kind) closeSheet();
+  }
   function kindCount(kind) {
     if (kind === 'perfume') return PF.items.length;
     if (kind === 'armoire') return AR.items.length + AR.wishes.length;
@@ -2300,6 +2316,7 @@
     inkMemory = {};
     requestAnimationFrame(function () { modal.classList.add('is-open'); });
     render(true);
+    layersChanged();
   }
   function closeSheet() {
     if (!sheet.kind) return;
@@ -2318,6 +2335,7 @@
       }
     }, 340);
     if (wasKb && window.__solCabinet_onClose) window.__solCabinet_onClose();
+    layersChanged();
   }
   /* v20 · 시트 스와이프 닫기·뷰 크로스페이드가 남긴 인라인 스타일·고스트 정리 */
   function resetSheetDragInline() {
@@ -4492,6 +4510,7 @@
       }
     }
     setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (err) {} }, 40);
+    layersChanged();
   }
 
   function closeSpotlight(instant) {
@@ -4520,6 +4539,7 @@
     if (st && st.sourceEl && document.documentElement.contains(st.sourceEl)) {
       try { st.sourceEl.focus({ preventScroll: true }); } catch (err) {}
     }
+    layersChanged();
   }
 
   function spotToDetail() {
@@ -4647,6 +4667,7 @@
       }
     }
     setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 40);
+    layersChanged();
   }
 
   function closeZoom(instant) {
@@ -4672,6 +4693,7 @@
         if (ar) ar.innerHTML = '';
       }
     }, instant ? 0 : 260);
+    layersChanged();
   }
 
   /* ────────────────────────── LIGHTBOX ────────────────────────── */
@@ -4684,6 +4706,7 @@
     lbDrag = null; lbBusy = false;
     lbEl.hidden = false;
     paintLightbox();
+    layersChanged();
   }
   function paintLightbox() {
     if (!lbEl) return;
@@ -4702,6 +4725,7 @@
     lbEl.hidden = true;
     var img = $('#solLbImg');
     if (img) { img.style.transform = ''; img.removeAttribute('src'); }
+    layersChanged();
   }
 
   /* v20 · 라이트박스 좌우 스와이프 — 1:1 추적, 50px 또는 빠른 플릭으로 이전/다음,
@@ -5044,6 +5068,8 @@
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
       bcAssign: bcAssign,
       openLightbox: openLightbox,
+      openCount: openLayerCount,
+      closeTop: closeTopLayer,
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

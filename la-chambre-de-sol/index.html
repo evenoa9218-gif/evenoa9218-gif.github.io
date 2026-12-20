@@ -198,6 +198,14 @@
   .hotspot.explore{
     left:500px; top:648px; width:344px; height:108px; border-radius:999px;
   }
+  /* v24 · 입구 맨 위 띠의 L'ARMOIRE · LE CABINET · L'ATELIER 글자 — 그림 속 글자 위에 얹은 진짜 버튼 */
+  .hotspot.band{ border-radius:10px; }
+  .hotspot.band::after{
+    content:''; position:absolute; left:18%; right:18%; bottom:22%; height:1.5px; border-radius:2px;
+    background:rgba(168,135,77,.9); opacity:0; transform:scaleX(.6);
+    transition:opacity var(--dur-menu) var(--ease-out), transform var(--dur-menu) var(--ease-out);
+  }
+  .hotspot.band:hover::after, .hotspot.band:focus-visible::after{ opacity:1; transform:scaleX(1); }
   .hint-glow{
     position:absolute; left:24px; right:24px; top:62px; bottom:2px; border-radius:999px; pointer-events:none;
     background:radial-gradient(60% 100% at 50% 55%, rgba(255,240,200,.52), rgba(255,238,196,.10) 62%, rgba(255,238,196,0) 80%);
@@ -455,6 +463,9 @@
         <span class="hint-glow" aria-hidden="true"></span>
         <span class="hint-line" aria-hidden="true"></span>
       </button>
+      <button class="hotspot band band-armoire" data-action="band-room" data-room-target="armoire" aria-label="옷장 L'Armoire로 바로 가기"></button>
+      <button class="hotspot band band-cabinet" data-action="band-room" data-room-target="cabinet" aria-label="향수장 Le Cabinet으로 바로 가기"></button>
+      <button class="hotspot band band-atelier" data-action="band-room" data-room-target="atelier" aria-label="미싱 공방 L'Atelier로 바로 가기"></button>
       <p class="salon-subtitle" aria-label="솔의 방 — 프라이빗 아틀리에"><span class="ss-name">솔의 방</span><span class="ss-dash" aria-hidden="true">—</span><span class="ss-sub">프라이빗 아틀리에</span></p>
     </div>
   </div>
@@ -488,7 +499,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/perfume.webp" data-tall="assets/perfume-portrait.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/perfume.webp?v=2" data-tall="assets/perfume-portrait.webp?v=2" width="1344" height="756" draggable="false"
            alt="Le Cabinet — 24칸 돔형 아치와 양옆 선반이 있는 빈 앤틱 향수 진열장">
     </div>
   </div>
@@ -500,7 +511,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/armoire.webp" data-tall="assets/armoire-portrait.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/armoire.webp?v=2" data-tall="assets/armoire-portrait.webp" width="1344" height="756" draggable="false"
            alt="L'Armoire — 활짝 열린 앤틱 옷장에 걸린 파스텔 발레복과 발레 슈즈">
     </div>
   </div>
@@ -512,7 +523,7 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/atelier.webp" data-tall="assets/atelier-portrait.webp" width="1344" height="756" draggable="false"
+      <img class="plate" data-wide="assets/atelier.webp?v=2" data-tall="assets/atelier-portrait.webp?v=2" width="1344" height="756" draggable="false"
            alt="L'Atelier — 원단과 리본, 미싱 도구, 작업 상자가 담긴 공방 캐비닛">
     </div>
   </div>
@@ -621,11 +632,14 @@ window.SOL_GEO = {
   salon: {
     wide: {
       door:    { x: 158, y: 86,  w: 352, h: 620 },
-      explore: { x: 500, y: 648, w: 344, h: 108 }
+      explore: { x: 500, y: 648, w: 344, h: 108 },
+      /* 맨 위 흰 띠의 세 낱말 (salon.webp 위 글자 자리) — armoire · cabinet · atelier */
+      band: [ { x: 466, y: 0, w: 130, h: 57 }, { x: 608, y: 0, w: 134, h: 57 }, { x: 756, y: 0, w: 118, h: 57 } ]
     },
     tall: {
       door:    { x: 0,   y: 480, w: 238, h: 625 },
-      explore: { x: 150, y: 1290, w: 456, h: 54 }
+      explore: { x: 150, y: 1290, w: 456, h: 54 },
+      band: [ { x: 150, y: 0, w: 144, h: 72 }, { x: 304, y: 0, w: 158, h: 72 }, { x: 472, y: 0, w: 134, h: 72 } ]
     }
   },
   archive: {
@@ -1139,9 +1153,9 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
      (opacity 1 → 0, scale 1 → 1.015) over FADE_OUT_MS; the incoming room breathes
      in (opacity 0 → 1, scale 1.015 → 1) over FADE_IN_MS, starting FADE_OVERLAP_MS
      before the fade-out ends. Both share the soft sine in-out curve. */
-  const FADE_OUT_MS = 280;
-  const FADE_IN_MS = 380;
-  const FADE_OVERLAP_MS = 120;
+  const FADE_OUT_MS = 200;   /* v24 · 280 → 200 */
+  const FADE_IN_MS = 260;    /* v24 · 380 → 260 — 방 사이 전환이 0.36초 안팎 */
+  const FADE_OVERLAP_MS = 100;
   const FADE_BREATH = 1.012;
   const FADE_BLUR = 'blur(2px)';   // 두 방이 겹쳐 두 물체로 보이지 않게 한 스푼
 
@@ -1219,7 +1233,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     pendingArchOrigin = null;
     lastArchOrigin[target] = origin;
     return fadeThrough('archive', target, {
-      origin: origin, scale: ARCH_ZOOM, outDur: 300, inDur: 440, overlap: 130
+      origin: origin, scale: ARCH_ZOOM, outDur: 220, inDur: 300, overlap: 100
     });
   }
 
@@ -1228,7 +1242,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   async function backToArchive(fromKey) {
     const origin = lastArchOrigin[fromKey] || archOriginFor(fromKey, null);
     await fadeThrough(fromKey, 'archive', {
-      origin: origin, scale: ARCH_ZOOM, outDur: 280, inDur: 430, overlap: 120
+      origin: origin, scale: ARCH_ZOOM, outDur: 200, inDur: 300, overlap: 100
     });
     pulseArches();
   }
@@ -1323,15 +1337,55 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   }
 
   /* ────────────────────────── Navigation ────────────────────────── */
-  async function goTo(target) {
-    if (busy) return;
+  /* v24 · 누른 순간 아래 메뉴·뒤로 단추·방 단추가 먼저 바뀝니다. 전환 중에 다른 방을 누르면
+     지금 전환이 끝나는 즉시 그 방으로 이어 갑니다(눌림을 버리지 않음). */
+  let queuedTarget = null, queuedFromPop = false;
+  function previewChrome(target) {
+    navbar.hidden = target === 'salon';
+    backBtn.hidden = target === 'salon';
+    if (target === 'archive') {
+      backLabel.textContent = '입구';
+      backBtn.setAttribute('aria-label', '입구로 돌아가기');
+    } else if (isCab(target)) {
+      backLabel.textContent = '전체 아카이브';
+      backBtn.setAttribute('aria-label', '전체 아카이브로 돌아가기');
+    }
+    $$('.navbtn', navbar).forEach((b) => b.classList.toggle('is-active', b.dataset.nav === target));
+    if (window.__solCabinet) window.__solCabinet.onRoomChange(target);
+  }
+
+  /* v24 · 방마다 기록 한 칸 — 주소 끝에 #cabinet 같은 방 이름을 붙여 브라우저 뒤로가기·아이폰
+     가장자리 밀기가 사이트 밖이 아니라 앞 방으로 돌아가게 합니다. 입구는 주소 끝이 비어 있습니다. */
+  function roomUrl(k) { return location.pathname + location.search + (k === 'salon' ? '' : '#' + k); }
+  function roomFromHash() {
+    const h = (location.hash || '').replace(/^#/, '');
+    return ROOM_KEYS.indexOf(h) !== -1 ? h : null;
+  }
+  function pushRoomState(k) {
+    try { history.pushState({ sol: 1, room: k, layers: 0 }, '', roomUrl(k)); } catch (e) {}
+  }
+
+  async function goTo(target, opts = {}) {
     if (ROOM_KEYS.indexOf(target) === -1) return;
+    if (busy) {
+      if (!opts.fromPop) {
+        if (queuedTarget && !queuedFromPop) {
+          try { history.replaceState({ sol: 1, room: target, layers: 0 }, '', roomUrl(target)); } catch (e) {}
+        } else pushRoomState(target);
+      }
+      queuedTarget = target;
+      queuedFromPop = !!opts.fromPop;
+      previewChrome(target);
+      return;
+    }
     if (target === room) { resetZoom(); return; }
     const from = room;
     busy = true;
     hideHint();
     hideTapHint();
     clearArchHint();
+    previewChrome(target);
+    if (!opts.fromPop && !opts.queued) pushRoomState(target);
 
     try {
       if (from === 'salon') await loadSceneAssets('salon');
@@ -1373,6 +1427,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       busy = false;
       syncChrome();
       showRoomHint(room);
+      const q = queuedTarget, qPop = queuedFromPop;
+      queuedTarget = null; queuedFromPop = false;
+      if (q && q !== room) goTo(q, { fromPop: qPop, queued: true });
+      else if (q) previewChrome(room);
     }
   }
   function resetZoom() {
@@ -1409,6 +1467,10 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     if (salonG) {
       setRect($('.scene[data-room="salon"] .hotspot.door'), salonG.door);
       setRect($('.scene[data-room="salon"] .hotspot.explore'), salonG.explore);
+      if (salonG.band) {
+        const bandEls = [$('.hotspot.band-armoire'), $('.hotspot.band-cabinet'), $('.hotspot.band-atelier')];
+        salonG.band.forEach((r, i) => setRect(bandEls[i], r));
+      }
     }
     if (archiveG && archiveG.arches) {
       const els = [
@@ -1531,10 +1593,45 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
 
   /* ────────────────────────── Hotspots ────────────────────────── */
   let suppressUntil = 0;
+  /* v24 · 향수 칸이 손끝보다 작게 보일 때(폰 세로에서 가로 22px 안팎) 첫 탭은 그 칸 둘레로
+     부드럽게 확대만 하고, 칸이 손끝 크기(48px)가 된 뒤의 탭에서 열립니다. 마우스·키보드는 그대로 엽니다. */
+  const MIN_TAP_PX = 40, TARGET_TAP_PX = 48;
+  function zoomToTinyHotspot(el, pointerType) {
+    if (pointerType !== 'touch' && pointerType !== 'pen') return false;
+    const a = el.dataset.action;
+    if (a !== 'pf-slot' && a !== 'pf-shelf') return false;
+    const sc = scenes[room];
+    if (!sc) return false;
+    const r = el.getBoundingClientRect();
+    const cam = sc.cam;
+    /* 확대가 아직 진행 중이면 도착할 크기로 판단 — 두 번째 탭이 더 당기지 않고 바로 열리게 */
+    const side = Math.min(r.width, r.height) * (cam.goal.s / cam.cur.s);
+    if (!(side > 0) || side >= MIN_TAP_PX) return false;
+    const s = Math.min(cam.goal.s * (TARGET_TAP_PX / side), cam.maxScale);
+    if (s <= cam.goal.s * 1.02) return false;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const px = (cx - cam.cur.tx) / cam.cur.s, py = (cy - cam.cur.ty) / cam.cur.s;
+    const tx = cam.vw / 2 - px * s;
+    const ty = cam.topRes + cam.availH / 2 - py * s;
+    cam.setGoal(cam.clamp(s, tx, ty), 10);
+    try {
+      if (sessionStorage.getItem('sol.tinyhint') !== '1') {
+        sessionStorage.setItem('sol.tinyhint', '1');
+        hintEl.textContent = '칸을 가까이 당겼어요 · 한 번 더 누르면 열려요';
+        hintEl.classList.add('show', 'is-above');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { hideHint(); hintEl.classList.remove('is-above'); }, 3200);
+      }
+    } catch (e) {}
+    return true;
+  }
   function fireHotspot(el, pointerType) {
     if (busy || !el) return;
     const action = el.dataset.action;
-    if (action === 'enter-door') {
+    if (zoomToTinyHotspot(el, pointerType)) return;
+    if (action === 'band-room') {
+      goTo(el.dataset.roomTarget);
+    } else if (action === 'enter-door') {
       goTo('archive');
     } else if (action === 'open-room') {
       /* v20 · 누른 아치의 화면 중심을 아치 줌 전환의 transform-origin으로 기록 */
@@ -1762,6 +1859,8 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     const saved = sessionStorage.getItem('sol.room');
     if (saved && ROOM_KEYS.indexOf(saved) !== -1) startRoom = saved;
   } catch (e) {}
+  if (roomFromHash()) startRoom = roomFromHash();
+  try { history.replaceState({ sol: 1, room: startRoom, layers: 0 }, '', roomUrl(startRoom)); } catch (e) {}
 
   applyLayout(true);
   ROOM_KEYS.forEach((key) => scenes[key].cam.snapTo(defaultCamFor(key)));
@@ -1776,6 +1875,50 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   if (isCab(room)) showRoomHint(room);
 
   if (room === 'archive') pulseArches();
+
+  /* v24 · 겹창(향수 크게 보기 · 시트 · 사진 보기 · 확대) 하나 = 기록 한 칸.
+     cabinet.js가 겹창을 열고 닫을 때마다 알려 주면, 열린 겹창 수만큼 기록 칸을 맞춥니다.
+     앱 단추(✕ · 닫기 · Esc)로 닫으면 history.go(-n)으로 그 칸을 지우고(새 칸을 쌓지 않음),
+     브라우저 뒤로가기는 가장 위 겹창부터 닫은 뒤에야 방을 옮깁니다. */
+  const layerSync = { ignore: 0, closing: false, timer: 0 };
+  function syncLayers() {
+    const C = window.__solCabinet;
+    if (!C || !C.openCount) return;
+    const n = C.openCount();
+    const st = history.state || {};
+    const h = st.layers || 0;
+    try {
+      if (n > h) {
+        for (let i = h + 1; i <= n; i++) history.pushState({ sol: 1, room, layers: i }, '', location.href);
+      } else if (n < h) {
+        layerSync.ignore++;
+        history.go(-(h - n));
+      }
+    } catch (e) {}
+  }
+  window.__solLayersChanged = () => {
+    if (layerSync.closing) return;
+    clearTimeout(layerSync.timer);
+    layerSync.timer = setTimeout(syncLayers, 0);
+  };
+  window.addEventListener('popstate', (e) => {
+    if (layerSync.ignore > 0) { layerSync.ignore--; return; }
+    const st = e.state;
+    const want = (st && st.sol && ROOM_KEYS.indexOf(st.room) !== -1) ? st.room : (roomFromHash() || 'salon');
+    const wantLayers = (st && st.layers) || 0;
+    const C = window.__solCabinet;
+    if (C && C.openCount) {
+      layerSync.closing = true;
+      try {
+        let guard = 8;
+        while (C.openCount() > wantLayers && guard-- > 0) C.closeTop();
+      } finally { layerSync.closing = false; }
+      if (C.openCount() < wantLayers) {
+        try { history.replaceState({ sol: 1, room: want, layers: C.openCount() }, '', roomUrl(want)); } catch (err) {}
+      }
+    }
+    if (want !== room || busy) goTo(want, { fromPop: true });
+  });
 
   // Small debug hook (harmless, read-only + navigation)
   window.__sol = {
