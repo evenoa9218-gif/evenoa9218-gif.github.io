@@ -16,7 +16,7 @@
 | `cabinet.js` | 3개 캐비넷 + 북커버 책 선반 상세·관리 (컬렉션·상세·검색/필터·추가/수정/삭제·코디·위시 분석·공방 아카이브·북커버 일러스트·라이트박스) |
 | `room-data.js` | 시드 데이터 (향수 2 · 옷장 10 + 위시 3 · 공방 예시 4) — 블로그 자동연동은 이 배열에 추가 |
 | `manifest.webmanifest` | PWA 매니페스트 (`standalone`, `#F5F0E6`, 아이콘) |
-| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v17) |
+| `sw.js` | 핵심 셸만 프리캐시 + HTML/JS/CSS 네트워크 우선, 이미지 런타임 캐시 Service Worker (v18) |
 | `assets/` | WebP 플레이트 7장(가로 1344×756) + 세로 9:16 플레이트 7장(`*-portrait.webp`, 756×1344) + PWA 아이콘 3종 (앰비언트 배경은 `index.html`의 CSS 그라디언트) |
 | `assets/items/` | 향수 보틀 2 · 블로그 갤러리 28장 (발레복 위시 사진 3장은 `room-data.js`에 data-URI로 인라인) |
 
@@ -91,3 +91,8 @@
 - 향수장 선반(`.pf-niche` · `.pf-shelf`)에서 개별 향수를 누를 때 크게 뜨는 스포트라이트(`.sol-spotlight`) 이미지를 향수병 대신 **해당 블로그 글의 마지막 종합사진**으로 바꿨습니다. `p.summary_image`가 있으면 우선 사용하고, 없으면 `DATA.gallery[p.post_id]` 배열의 마지막 번호를 써서 `assets/items/gallery/<post_id>/g<NN>.jpg`를 띄웁니다(카사블랑카 릴리 → `g20.jpg`, 굿걸곤배드 → `g08.jpg`). 블로그 갤러리가 없는 사용자 직접 추가 향수만 `p.photo` → `p.image` → 누끼 병 SVG 순으로 폴백합니다. 선반의 누끼 향수병과 목록 카드 썸네일은 그대로입니다.
 - 종합사진·사용자 사진에는 `.sol-spot-art.is-photo` 스타일을 적용해, 자르지 않고 비율 그대로(`width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain`) 얇은 앤틱 브라스 테두리(`1px solid rgba(230,207,159,.55)`)·둥근 모서리(`10px`)·깊이감 있는 그림자로 프렌치 살롱 액자처럼 보여 줍니다. 누끼 향수병·북커버 스타일은 기존 그대로입니다.
 - 새 파일 없음(`index.html` · `cabinet.css` · `cabinet.js` · `sw.js` · `README.md`만 수정). `sw.js` 캐시 버전 `v16` → `v17`.
+
+## 향수 스포트라이트 종합사진 명시 (v18)
+
+- 굿걸곤배드 스포트라이트가 트레이 단체샷(`g08.jpg`) 대신 블로그 본문 "종합적으로는 이런 느낌의 이미지로 정리!"에 해당하는 세로 콜라주(`g01.jpg`)를 뜨도록 `room-data.js`에 `summary_image`를 명시했습니다(카사블랑카 릴리 → `assets/items/gallery/224508744216/g20.jpg`, 굿걸곤배드 → `assets/items/gallery/224507969971/g01.jpg`). 종합사진이 없는 사용자 추가 향수만 갤러리 마지막 번호 폴백을 씁니다.
+- `sw.js` 캐시 버전 `v17` → `v18`.
