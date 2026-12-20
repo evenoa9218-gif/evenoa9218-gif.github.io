@@ -4,7 +4,7 @@
  *     앱마다 열쇠가 달랐다(선택형 quiz_theme · 사례형·기록형 cp_theme · 허브 lawhub_theme · 암기장 lawmj_theme).
  *     한 앱에서 바꾸면 law_theme 에 적고 나머지 열쇠에도 옮겨 적어, 다른 앱을 열 때 같은 화면으로 뜬다.
  *     ⚠ 이 파일은 앱이 자기 열쇠를 읽기 **전에** 불러야 한다(<head> 의 /auth.js 바로 뒤).
- *  2) 글자 크기 law_fs(0.9·1·1.15·1.3) → <html> 의 --law-fs. 앱은 본문 틀에 zoom:var(--law-fs,1) 을 건다.
+ *  2) 글자 크기 law_fs(0.9·1·1.15·1.3·1.5) → <html> 의 --law-fs. 앱은 본문 틀에 zoom:var(--law-fs,1) 을 건다.
  *     암기장은 제 설정(글자 크기·줄 간격)이 따로 있어 이 값을 쓰지 않는다.
  *  3) 자료 미리 받기 — 앱 자료를 한꺼번에 받아 두면 서비스 워커가 간직해 인터넷 없이도 열린다.
  *  LawPrefs.open() 으로 설정 창을 연다. 화면이 바뀌면 window 에 'law-theme' 사건을 낸다(detail = 'light'|'dark').
@@ -15,7 +15,7 @@
   var APP = ({ MCQ:'MCQ', CASE_Practice:'CASE', RECORD_Practice:'RECORD', Core_Notes:'NOTES' })[seg] || 'HUB';
   var KEYS = ['quiz_theme', 'cp_theme', 'lawhub_theme', 'lawmj_theme'];
   var MYKEY = { MCQ:'quiz_theme', CASE:'cp_theme', RECORD:'cp_theme', HUB:'lawhub_theme', NOTES:'lawmj_theme' }[APP];
-  var FS = [['0.9','작게'], ['1','보통'], ['1.15','크게'], ['1.3','더 크게']];
+  var FS = [['0.9','작게'], ['1','보통'], ['1.15','크게'], ['1.3','더 크게'], ['1.5','아주 크게']];   // 1.5: 애플 화면 기준 리뷰(2026-12-20) — 큰 글자로 보는 사람용 한 단계
   var rawSet = Storage.prototype.setItem;
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function put(k, v){ try { rawSet.call(localStorage, k, v); } catch(e){} }

@@ -95,7 +95,7 @@
     '.ig .row button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;cursor:pointer}' +
     '.ig .row .no{background:#eef3fa;color:#3a5870}' +
     '.ig .row .ok{background:#2464a0;color:#fff}' +
-    '@keyframes igFade{from{opacity:0}}@keyframes igUp{from{transform:translateY(24px);opacity:.6}}';
+    '@media (prefers-reduced-motion:reduce){.ig{animation:igFade .18s ease-out!important}}@keyframes igFade{from{opacity:0}}@keyframes igUp{from{transform:translateY(24px);opacity:.6}}';
 
   var node = null;
   // 폰 뒤로로 닫기(2026-12-10): 열 때 history 에 한 칸을 넣고, 뒤로가 눌리면 창만 닫는다. 단추로 닫으면 그 칸을 되감는다.
