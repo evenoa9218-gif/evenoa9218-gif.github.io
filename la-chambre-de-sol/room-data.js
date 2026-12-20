@@ -4,7 +4,7 @@
 */
 window.SOL_ROOM_DATA = {
   "version": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "perfumes": [
     {
       "id": 1,
@@ -94,9 +94,63 @@ window.SOL_ROOM_DATA = {
       "slot": 5,
       "source": "blog",
       "status": "owned"
+    },
+    {
+      "id": 3,
+      "post_id": "224523895704",
+      "brand": "오피신 유니버셀 불리",
+      "name": "오 트리플 페루 헬리오트로프",
+      "name_en": "Eau Triple Héliotrope du Pérou",
+      "price_text": "284,900원 · 75ml",
+      "price_krw": 284900,
+      "volume": "75ml",
+      "top": [],
+      "middle": [
+        "헬리오트로프",
+        "바이올렛",
+        "플로랄 노트",
+        "통카빈"
+      ],
+      "base": [
+        "샌달우드",
+        "에보니",
+        "레더"
+      ],
+      "families": [
+        "플로럴",
+        "파우더리",
+        "우디",
+        "앰버"
+      ],
+      "summary": "밀키하고 크리미한 헬리오트로프에 몽환적인 제비꽃이 어우러져, 극세사 이불처럼 폭닥하게 감싸는 파우더리 플로럴. 워터 베이스라 알코올의 톡 쏘는 첫 향 없이 포근한 향이 살결 위로 바로 내려앉고, 잔향은 꽃향이 옅어지며 아기 살냄새처럼 은은하게 남는다. 존슨즈 베이비 로션을 닮았다는 이야기가 많지만, 훨씬 고급스럽고 몽환적인 어른의 포근함에 가깝다.",
+      "review_url": "https://m.blog.naver.com/solely_only/224523895704",
+      "published_at": "2026-12-20",
+      "image": "assets/items/bottles/buly-eau-triple-heliotrope-du-perou.webp",
+      "summary_image": "assets/items/gallery/224523895704/g01.jpg",
+      "color": "#c2a05a",
+      "memo": "",
+      "rating": 0,
+      "wear": 0,
+      "slot": 3,
+      "source": "blog",
+      "status": "owned"
     }
   ],
   "gallery": {
+    "224523895704": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
     "224507969971": [
       1,
       2,

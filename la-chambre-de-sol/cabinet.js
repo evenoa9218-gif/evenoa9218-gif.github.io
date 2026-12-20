@@ -2894,7 +2894,7 @@
       html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">블로그 속 사진</span><em>Blog Photos</em><span class="count">' + gal.length + '장</span></div>' +
         '<div class="sol-gallery">' + gal.map(function (n) {
           return '<button type="button" data-act="pf-gal" data-post="' + esc(p.post_id) + '" data-n="' + n + '" aria-label="사진 ' + n + ' 크게 보기">' +
-            '<img src="assets/items/gallery/' + esc(p.post_id) + '/t' + pad2(n) + '.jpg" alt="" loading="lazy"></button>';
+            '<img src="assets/items/gallery/' + esc(p.post_id) + '/g' + pad2(n) + '.jpg" alt="" loading="lazy" decoding="async"></button>';
         }).join('') + '</div><p class="sol-gallery-note">사진을 누르면 크게 볼 수 있어요</p>';
     }
 
