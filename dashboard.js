@@ -29,7 +29,8 @@
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 
   // 선택형의 srsPlan 과 같은 셈법(틀리거나 헷갈림 표시한 문항을 1·3·7·21일 뒤에) — 오늘 다시 볼 수만 센다
-  function dueCount(days, weak, today) {
+  // skip: 선택형 요약(sum.x)이 알려 준 「자료에 없는 기록 id」 — 선택형 과목 화면의 오늘의 복습은 자료에 있는 문항만 내므로 빼고 센다(2026-12-23)
+  function dueCount(days, weak, today, skip) {
     var hist = {}, n = 0;
     Object.keys(days || {}).sort().forEach(function (d) {
       var e = days[d] || {}, w = {}, seen = {};
@@ -39,6 +40,7 @@
     });
     var ids = {}; Object.keys(hist).forEach(function (id) { ids[id] = 1; }); Object.keys(weak).forEach(function (id) { ids[id] = 1; });
     Object.keys(ids).forEach(function (id) {
+      if (skip && skip[id]) return;
       var h = hist[id] || [], li = -1, i;
       for (i = 0; i < h.length; i++) if (!h[i][1]) li = i;
       if (li < 0 && !weak[id]) return;
@@ -74,9 +76,10 @@
         topics = topics.concat(x.t || []); n = 0; page = x.page || '';
         label = String(x.label || mid).replace(/ (OX|5지선다)$/, '');
       });
-      var td = days[today] || {};
+      var td = days[today] || {}, skip = {};
+      ((sum && sum.x) || []).forEach(function (x) { skip[String(x)] = 1; });
       mods.push({ id: mid, label: label || mid.replace(/5지$/, ' 5지선다'), page: page, n: n, R: R, topics: topics,
-        wrong: Object.keys(wrongN).length, due: dueCount(days, weak, today), today: (td.a || []).length });
+        wrong: Object.keys(wrongN).length, due: dueCount(days, weak, today, skip), today: (td.a || []).length });
     });
     var ord = { '': 0, 'criminal.html': 1, 'public-law.html': 2 };
     mods.sort(function (a, b) { var x = a.page == null ? 9 : ord[a.page] || 0, y = b.page == null ? 9 : ord[b.page] || 0; return x - y || a.label.localeCompare(b.label, 'ko'); });
