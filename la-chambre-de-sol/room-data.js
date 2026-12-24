@@ -4,7 +4,7 @@
 */
 window.SOL_ROOM_DATA = {
   "version": 1,
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-24",
   "perfumes": [
     {
       "id": 1,
@@ -398,6 +398,28 @@ window.SOL_ROOM_DATA = {
   ],
   "balletCoords": [],
   "atelierItems": [
+    {
+      "id": "at05",
+      "name": "밤비 도트 플리스 북커버",
+      "mood": "포근한 밤비 점박이, 겨울 책의 온기",
+      "cat": "북커버",
+      "fabric": "더스티 로즈 밤비 도트 플리스 · 초콜릿 브라운 안감 · 화이트 레이스 트림",
+      "pattern": "접이식 북커버 · 안쪽 레이스 포켓",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "밤비 점박이 플리스 원단으로 감싼 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피에 화이트 레이스를 달았다. 스튜디오 제품컷은 정면·측면·펼친 안감 3장.",
+      "url": "",
+      "photo": "assets/atelier/bambi-bookcover-front.webp",
+      "photos": [
+        { "src": "assets/atelier/bambi-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/bambi-bookcover-side.webp", "label": "측면" },
+        { "src": "assets/atelier/bambi-bookcover-open.webp", "label": "펼친 안감" }
+      ],
+      "spinFrames": [],
+      "slot": 0,
+      "createdAt": 1798081080000
+    },
     {
       "id": "at01",
       "name": "프렌치 뜨왈 북커버",

@@ -3168,6 +3168,17 @@
       html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">제작 메모</span><em>Note d\'Atelier</em></div><div class="sol-quote">' + esc(a.memo).replace(/\n/g, '<br>') + '</div>';
     }
     if (a.url) html += '<div class="sol-link-row"><a class="sol-btn wide brass" href="' + esc(safeUrl(a.url)) + '">블로그 글 보기 ↗</a></div>';
+    if ((a.photos || []).length) {
+      html += '<div class="sol-rule"></div><div class="sol-sec"><span class="sec-ko">작품 사진</span><em>Photos d\'Atelier</em><span class="count">' + a.photos.length + '장</span></div>' +
+        '<div class="sol-gallery at-gallery">' + a.photos.map(function (ph, i) {
+          var psrc = typeof ph === 'string' ? ph : (ph && ph.src) || '';
+          var pcap = (ph && typeof ph === 'object' && ph.label) ? String(ph.label) : '';
+          if (!psrc) return '';
+          return '<button type="button" data-act="at-gal" data-id="' + esc(a.id) + '" data-idx="' + i + '" aria-label="' + esc((pcap || '작품 사진') + ' 크게 보기') + '">' +
+            '<img src="' + esc(psrc) + '" alt="' + esc(pcap || a.name) + '" loading="lazy" decoding="async">' +
+            (pcap ? '<span class="at-gal-cap">' + esc(pcap) + '</span>' : '') + '</button>';
+        }).join('') + '</div><p class="sol-gallery-note">사진을 누르면 크게 볼 수 있어요</p>';
+    }
     if (a.sample) html += '<div class="sol-meta" style="justify-content:center;margin-top:10px;text-align:center">초기 예시 항목 · 자유롭게 고치거나 지울 수 있어요</div>';
     html += '<div class="sol-btn-row">' +
       '<button type="button" class="sol-btn" data-act="at-edit" data-id="' + esc(a.id) + '">수정</button>' +
@@ -4337,6 +4348,15 @@
       return;
     }
     if (a === 'at-open') { goView('detail', act.getAttribute('data-id')); return; }
+    if (a === 'at-gal') {
+      var gid = act.getAttribute('data-id');
+      var git = AT.items.filter(function (x) { return String(x.id) === String(gid); })[0];
+      if (git && (git.photos || []).length) {
+        var gurls = git.photos.map(function (ph) { return typeof ph === 'string' ? ph : ((ph && ph.src) || ''); });
+        openPhotoLightbox(gurls, Number(act.getAttribute('data-idx')) || 0);
+      }
+      return;
+    }
     if (a === 'at-edit') { goView('form', act.getAttribute('data-id'), {}); return; }
     if (a === 'at-del') {
       var aid = act.getAttribute('data-id');
@@ -4940,27 +4960,34 @@
   }
 
   /* ────────────────────────── LIGHTBOX ────────────────────────── */
-  function openLightbox(post, n) {
-    var list = (DATA.gallery && DATA.gallery[post]) || [];
-    var idx = list.indexOf(Number(n));
-    if (idx < 0) idx = 0;
-    lb = { post: post, list: list, idx: idx };
+  /* 라이트박스는 사진 주소 목록(lb.urls)을 넘기며 본다. 블로그 갤러리(post+n)도 같은 틀을 쓴다. */
+  function openPhotoLightbox(urls, idx) {
+    var list = (urls || []).filter(function (u) { return !!u; });
+    if (!list.length) return;
+    var i = Number(idx) || 0;
+    if (i < 0 || i >= list.length) i = 0;
+    lb = { urls: list, idx: i };
     if (!lbEl) return;
     lbDrag = null; lbBusy = false;
     lbEl.hidden = false;
     paintLightbox();
     layersChanged();
   }
+  function openLightbox(post, n) {
+    var list = (DATA.gallery && DATA.gallery[post]) || [];
+    var idx = list.indexOf(Number(n));
+    if (idx < 0) idx = 0;
+    openPhotoLightbox(list.map(function (num) { return 'assets/items/gallery/' + post + '/g' + pad2(num) + '.jpg'; }), idx);
+  }
   function paintLightbox() {
     if (!lbEl) return;
-    var n = lb.list[lb.idx];
     var img = $('#solLbImg');
-    if (img) { img.style.transform = ''; img.src = 'assets/items/gallery/' + lb.post + '/g' + pad2(n) + '.jpg'; }
+    if (img) { img.style.transform = ''; img.src = lb.urls[lb.idx]; }
     var cnt = $('#solLbCount');
-    if (cnt) cnt.textContent = (lb.idx + 1) + ' / ' + lb.list.length;
+    if (cnt) cnt.textContent = (lb.idx + 1) + ' / ' + lb.urls.length;
     var prev = $('[data-lb="prev"]', lbEl), next = $('[data-lb="next"]', lbEl);
     if (prev) prev.hidden = lb.idx <= 0;
-    if (next) next.hidden = lb.idx >= lb.list.length - 1;
+    if (next) next.hidden = lb.idx >= lb.urls.length - 1;
   }
   function closeLightbox() {
     if (!lbEl) return;
@@ -4984,7 +5011,7 @@
       if (lbBusy) return;
       if (e.target && e.target.closest && e.target.closest('button')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (!lb || !lb.list || lb.list.length < 2) return;
+      if (!lb || !lb.urls || lb.urls.length < 2) return;
       lbDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: '' };
     });
     lbEl.addEventListener('pointermove', function (e) {
@@ -5006,7 +5033,7 @@
       var img = $('#solLbImg');
       if (!img) return;
       var W = lbEl.clientWidth || window.innerWidth;
-      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.list.length - 1;
+      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.urls.length - 1;
       var out = dx;
       if ((atStart && dx > 0) || (atEnd && dx < 0)) out = lbRubber(dx, W, 0.55);
       img.style.transform = 'translateX(' + out.toFixed(1) + 'px)';
@@ -5022,7 +5049,7 @@
       if (d.axis !== 'x') return;
       lbSuppressClickUntil = performance.now() + 400;   /* 스와이프 뒤 따라오는 click이 배경 닫기로 처리되지 않게 */
       var W = lbEl.clientWidth || window.innerWidth;
-      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.list.length - 1;
+      var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.urls.length - 1;
       var goNext = (d.dx < -50 || d.vx < -0.45) && !atEnd;
       var goPrev = (d.dx > 50 || d.vx > 0.45) && !atStart;
       var dist = d.dx;
@@ -5278,7 +5305,7 @@
           var k = btn.getAttribute('data-lb');
           if (k === 'close') { closeLightbox(); return; }
           if (k === 'prev' && lb.idx > 0) { lb.idx--; paintLightbox(); return; }
-          if (k === 'next' && lb.idx < lb.list.length - 1) { lb.idx++; paintLightbox(); return; }
+          if (k === 'next' && lb.idx < lb.urls.length - 1) { lb.idx++; paintLightbox(); return; }
           return;
         }
         if (e.target === lbEl) closeLightbox();
