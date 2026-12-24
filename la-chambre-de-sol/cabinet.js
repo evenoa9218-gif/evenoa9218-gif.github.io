@@ -2256,7 +2256,8 @@
       var bSlot = Number(el.dataset.slot);
       var bPlaced = bcAssign();
       var bItem = bPlaced[bSlot];
-      if (bItem) openBookcoverSpotlight(bItem, el, guard);
+      /* v28 · 책장에서 누르면 스포트라이트를 건너뛰고 바로 뜨왈 배경 상세 페이지(atDetailHTML)를 엽니다. */
+      if (bItem) openSheet('atelier', { view: 'detail', param: String(bItem.id), guardClick: guard });
       else openSheet('atelier', { view: 'form', param: 'new', cat: '북커버', guardClick: guard });
       return true;
     }
@@ -2434,6 +2435,16 @@
     else if (sheet.view === 'detail') html = detailHTML(sheet.kind, sheet.param);
     else if (sheet.view === 'form') html = formHTML(sheet.kind);
     else if (sheet.view === 'manual') html = manualHTML();
+
+    /* v28 · minimal 상세(밤비 북커버)는 모바일 바텀시트가 내용 높이에 맞춰 짧게 뜹니다. */
+    if (sheetEl) {
+      var isMinimal = false;
+      if (sheet.view === 'detail' && sheet.kind === 'atelier') {
+        var minIt = AT.items.filter(function (x) { return String(x.id) === String(sheet.param); })[0];
+        isMinimal = !!(minIt && minIt.minimal);
+      }
+      sheetEl.classList.toggle('is-minimal', isMinimal);
+    }
 
     parkStaticLinks();
 
@@ -2936,11 +2947,16 @@
   function spinArtHTML(frames, name) {
     return '<img class="spin-img" src="' + esc(frames[0]) + '" alt="' + esc((name || '제품') + ' 360° 회전 이미지') + '" draggable="false" decoding="async">';
   }
-  function vitrineHTML(room, tag, art, name, spinFrames) {
+  function vitrineHTML(room, tag, art, name, spinFrames, opts) {
+    opts = opts || {};
     var spin = spinFrames && spinFrames.length >= 2;
     if (!spin) {
       pendingSpinFrames = null;
-      return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
+      var heroAttrs = ' data-act="' + esc(opts.heroAct || 'zoom-hero') + '"';
+      if (opts.heroId != null) heroAttrs += ' data-id="' + esc(opts.heroId) + '"';
+      if (opts.heroIdx != null) heroAttrs += ' data-idx="' + esc(opts.heroIdx) + '"';
+      var heroAria = opts.ariaLabel || ((name || '대표 이미지') + ' 크게 보기');
+      return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '"' + heroAttrs + ' aria-label="' + esc(heroAria) + '">' +
         '<span class="vt-mat" aria-hidden="true"></span>' +
         (tag ? '<span class="tag">' + tag + '</span>' : '') +
         '<span class="vt-stage">' + art + '</span>' +
@@ -3136,12 +3152,22 @@
   function atDetailHTML(id) {
     var a = AT.items.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!a) return '<div class="sol-empty"><span class="big">◆</span>작품을 찾을 수 없어요.</div>';
+    var spin = spinFramesOf(a);
+    var art = spin ? spinArtHTML(spin, a.name) : (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat)));
+    /* v28 · minimal — 뜨왈 아치 히어로 아래에 제목과 한 줄 설명만 남기는 간결한 상세.
+       히어로(뜨왈 배경)를 누르면 작품 사진(스튜디오 제품컷)을 라이트박스로 좌우로 넘겨 봅니다. */
+    if (a.minimal) {
+      var mPhotos = (a.photos || []).map(function (ph) { return typeof ph === 'string' ? ph : ((ph && ph.src) || ''); }).filter(Boolean);
+      var heroOpts = (!spin && mPhotos.length) ? { heroAct: 'at-gal', heroId: a.id, heroIdx: 0, ariaLabel: (a.name || '작품') + ' 제품 사진 ' + mPhotos.length + '장 넘겨 보기' } : null;
+      var mHtml = vitrineHTML('at', '', art, a.name, spin, heroOpts);
+      mHtml += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
+      if (a.mood) mHtml += '<div class="sol-moodline sol-moodline-min"><p class="mood-line">' + esc(a.mood) + '</p></div>';
+      return mHtml;
+    }
     var stTxt = a.status || '만들고싶은것';
     var AT_FLOW = ['만들고싶은것', '진행중', '완성'];
     var curIdx = AT_FLOW.indexOf(stTxt);
     if (curIdx < 0) curIdx = 0;
-    var spin = spinFramesOf(a);
-    var art = spin ? spinArtHTML(spin, a.name) : (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat)));
     var html = vitrineHTML('at', esc(a.cat), art, a.name, spin);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';

@@ -2030,6 +2030,13 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 .mood-line::before, .mood-line::after{ font-family:var(--font-latin); color:var(--lc-brass); }
 .mood-line::before{ content:'“'; margin-right:2px; }
 .mood-line::after{ content:'”'; margin-left:2px; }
+/* v28 · minimal 상세 — 브랜드라인 없이 제목 아래 한 줄 설명만 조용히 */
+.sol-moodline-min{ margin-top:12px; gap:0; max-width:none; }
+.sol-moodline-min .mood-line{ font-size:15px; }
+/* minimal 상세는 내용 높이에 맞춰 바텀시트가 짧게 닫힘(모바일) */
+@media (max-width: 899px){
+  .sol-sheet.is-minimal{ height:auto; max-height:90vh; max-height:90dvh; }
+}
 
 /* ── ③ '기억의 한 조각' 인장 스탬프 — 명세표 아래 앤틱 브라스·크림 ── */
 .sol-stamp-wrap{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:14px auto 2px; }
