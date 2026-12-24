@@ -2320,6 +2320,7 @@
   }
   function closeSheet() {
     if (!sheet.kind) return;
+    spinTeardown();
     if (zoomEl && !zoomEl.hidden) closeZoom(true);
     if (spotEl && !spotEl.hidden) closeSpotlight(true);
     modal.classList.remove('is-open');
@@ -2419,6 +2420,7 @@
 
   function render(resetScroll) {
     if (!modal || !body) return;
+    spinTeardown();
     body = $('#solBody');
     var prevScroll = body ? body.scrollTop : 0;
     var h = headerInfo();
@@ -2466,6 +2468,7 @@
 
     body.innerHTML = html;
     mountStaticLinks();
+    initSpinViewer();
     body.scrollTop = resetScroll ? 0 : prevScroll;
 
     if (ghost) {
@@ -2910,14 +2913,55 @@
     if (window.__solTapHint && window.__solTapHint.hide) window.__solTapHint.hide();
   }
   /* Atelier Vitrine — 아치형 몰딩 프레임 · 브라스 이중 헤어라인 · 파우더 블루 실크 매트 */
-  function vitrineHTML(room, tag, art, name) {
-    return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
+  /* v24 · 360° 턴테이블 뷰어 — 항목 데이터의 spinFrames(또는 turntable)가 2장 이상이면
+     상세 히어로를 좌우 드래그·스와이프로 도는 턴테이블로 바꿉니다. */
+  var pendingSpinFrames = null;
+  var SPIN_ZOOM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>';
+  var SPIN_360_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.2"/></svg>';
+  var SPIN_PAUSE_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>';
+  var SPIN_PLAY_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.4 2.2 L9.6 6 L3.4 9.8 Z" fill="currentColor"/></svg>';
+  function spinFramesOf(item) {
+    if (!item) return null;
+    var raw = item.spinFrames || item.turntable;
+    if (raw && !Array.isArray(raw) && Array.isArray(raw.frames)) raw = raw.frames;
+    if (!Array.isArray(raw)) return null;
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var f = raw[i];
+      if (typeof f === 'string' && f.trim()) out.push(f.trim());
+      else if (f && typeof f === 'object' && typeof f.src === 'string' && f.src.trim()) out.push(f.src.trim());
+    }
+    return out.length >= 2 ? out : null;
+  }
+  function spinArtHTML(frames, name) {
+    return '<img class="spin-img" src="' + esc(frames[0]) + '" alt="' + esc((name || '제품') + ' 360° 회전 이미지') + '" draggable="false" decoding="async">';
+  }
+  function vitrineHTML(room, tag, art, name, spinFrames) {
+    var spin = spinFrames && spinFrames.length >= 2;
+    if (!spin) {
+      pendingSpinFrames = null;
+      return '<button type="button" class="sol-detail-hero vitrine vt-' + room + '" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
+        '<span class="vt-mat" aria-hidden="true"></span>' +
+        (tag ? '<span class="tag">' + tag + '</span>' : '') +
+        '<span class="vt-stage">' + art + '</span>' +
+        '<span class="shelf-line" aria-hidden="true"></span>' +
+        pfOrnHTML() +
+        '<span class="vt-zoom-hint" aria-hidden="true">' + SPIN_ZOOM_SVG + '</span></button>';
+    }
+    pendingSpinFrames = spinFrames;
+    return '<div class="sol-detail-hero vitrine vt-' + room + ' vt-spin" data-act="spin-hero" data-frame="0" tabindex="0" role="group" aria-roledescription="360도 회전 뷰어" aria-label="' + esc((name || '제품') + ' 360° 회전 뷰어 — 좌우로 드래그하거나 양쪽 화살표 키로 돌려 보세요') + '">' +
       '<span class="vt-mat" aria-hidden="true"></span>' +
       (tag ? '<span class="tag">' + tag + '</span>' : '') +
       '<span class="vt-stage">' + art + '</span>' +
       '<span class="shelf-line" aria-hidden="true"></span>' +
       pfOrnHTML() +
-      '<span class="vt-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg></span></button>';
+      '<span class="spin-badge" aria-hidden="true">' + SPIN_360_SVG + '<b>360°</b></span>' +
+      '<span class="spin-hint" aria-hidden="true"><i>←</i> 좌우로 드래그해 돌려 보기 <i>→</i></span>' +
+      '<button type="button" class="spin-auto is-on" data-act="spin-auto" aria-pressed="true" aria-label="자동 회전 멈추기">' +
+        '<span class="spin-auto-ico" aria-hidden="true">' + SPIN_PAUSE_SVG + '</span><span class="spin-auto-txt">자동 회전</span></button>' +
+      '<button type="button" class="spin-zoom" data-act="zoom-hero" aria-label="' + esc((name || '대표 이미지') + ' 크게 보기') + '">' +
+        '<span class="spin-zoom-disc" aria-hidden="true">' + SPIN_ZOOM_SVG + '</span></button>' +
+      '</div>';
   }
   function pfSlotLabel(p) {
     var pl = pfAssign();
@@ -2936,9 +2980,10 @@
     var p = PF.items.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!p) return '<div class="sol-empty"><span class="big">◆</span>향수를 찾을 수 없어요.</div>';
     var st = pfStatus(p);
-    var heroImg = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">'
-      : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">' : bottleSvg(p.color));
-    var html = vitrineHTML('pf', p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향', heroImg, p.name);
+    var spin = spinFramesOf(p);
+    var heroImg = spin ? spinArtHTML(spin, p.name) : (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">'
+      : (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' 향수병">' : bottleSvg(p.color)));
+    var html = vitrineHTML('pf', p.source === 'blog' ? '블로그 리뷰' : '직접 담은 향', heroImg, p.name, spin);
     html += '<div class="sol-brandline">' + esc(p.brand || '—') + '</div>';
     html += '<h2 class="sol-h1">' + esc(p.name) + '</h2>';
     if (p.name_en) html += '<div class="sol-h1-en">' + esc(p.name_en) + '</div>';
@@ -3029,7 +3074,9 @@
     var url = safeUrl(it.url);
     var stTxt = it.status || (wish ? '입고예정' : '보유');
     var hex = /^#[0-9a-fA-F]{6}$/.test(it.hex || '') ? it.hex : '#ddd';
-    var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", itemArt(it), it.name);
+    var spin = spinFramesOf(it);
+    var heroArt = spin ? spinArtHTML(spin, it.name) : itemArt(it);
+    var html = vitrineHTML('ar', wish ? '위시리스트' : "L'Armoire", heroArt, it.name, spin);
     html += '<div class="sol-brandline">' + esc(it.brand || '기타') + '</div>';
     html += '<h2 class="sol-h1">' + esc(it.name) + '</h2>';
     html += solMoodlineHTML('armoire', it);
@@ -3093,8 +3140,9 @@
     var AT_FLOW = ['만들고싶은것', '진행중', '완성'];
     var curIdx = AT_FLOW.indexOf(stTxt);
     if (curIdx < 0) curIdx = 0;
-    var art = a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat));
-    var html = vitrineHTML('at', esc(a.cat), art, a.name);
+    var spin = spinFramesOf(a);
+    var art = spin ? spinArtHTML(spin, a.name) : (a.photo ? '<img src="' + esc(a.photo) + '" alt="' + esc(a.name) + '">' : (a.cat === '북커버' ? bcCoverSVG(a) : atelierIcon(a.cat)));
+    var html = vitrineHTML('at', esc(a.cat), art, a.name, spin);
     html += '<div class="sol-brandline">L\'Atelier · 작품 기록</div>';
     html += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
     html += solMoodlineHTML('atelier', a);
@@ -4061,6 +4109,7 @@
       hex: w.hex || '#E39AB2', url: w.url || '', photo: w.photo || '', size: w.size || '',
       status: '보유', memo: w.memo || '', price: w.price || 0, createdAt: Date.now()
     };
+    if (w.spinFrames || w.turntable) it.spinFrames = clone(w.spinFrames || w.turntable);
     LS.set('bc.wish.' + w.id, { id: w.id, deleted: true });
     if (!saveBalletKey('bc.item.' + it.id, it)) return;
     if (sheet.kind === 'armoire') {
@@ -4083,6 +4132,12 @@
     /* ── common ── */
     if (a === 'close-sheet') { closeSheet(); return; }
     if (a === 'zoom-hero') { openHeroZoom(act); return; }
+    if (a === 'spin-auto') { toggleSpinAuto(act); return; }
+    if (a === 'spin-hero') {
+      if (performance.now() < spinSuppressClickUntil) return;
+      openHeroZoom(act);
+      return;
+    }
 
     /* ── perfume ── */
     if (a === 'pf-filter') { PF.filter = act.getAttribute('data-val'); render(false); return; }
@@ -4631,16 +4686,204 @@
     return d;
   }
 
+  /* ────────────────────────── v24 · 360° TURNTABLE VIEWER ──────────────────────────
+     상세 히어로 `.vt-spin` — spinFrames(또는 turntable) 프레임 배열을 좌우 드래그·터치 스와이프·
+     양쪽 화살표 키로 한 장씩 넘기며 360° 회전. 8초에 한 바퀴 천천히 자동 회전(토글)하고,
+     관성 플릭으로 살짝 미끄러지듯 멈춥니다. prefers-reduced-motion에서는 자동 회전을 끈 채로 시작합니다. */
+  var spinView = null;
+  var spinSuppressClickUntil = 0;
+  function spinTeardown() {
+    var v = spinView;
+    spinView = null;
+    if (!v) return;
+    if (v.autoTimer) { clearInterval(v.autoTimer); v.autoTimer = null; }
+    if (v.resumeTimer) { clearTimeout(v.resumeTimer); v.resumeTimer = null; }
+    if (v.hintTimer) { clearTimeout(v.hintTimer); v.hintTimer = null; }
+    if (v.raf) { cancelAnimationFrame(v.raf); v.raf = null; }
+  }
+  function paintSpinFrame(v) {
+    var src = v.frames[v.idx];
+    if (v.img.getAttribute('src') !== src) v.img.setAttribute('src', src);
+    v.el.setAttribute('data-frame', String(v.idx));
+  }
+  function spinStep(v, dir) {
+    if (!v || v.n < 2) return;
+    v.idx = ((v.idx + dir) % v.n + v.n) % v.n;
+    paintSpinFrame(v);
+  }
+  function paintSpinAuto(v, btn) {
+    if (!btn) btn = v.el.querySelector('.spin-auto');
+    if (!btn) return;
+    btn.classList.toggle('is-on', !!v.auto);
+    btn.setAttribute('aria-pressed', v.auto ? 'true' : 'false');
+    btn.setAttribute('aria-label', v.auto ? '자동 회전 멈추기' : '자동 회전 시작');
+    var ico = btn.querySelector('.spin-auto-ico');
+    if (ico) ico.innerHTML = v.auto ? SPIN_PAUSE_SVG : SPIN_PLAY_SVG;
+  }
+  function stopSpinAuto(v) {
+    if (v && v.autoTimer) { clearInterval(v.autoTimer); v.autoTimer = null; }
+  }
+  function startSpinAuto(v) {
+    stopSpinAuto(v);
+    if (!v || v.n < 2) return;
+    var stepMs = Math.max(90, Math.min(520, 8000 / v.n));
+    v.autoTimer = setInterval(function () {
+      if (spinView !== v || v.drag || v.raf || document.hidden) return;
+      spinStep(v, 1);
+    }, stepMs);
+  }
+  function scheduleSpinResume(v, delay) {
+    if (!v || !v.auto) return;
+    if (v.resumeTimer) clearTimeout(v.resumeTimer);
+    v.resumeTimer = setTimeout(function () {
+      v.resumeTimer = null;
+      if (spinView === v && v.auto && !v.drag && !v.raf) startSpinAuto(v);
+    }, delay || 900);
+  }
+  function toggleSpinAuto(btn) {
+    var v = spinView;
+    if (!v) return;
+    v.auto = !v.auto;
+    paintSpinAuto(v, btn);
+    if (v.auto) {
+      if (v.drag || v.raf) return;
+      if (v.resumeTimer) { clearTimeout(v.resumeTimer); v.resumeTimer = null; }
+      startSpinAuto(v);
+    } else {
+      stopSpinAuto(v);
+      if (v.resumeTimer) { clearTimeout(v.resumeTimer); v.resumeTimer = null; }
+    }
+  }
+  function spinFling(v, framesPerMs) {
+    if (prefersReduce() || !framesPerMs || Math.abs(framesPerMs) < 0.004) return;
+    if (v.raf) { cancelAnimationFrame(v.raf); v.raf = null; }
+    v.vel = clamp(framesPerMs, -0.18, 0.18);
+    var last = performance.now();
+    var acc = 0;
+    function tick(now) {
+      if (spinView !== v) { v.raf = null; return; }
+      var dt = Math.min(34, Math.max(0, now - last));
+      last = now;
+      v.vel *= Math.pow(0.94, dt / 16);
+      acc += v.vel * dt;
+      if (Math.abs(acc) >= 1) {
+        var whole = acc < 0 ? -Math.floor(-acc) : Math.floor(acc);
+        spinStep(v, whole);
+        acc -= whole;
+      }
+      if (Math.abs(v.vel) > 0.002) {
+        v.raf = requestAnimationFrame(tick);
+      } else {
+        v.raf = null; v.vel = 0;
+        if (v.auto && !v.drag) scheduleSpinResume(v, 700);
+      }
+    }
+    v.raf = requestAnimationFrame(tick);
+  }
+  function bindSpinPointer(v) {
+    var el = v.el;
+    el.addEventListener('pointerdown', function (e) {
+      if (spinView !== v) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (v.raf) { cancelAnimationFrame(v.raf); v.raf = null; }
+      var rect = el.getBoundingClientRect();
+      var w = rect.width || 300;
+      v.pxPerFrame = Math.max(5, Math.min(18, w / (v.n * 1.35)));
+      v.drag = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, startIdx: v.idx,
+        axis: '', moved: false, lastX: e.clientX, lastT: performance.now(), vx: 0
+      };
+    });
+    el.addEventListener('pointermove', function (e) {
+      var d = v.drag;
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.axis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        d.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        if (d.axis !== 'x') { v.drag = null; return; }
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        d.moved = true;
+        el.classList.add('is-dragging', 'is-hint-off');
+        if (v.hintTimer) { clearTimeout(v.hintTimer); v.hintTimer = null; }
+        if (v.resumeTimer) { clearTimeout(v.resumeTimer); v.resumeTimer = null; }
+        stopSpinAuto(v);
+        if (v.raf) { cancelAnimationFrame(v.raf); v.raf = null; }
+      }
+      if (d.axis !== 'x') return;
+      var now = performance.now(), dt = now - d.lastT;
+      if (dt > 0) {
+        var inst = (e.clientX - d.lastX) / dt;
+        d.vx = d.vx * 0.65 + inst * 0.35;
+        d.lastX = e.clientX; d.lastT = now;
+      }
+      var delta = Math.round(-dx / v.pxPerFrame);
+      var target = ((d.startIdx + delta) % v.n + v.n) % v.n;
+      if (target !== v.idx) { v.idx = target; paintSpinFrame(v); }
+      e.preventDefault();
+    });
+    function spinEnd(e) {
+      var d = v.drag;
+      if (!d || e.pointerId !== d.id) return;
+      v.drag = null;
+      try { if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch (err) {}
+      el.classList.remove('is-dragging');
+      if (d.axis !== 'x') return;
+      spinSuppressClickUntil = performance.now() + 420;
+      spinFling(v, -d.vx / v.pxPerFrame);
+      if (v.auto && !v.raf) scheduleSpinResume(v, 950);
+    }
+    el.addEventListener('pointerup', spinEnd);
+    el.addEventListener('pointercancel', spinEnd);
+    el.addEventListener('keydown', function (e) {
+      if (spinView !== v || e.target !== el) return;
+      if (e.key === 'ArrowLeft') { spinStep(v, -1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { spinStep(v, 1); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        if (performance.now() < spinSuppressClickUntil) { e.preventDefault(); return; }
+        openHeroZoom(el); e.preventDefault();
+      }
+    });
+  }
+  function initSpinViewer() {
+    var frames = pendingSpinFrames;
+    pendingSpinFrames = null;
+    if (!body) return;
+    var el = body.querySelector('.vt-spin');
+    if (!el || !frames || frames.length < 2) return;
+    var img = el.querySelector('.spin-img');
+    if (!img) return;
+    var n = frames.length;
+    var v = {
+      el: el, img: img, frames: frames, n: n, idx: 0,
+      auto: !prefersReduce(), autoTimer: null, resumeTimer: null, hintTimer: null,
+      raf: null, drag: null, pxPerFrame: 10, vel: 0
+    };
+    spinView = v;
+    for (var i = 1; i < n; i++) { var pre = new Image(); pre.decoding = 'async'; pre.src = frames[i]; }
+    paintSpinFrame(v);
+    paintSpinAuto(v);
+    bindSpinPointer(v);
+    if (el.getBoundingClientRect().width > 0) {
+      v.hintTimer = setTimeout(function () {
+        if (spinView === v) el.classList.add('is-hint-off');
+      }, 6500);
+    }
+    if (v.auto) startSpinAuto(v);
+  }
+
   function openHeroZoom(heroBtn) {
     if (!heroBtn) return;
-    var stage = heroBtn.querySelector('.vt-stage');
+    var hero = (heroBtn.closest && heroBtn.closest('.sol-detail-hero')) || heroBtn;
+    var stage = hero.querySelector('.vt-stage');
     if (!stage) return;
     var el = ensureZoom();
     clearTimeout(zoomCloseTimer);
     if (zoomState && zoomState.anim) { try { zoomState.anim.cancel(); } catch (e) {} }
     var art = el.querySelector('.sol-spot-art');
     art.innerHTML = stage.innerHTML;
-    var tagEl = heroBtn.querySelector('.tag');
+    var tagEl = hero.querySelector('.tag');
     var brandEl = document.querySelector('#solBody .sol-brandline');
     var h1El = document.querySelector('#solBody .sol-h1');
     el.querySelector('.sol-spot-kicker').textContent = (tagEl ? tagEl.textContent : '') || (brandEl ? brandEl.textContent : '') || '';

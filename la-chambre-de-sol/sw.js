@@ -1,5 +1,6 @@
-/* v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v24)
+/* v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
+   v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v25)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -10,7 +11,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v24';
+const CACHE = PREFIX + 'v25';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
