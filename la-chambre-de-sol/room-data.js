@@ -410,7 +410,7 @@ window.SOL_ROOM_DATA = {
       "status": "완성",
       "memo": "밤비 점박이 플리스 원단으로 감싼 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피에 화이트 레이스를 달았다. 스튜디오 제품컷은 정면·측면·펼친 안감 3장.",
       "url": "",
-      "photo": "assets/atelier/bambi-bookcover-front.webp",
+      "photo": "assets/atelier/bambi-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/bambi-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/bambi-bookcover-side.webp", "label": "측면" },
