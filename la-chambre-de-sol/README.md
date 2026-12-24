@@ -177,3 +177,10 @@
 - `assets/atelier/bambi-bookcover-open.webp`(720×960 WebP q82, 69,254B)를 실제 제품과 동일한 **둥근 날개 모서리 + 두 줄 브레이드 레이스** 디테일을 반영한 새 스튜디오컷(`downloads/bambi-bookcover-studio-open-v3.png` 원본 864×1152 → 720×960)으로 교체했습니다. `at05` 라이트박스의 3번째 사진(`펼친 안감`)이 새 이미지로 보입니다.
 - 다른 제품컷(`cutout` · `front` · `side`)과 `at05`의 `minimal: true` 상세 구성, `room-data.js`는 그대로입니다. 새 파일 없음.
 - `sw.js` 캐시 버전 `v28` → `v29`.
+
+## 밤비 북커버 펼친컷 주름 정돈 교체 · 북커버 선반 바로 진입 링크 (v30)
+
+- `assets/atelier/bambi-bookcover-open.webp`(720×960 WebP q82, 63,688B)를 안감 주름을 다리고 외곽을 반듯하게 정돈한 새 스튜디오컷(`downloads/bambi-bookcover-studio-open-v4.png` 원본 864×1152 → 720×960, 둥근 날개 모서리 + 두 줄 브레이드 레이스 유지)으로 교체했습니다. `at05` 라이트박스의 3번째 사진(`펼친 안감`)이 새 이미지로 보입니다.
+- **북커버 선반 바로 진입 링크** — v24부터 있던 방 해시 라우팅을 그대로 사용합니다. `https://evenoa9218-gif.github.io/la-chambre-de-sol/#bookcovers` 로 열면 입구·아카이브를 거치지 않고 첫 화면부터 북커버 책 선반(`bookcovers`)이 열립니다. 일반 루트 주소(`/la-chambre-de-sol/`)의 기본 진입 화면은 기존과 같습니다. 코드 변경 없음.
+- 다른 제품컷(`cutout` · `front` · `side`)과 `at05`의 `minimal: true` 상세 구성, `room-data.js`는 그대로입니다. 새 파일 없음.
+- `sw.js` 캐시 버전 `v29` → `v30`.
