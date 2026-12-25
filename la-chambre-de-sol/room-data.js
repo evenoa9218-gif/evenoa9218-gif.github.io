@@ -399,6 +399,31 @@ window.SOL_ROOM_DATA = {
   "balletCoords": [],
   "atelierItems": [
     {
+      "id": "at12",
+      "name": "보타니컬 애니멀 뜨왈 북커버",
+      "mood": "숲속 동물과 보타니컬 덩굴이 수놓아진 민트 뜨왈 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "민트 뜨왈 코튼 · 숲속 동물 보타니컬 프린트 · 화이트 레이스 트림",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "숲속 동물과 보타니컬 덩굴이 민트빛 뜨왈 프린트로 수놓아진 접이식 북커버. 화이트 스캘럽 레이스와 브레이드로 가장자리를 마감했고, 펼치면 민트 안감과 가름끈, 안쪽 날개 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/toile-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/toile-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/toile-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/toile-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/toile-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 6,
+      "createdAt": 1798198200000
+    },
+    {
       "id": "at11",
       "name": "하트 퀼팅 도트 북커버",
       "mood": "포근한 골지 하트 퀼팅 위에 도트가 내려앉은 두 가지 안감의 북커버",
@@ -409,16 +434,18 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "아이보리 골지 코튼에 하트 퀼팅을 넣고 블랙 도트를 박은 접이식 북커버. 양쪽 날개 안쪽에 책을 끼우는 포켓이 있고, 가운데 도트 가름끈과 왼쪽 날개의 라벨 패치가 달려 있다. 펼치면 안감이 초코 브라운과 아이보리 두 가지 버전으로 보인다. 스튜디오 제품컷은 정면·뒷면·초코 브라운 안감·아이보리 안감 4장.",
+      "memo": "아이보리 골지 코튼에 하트 퀼팅을 넣고 블랙 도트를 박은 접이식 북커버. 양쪽 날개 안쪽에 책을 끼우는 포켓이 있고, 가운데 도트 가름끈과 왼쪽 날개의 라벨 패치가 달려 있다. 펼치면 안감이 초코 브라운과 아이보리 두 가지 버전으로 보이고, 각각 뒷날개를 활짝 펼친 모습까지 볼 수 있다. 스튜디오 제품컷은 정면·뒷면·초코 브라운 안감·초코 브라운 뒷날개 펼침·아이보리 안감·아이보리 뒷날개 펼침 6장.",
       "url": "",
       "photo": "assets/atelier/dot-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/dot-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/dot-bookcover-back.webp", "label": "뒷면" },
         { "src": "assets/atelier/dot-bookcover-open-brown.webp", "label": "초코 브라운 안감" },
-        { "src": "assets/atelier/dot-bookcover-open-ivory.webp", "label": "아이보리 안감" }
+        { "src": "assets/atelier/dot-bookcover-unfolded-brown.webp", "label": "초코 브라운 뒷날개 펼침" },
+        { "src": "assets/atelier/dot-bookcover-open-ivory.webp", "label": "아이보리 안감" },
+        { "src": "assets/atelier/dot-bookcover-unfolded-ivory.webp", "label": "아이보리 뒷날개 펼침" }
       ],
-      "photoLabels": ["정면", "뒷면", "초코 브라운 안감", "아이보리 안감"],
+      "photoLabels": ["정면", "뒷면", "초코 브라운 안감", "초코 브라운 뒷날개 펼침", "아이보리 안감", "아이보리 뒷날개 펼침"],
       "spinFrames": [],
       "slot": 5,
       "createdAt": 1798194600000
@@ -434,15 +461,16 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "은빛 아카수스 무늬가 자카드로 짜인 실크 북커버. 정면 중앙에 빈티지한 앤틱 프레임이 자리하고, 뒷면은 같은 자카드 실크로 매끈하게 이어지며, 펼치면 실버 실크 안감과 화이트 레이스 포켓, 가운데 가름끈이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
+      "memo": "은빛 아카수스 무늬가 자카드로 짜인 실크 북커버. 정면 중앙에 빈티지한 앤틱 프레임이 자리하고, 뒷면은 같은 자카드 실크로 매끈하게 이어지며, 펼치면 실버 실크 안감과 화이트 레이스 포켓, 가운데 가름끈이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
       "url": "",
       "photo": "assets/atelier/silver-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/silver-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/silver-bookcover-back.webp", "label": "뒷면" },
-        { "src": "assets/atelier/silver-bookcover-open.webp", "label": "펼친 모습" }
+        { "src": "assets/atelier/silver-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/silver-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
       ],
-      "photoLabels": ["정면", "뒷면", "펼친 모습"],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
       "spinFrames": [],
       "slot": 3,
       "createdAt": 1798191000000
@@ -458,15 +486,16 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "폭신한 테리 코튼 원단에 잔잔한 로즈 플로럴이 피어난 북커버. 가장자리를 로즈빛 스캘럽 레이스로 마감했고, 뒷면도 같은 플로럴 패턴이 이어지며, 펼치면 소프트 핑크 안감과 가름끈, 안쪽 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
+      "memo": "폭신한 테리 코튼 원단에 잔잔한 로즈 플로럴이 피어난 북커버. 가장자리를 로즈빛 스캘럽 레이스로 마감했고, 뒷면도 같은 플로럴 패턴이 이어지며, 펼치면 소프트 핑크 안감과 가름끈, 안쪽 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
       "url": "",
       "photo": "assets/atelier/rose-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/rose-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/rose-bookcover-back.webp", "label": "뒷면" },
-        { "src": "assets/atelier/rose-bookcover-open.webp", "label": "펼친 모습" }
+        { "src": "assets/atelier/rose-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/rose-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
       ],
-      "photoLabels": ["정면", "뒷면", "펼친 모습"],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
       "spinFrames": [],
       "slot": 4,
       "createdAt": 1798191100000
@@ -482,14 +511,16 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "은은한 아이스블루 실크에 화이트 레이스가 내려앉은 접이식 북커버. 앞면은 레이스가 물결처럼 흐르고, 뒷면은 매끈한 아이스블루 실크이며, 펼치면 화이트 레이스 포켓과 실크 밴드가 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
+      "memo": "은은한 아이스블루 실크에 화이트 레이스가 내려앉은 접이식 북커버. 앞면은 레이스가 물결처럼 흐르고, 뒷면은 매끈한 아이스블루 실크이며, 펼치면 화이트 레이스 포켓과 실크 밴드가 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
       "url": "",
       "photo": "assets/atelier/iceblue-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/iceblue-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/iceblue-bookcover-back.webp", "label": "뒷면" },
-        { "src": "assets/atelier/iceblue-bookcover-open.webp", "label": "펼친 모습" }
+        { "src": "assets/atelier/iceblue-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/iceblue-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
       ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
       "spinFrames": [],
       "slot": 2,
       "createdAt": 1798187400000
@@ -537,14 +568,16 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "밤비 점박이 플리스 원단으로 감싼 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피에 화이트 레이스를 달았다. 스튜디오 제품컷은 정면·측면·펼친 안감 3장.",
+      "memo": "밤비 점박이 플리스 원단으로 감싼 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피에 화이트 레이스를 달았다. 스튜디오 제품컷은 정면·측면·펼친 안감·뒷날개 펼친 모습 4장.",
       "url": "",
       "photo": "assets/atelier/bambi-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/bambi-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/bambi-bookcover-side.webp", "label": "측면" },
-        { "src": "assets/atelier/bambi-bookcover-open.webp", "label": "펼친 안감" }
+        { "src": "assets/atelier/bambi-bookcover-open.webp", "label": "펼친 안감" },
+        { "src": "assets/atelier/bambi-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
       ],
+      "photoLabels": ["정면", "측면", "펼친 안감", "뒷날개 펼친 모습"],
       "spinFrames": [],
       "slot": 0,
       "createdAt": 1798081080000
@@ -560,14 +593,16 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "세이지빛 체크 원단에 블랙 도트가 들어간 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피(브레이드 끈 + 골드 참)를 화이트 브레이드로 마감했다. 스튜디오 제품컷은 정면·측면·펼친 안감 3장.",
+      "memo": "세이지빛 체크 원단에 블랙 도트가 들어간 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피(브레이드 끈 + 골드 참)를 화이트 브레이드로 마감했다. 스튜디오 제품컷은 정면·측면·펼친 안감·뒷날개 펼친 모습 4장.",
       "url": "",
       "photo": "assets/atelier/sage-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/sage-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/sage-bookcover-side.webp", "label": "측면" },
-        { "src": "assets/atelier/sage-bookcover-open.webp", "label": "펼친 안감" }
+        { "src": "assets/atelier/sage-bookcover-open.webp", "label": "펼친 안감" },
+        { "src": "assets/atelier/sage-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
       ],
+      "photoLabels": ["정면", "측면", "펼친 안감", "뒷날개 펼친 모습"],
       "spinFrames": [],
       "slot": 1,
       "createdAt": 1798177800000
