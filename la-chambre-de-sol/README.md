@@ -265,3 +265,10 @@
 - **북커버 책 선반** — `slot 7`에 앉아 밤비(`at05` 0)·세이지(`at06` 1)·아이스블루(`at08` 2)·실버(`at09` 3)·로즈(`at10` 4)·하트 퀼팅 도트(`at11` 5)·보타니컬 뜨왈(`at12` 6)·화이트 부클(`at13` 7) **여덟 권**(1줄 4권 + 2줄 4권)이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다. 배지는 `북커버 전체 보기 8`.
 - **새 파일 5장** — `assets/atelier/boucle-bookcover-{cutout,front,back,open,unfolded}.webp`.
 - `sw.js` 캐시 버전 `v39` → `v40`.
+
+## 화이트 부클 북커버 펼침 컷 2장 보정본 교체 (v41)
+
+- **`at13` 화이트 부클 하트 퀼팅 북커버 상세 3·4번 슬라이드 교체** — `boucle-bookcover-open.webp`(펼친 모습)를 밑단·외곽을 반듯하게 정돈한 스튜디오 `open-v5`(《downloads/boucle-bookcover-studio-open-v5.png》)로, `boucle-bookcover-unfolded.webp`(뒷날개 펼친 모습)를 안감 주름을 다린 `unfolded-v4`(《downloads/boucle-bookcover-studio-unfolded-v4.png》)로 각각 교체했습니다. 정면(`front`)·뒷면(`back`)·대표 누끼(`cutout`)는 v40 그대로 유지합니다.
+- **물체 크기·여백 정규화** — 두 장 모두 **720×960 WebP q82**, 정중앙 배치, 경계 없는 블러 배경 확장. `scale = min(460/obj_h, 640/obj_w)` 규칙 그대로입니다(`work/normalize_v41.py`). 펼친 모습은 물체 경계 `(94,329,777,827)`(밑단이 v3보다 약 4px 내려간 만큼 하한 보정) → 631×460, 뒷날개 펼친 모습은 `(222,98,1242,612)` → 640×323입니다.
+- **파일 수 변화 없음** — 기존 `assets/atelier/boucle-bookcover-open.webp`·`boucle-bookcover-unfolded.webp` 덮어쓰기(총 111개 유지). `room-data.js` 변경 없음.
+- `sw.js` 캐시 버전 `v40` → `v41`.
