@@ -1,4 +1,5 @@
-/* v36 · 북커버 2종 추가 — 실버 자카드 실크 북커버(at09, slot 3) + 로즈 플로럴 테리 북커버(at10, slot 4), 스튜디오 제품컷 6장 720×960·물체 높이 460·중앙 정렬, 대표 누끼 2장 WebP(새 파일 8장)
+/* v37 · at09 실버 자카드 실크 북커버 '펼친 모습'을 스튜디오 open-v5로 교체(안감 주름 정돈, 720×960 WebP q82·물체 높이 460·중앙 정렬, 블러 배경 확장 — 기존 파일 덮어쓰기)
+   v36 · 북커버 2종 추가 — 실버 자카드 실크 북커버(at09, slot 3) + 로즈 플로럴 테리 북커버(at10, slot 4), 스튜디오 제품컷 6장 720×960·물체 높이 460·중앙 정렬, 대표 누끼 2장 WebP(새 파일 8장)
    v35 · 뜨왈 상세 사진 갤러리 — minimal 상세(at05·at06·at07·at08)의 뜨왈 히어로 자체에서 좌우 스와이프·이전/다음·점 인디케이터로 사진 넘기기(모든 컷 720×960·물체 높이 460(노트북 430) 통일·중앙 정렬) + 아이스블루 실크 레이스 북커버(at08) 등록(북커버 선반 slot 2, 새 파일 4장)
    /* v34 · at07 노트북 케이스 최종 확정 컷 4장 교체(대표 누끼 cutout-v2 800×524 RGBA + 라이트박스 정면 front-v3 1152×864→720×960 · 플랩 연 안감 open-v3 · 뒷면 슬립 포켓 back-v2, WebP q80 data-URI 인라인) + 북커버 선반에서 예시(sample) 북커버 제외·두 북커버 크기 통일(62:100) + 향수 보틀 높이 통일(80%/세로 84%)
 /* v33 · 초콜릿 스웨이드 노트북 케이스(at07) 등록 — 공방 노트북파우치, minimal 상세 + 스튜디오 제품컷 3장(정면·플랩 연 안감·뒷면 슬립 포켓) 라이트박스, 이미지 4장은 room-data.js에 WebP data-URI로 인라인(파일 수 유지, 79/80)
@@ -11,7 +12,7 @@
    v26 · 공방에 실제 작품「밤비 도트 플리스 북커버」 등록 — 스튜디오 제품컷 3장(정면·측면·펼친 안감) WebP, 상세 화면 작품 사진 3장 갤러리 + 라이트박스
    v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
    v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v36)
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v37)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -22,7 +23,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v36';
+const CACHE = PREFIX + 'v37';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
