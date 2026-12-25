@@ -2481,6 +2481,7 @@
     body.innerHTML = html;
     mountStaticLinks();
     initSpinViewer();
+    initHeroGallery();
     body.scrollTop = resetScroll ? 0 : prevScroll;
 
     if (ghost) {
@@ -3159,8 +3160,16 @@
        히어로(뜨왈 배경)를 누르면 작품 사진(스튜디오 제품컷)을 라이트박스로 좌우로 넘겨 봅니다. */
     if (a.minimal) {
       var mPhotos = (a.photos || []).map(function (ph) { return typeof ph === 'string' ? ph : ((ph && ph.src) || ''); }).filter(Boolean);
-      var heroOpts = (!spin && mPhotos.length) ? { heroAct: 'at-gal', heroId: a.id, heroIdx: 0, ariaLabel: (a.name || '작품') + ' 제품 사진 ' + mPhotos.length + '장 넘겨 보기' } : null;
-      var mHtml = vitrineHTML('at', '', art, a.name, spin, heroOpts);
+      var mLabels = (a.photos || []).map(function (ph) { return (ph && typeof ph === 'object' && ph.label) ? String(ph.label) : ''; });
+      var mHtml;
+      /* v35 · 사진이 2장 이상이면 뜨왈 히어로 자체가 사진 갤러리(좌우 스와이프 · 이전/다음 · 점 인디케이터) — 전체화면 라이트박스 없이도
+         앞모습 → 옆모습 → 펼친 모습을 넘겨 봅니다. 히어로를 탭하면 지금 보고 있는 사진부터 전체화면으로 이어집니다. */
+      if (!spin && mPhotos.length >= 2) {
+        mHtml = atHeroGalleryHTML(a, mPhotos, mLabels);
+      } else {
+        var heroOpts = (!spin && mPhotos.length) ? { heroAct: 'at-gal', heroId: a.id, heroIdx: 0, ariaLabel: (a.name || '작품') + ' 제품 사진 ' + mPhotos.length + '장 넘겨 보기' } : null;
+        mHtml = vitrineHTML('at', '', art, a.name, spin, heroOpts);
+      }
       mHtml += '<h2 class="sol-h1">' + esc(a.name) + '</h2>';
       if (a.mood) mHtml += '<div class="sol-moodline sol-moodline-min"><p class="mood-line">' + esc(a.mood) + '</p></div>';
       return mHtml;
@@ -4176,6 +4185,8 @@
       openHeroZoom(act);
       return;
     }
+    if (a === 'at-hero-prev') { if (heroGal) heroGalleryGo(heroGal, -1); return; }
+    if (a === 'at-hero-next') { if (heroGal) heroGalleryGo(heroGal, 1); return; }
 
     /* ── perfume ── */
     if (a === 'pf-filter') { PF.filter = act.getAttribute('data-val'); render(false); return; }
@@ -4918,6 +4929,140 @@
       }, 6500);
     }
     if (v.auto) startSpinAuto(v);
+  }
+
+  /* ─────────── v35 · minimal 상세 뜨왈 히어로 사진 갤러리 ─────────── */
+  function atHeroGalleryHTML(a, urls, labels) {
+    var n = urls.length;
+    var slides = urls.map(function (u, i) {
+      var lab = labels[i] || ('사진 ' + (i + 1));
+      var cls = i === 0 ? ' is-active' : (i === 1 ? ' is-next' : ' is-far');
+      return '<span class="vt-gslide' + cls + '" data-idx="' + i + '">' +
+        '<img src="' + esc(u) + '" alt="' + esc((a.name || '작품') + ' — ' + lab) + '" draggable="false" decoding="async"' + (i === 0 ? '' : ' loading="lazy"') + '></span>';
+    }).join('');
+    var dots = urls.map(function (_, i) { return '<i' + (i === 0 ? ' class="is-on"' : '') + '></i>'; }).join('');
+    var firstLabel = labels[0] ? '<span class="vt-glbl">' + esc(labels[0]) + '</span>' : '';
+    return '<div class="sol-detail-hero vitrine vt-at vt-gal" data-gal-id="' + esc(a.id) + '" data-idx="0" tabindex="0" role="group" aria-roledescription="사진 갤러리" aria-label="' + esc((a.name || '작품') + ' 제품 사진 ' + n + '장 — 좌우로 넘겨 보기">') +
+      '<span class="vt-mat" aria-hidden="true"></span>' +
+      '<span class="vt-stage vt-gal-stage">' + slides + '</span>' +
+      '<span class="shelf-line" aria-hidden="true"></span>' +
+      pfOrnHTML() +
+      '<button type="button" class="vt-gnav prev" data-act="at-hero-prev" aria-label="이전 사진"><span aria-hidden="true">\u2039</span></button>' +
+      '<button type="button" class="vt-gnav next" data-act="at-hero-next" aria-label="다음 사진"><span aria-hidden="true">\u203A</span></button>' +
+      '<span class="vt-gind" aria-hidden="true">' +
+        '<span class="vt-gdots">' + dots + '</span>' +
+        '<span class="vt-gcount" aria-live="polite">' + firstLabel + '<b>1</b> / ' + n + '</span>' +
+      '</span>' +
+      '<button type="button" class="spin-zoom vt-gzoom" data-act="at-gal" data-id="' + esc(a.id) + '" data-idx="0" aria-label="' + esc((a.name || '작품') + ' 사진 전체 화면으로 크게 보기">') +
+        '<span class="spin-zoom-disc" aria-hidden="true">' + SPIN_ZOOM_SVG + '</span></button>' +
+    '</div>';
+  }
+  var heroGal = null, heroGalSuppressClickUntil = 0;
+  function heroGalleryPaint(v) {
+    var n = v.urls.length;
+    var idx = v.idx;
+    v.slides.forEach(function (sl, i) {
+      var cls = 'vt-gslide';
+      if (i === idx) cls += ' is-active';
+      else {
+        var d = (i - idx + n) % n;
+        if (d === 1) cls += ' is-next';
+        else if (d === n - 1) cls += ' is-prev';
+        else cls += ' is-far';
+      }
+      sl.className = cls;
+    });
+    v.dots.forEach(function (dt, i) { dt.classList.toggle('is-on', i === idx); });
+    if (v.countEl) v.countEl.innerHTML = (v.labels[idx] ? '<span class="vt-glbl">' + esc(v.labels[idx]) + '</span>' : '') + '<b>' + (idx + 1) + '</b> / ' + n;
+    if (v.zoomBtn) v.zoomBtn.setAttribute('data-idx', String(idx));
+    v.el.setAttribute('data-idx', String(idx));
+    v.el.setAttribute('aria-label', (v.name || '작품') + ' 제품 사진 ' + n + '장 중 ' + (idx + 1) + '번째' + (v.labels[idx] ? ' (' + v.labels[idx] + ')' : '') + ' — 좌우로 넘겨 보기');
+  }
+  function heroGalleryGo(v, dir) {
+    if (!v || !v.urls || v.urls.length < 2) return;
+    var n = v.urls.length;
+    v.idx = (v.idx + dir + n) % n;
+    heroGalleryPaint(v);
+  }
+  function bindHeroGallery(v) {
+    var el = v.el;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (v.urls.length < 2) return;
+      v.down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: '' };
+    });
+    el.addEventListener('pointermove', function (e) {
+      var d = v.down; if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.axis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        d.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        if (d.axis === 'x') {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          el.classList.add('is-dragging');
+          var cur0 = v.slides[v.idx];
+          cur0.style.transition = 'none';
+        }
+      }
+      if (d.axis !== 'x') return;
+      var now = performance.now(), dt = now - d.lt;
+      if (dt > 0) { d.vx = d.vx * 0.6 + ((e.clientX - d.lx) / dt) * 0.4; d.lx = e.clientX; d.lt = now; }
+      d.dx = dx;
+      var W = el.clientWidth || 320;
+      var out = Math.max(-W * 0.42, Math.min(W * 0.42, dx));
+      var cur = v.slides[v.idx];
+      cur.style.transform = 'translateX(' + out.toFixed(1) + 'px)';
+      cur.style.opacity = String(Math.max(0.15, 1 - Math.abs(out) / (W * 0.62)));
+      e.preventDefault();
+    });
+    function galEnd(e) {
+      var d = v.down; if (!d || e.pointerId !== d.id) return;
+      v.down = null;
+      try { if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch (err) {}
+      el.classList.remove('is-dragging');
+      var cur = v.slides[v.idx];
+      cur.style.transition = ''; cur.style.opacity = ''; cur.style.transform = '';
+      if (d.axis !== 'x') return;
+      heroGalSuppressClickUntil = performance.now() + 380;
+      var goNext = (d.dx < -44 || d.vx < -0.42);
+      var goPrev = (d.dx > 44 || d.vx > 0.42);
+      if (goNext || goPrev) heroGalleryGo(v, goNext ? 1 : -1);
+    }
+    el.addEventListener('pointerup', galEnd);
+    el.addEventListener('pointercancel', galEnd);
+    el.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (performance.now() < heroGalSuppressClickUntil) return;
+      openPhotoLightbox(v.urls, v.idx);
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.target !== el) return;
+      if (e.key === 'ArrowLeft') { heroGalleryGo(v, -1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { heroGalleryGo(v, 1); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { openPhotoLightbox(v.urls, v.idx); e.preventDefault(); }
+    });
+  }
+  function initHeroGallery() {
+    heroGal = null;
+    heroGalSuppressClickUntil = 0;
+    if (!body) return;
+    var el = body.querySelector('.vt-gal');
+    if (!el) return;
+    var gid = el.getAttribute('data-gal-id');
+    var a = AT.items.filter(function (x) { return String(x.id) === String(gid); })[0];
+    if (!a) return;
+    var phs = a.photos || [];
+    var urls = phs.map(function (ph) { return typeof ph === 'string' ? ph : ((ph && ph.src) || ''); }).filter(Boolean);
+    if (urls.length < 2) return;
+    var labels = phs.map(function (ph) { return (ph && typeof ph === 'object' && ph.label) ? String(ph.label) : ''; });
+    var v = { el: el, id: String(a.id), name: a.name || '작품', urls: urls, labels: labels, idx: 0, down: null,
+      slides: Array.prototype.slice.call(el.querySelectorAll('.vt-gslide')),
+      dots: Array.prototype.slice.call(el.querySelectorAll('.vt-gdots i')),
+      countEl: el.querySelector('.vt-gcount'), zoomBtn: el.querySelector('.vt-gzoom') };
+    heroGal = v;
+    bindHeroGallery(v);
+    heroGalleryPaint(v);
   }
 
   function openHeroZoom(heroBtn) {
