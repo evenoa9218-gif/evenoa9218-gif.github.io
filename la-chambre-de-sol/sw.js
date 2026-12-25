@@ -1,4 +1,5 @@
-/* v31 · 밤비 도트 플리스 북커버 펼친 스튜디오컷(at05 라이트박스 '펼친 안감')을 안감 주름을 정돈한 open-v7로 교체
+/* v32 · 세이지 도트 체크 북커버(at06) 등록 — 투명 누끼 대표 이미지 + 스튜디오 제품컷 3장(정면·측면·펼친 안감), 밤비 도트 북커버(at05)와 같은 minimal 상세 · 북커버 책 선반 slot 1
+   v31 · 밤비 도트 플리스 북커버 펼친 스튜디오컷(at05 라이트박스 '펼친 안감')을 안감 주름을 정돈한 open-v7로 교체
    v30 · 밤비 도트 플리스 북커버 펼친 스튜디오컷(at05 라이트박스 '펼친 안감')을 안감 주름을 다리고 외곽을 반듯하게 정돈한 open-v4로 교체 · 북커버 선반 바로 진입 링크(#bookcovers, v24 방 해시 라우팅) 확인
    v29 · 밤비 도트 플리스 북커버 펼친 스튜디오컷(at05 라이트박스 '펼친 안감')을 실제 제품 디테일(둥근 날개 모서리 + 두 줄 브레이드 레이스) 반영본으로 교체
    v28 · 책장에서 밤비 북커버를 누르면 바로 뜨왈 배경 상세 페이지(minimal — 제목·한 줄 설명만), 뜨왈 아치를 누르면 스튜디오 제품컷 3장 라이트박스
@@ -6,7 +7,7 @@
    v26 · 공방에 실제 작품「밤비 도트 플리스 북커버」 등록 — 스튜디오 제품컷 3장(정면·측면·펼친 안감) WebP, 상세 화면 작품 사진 3장 갤러리 + 라이트박스
    v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
    v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v31)
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v32)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -17,7 +18,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v31';
+const CACHE = PREFIX + 'v32';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */

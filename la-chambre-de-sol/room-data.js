@@ -422,6 +422,29 @@ window.SOL_ROOM_DATA = {
       "createdAt": 1798081080000
     },
     {
+      "id": "at06",
+      "name": "세이지 도트 체크 북커버",
+      "mood": "잔잔한 체크와 블랙 도트가 어우러진 차분한 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "세이지 그린 도트 체크 원단 · 초콜릿 브라운 안감 · 화이트 브레이드 트림",
+      "pattern": "접이식 북커버 · 안쪽 트림 포켓",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "세이지빛 체크 원단에 블랙 도트가 들어간 접이식 북커버. 안쪽은 초콜릿 브라운 안감이고, 양쪽 날개 안쪽과 가운데 책갈피(브레이드 끈 + 골드 참)를 화이트 브레이드로 마감했다. 스튜디오 제품컷은 정면·측면·펼친 안감 3장.",
+      "url": "",
+      "photo": "assets/atelier/sage-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/sage-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/sage-bookcover-side.webp", "label": "측면" },
+        { "src": "assets/atelier/sage-bookcover-open.webp", "label": "펼친 안감" }
+      ],
+      "spinFrames": [],
+      "slot": 1,
+      "createdAt": 1798177800000
+    },
+    {
       "id": "at01",
       "name": "프렌치 뜨왈 북커버",
       "mood": "책상 위에 펼친 파리의 오후",
