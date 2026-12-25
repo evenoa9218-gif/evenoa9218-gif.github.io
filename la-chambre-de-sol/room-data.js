@@ -399,6 +399,31 @@ window.SOL_ROOM_DATA = {
   "balletCoords": [],
   "atelierItems": [
     {
+      "id": "at11",
+      "name": "하트 퀼팅 도트 북커버",
+      "mood": "포근한 골지 하트 퀼팅 위에 도트가 내려앉은 두 가지 안감의 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "아이보리 골지 코튼 하트 퀼팅 · 블랙 도트 · 초코 브라운 / 아이보리 안감 · 도트 가름끈",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "아이보리 골지 코튼에 하트 퀼팅을 넣고 블랙 도트를 박은 접이식 북커버. 양쪽 날개 안쪽에 책을 끼우는 포켓이 있고, 가운데 도트 가름끈과 왼쪽 날개의 라벨 패치가 달려 있다. 펼치면 안감이 초코 브라운과 아이보리 두 가지 버전으로 보인다. 스튜디오 제품컷은 정면·뒷면·초코 브라운 안감·아이보리 안감 4장.",
+      "url": "",
+      "photo": "assets/atelier/dot-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/dot-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/dot-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/dot-bookcover-open-brown.webp", "label": "초코 브라운 안감" },
+        { "src": "assets/atelier/dot-bookcover-open-ivory.webp", "label": "아이보리 안감" }
+      ],
+      "photoLabels": ["정면", "뒷면", "초코 브라운 안감", "아이보리 안감"],
+      "spinFrames": [],
+      "slot": 5,
+      "createdAt": 1798194600000
+    },
+    {
       "id": "at09",
       "name": "실버 자카드 실크 북커버",
       "mood": "은빛 실크 자카드 위에 앤틱 프레임이 내려앉은 북커버",
