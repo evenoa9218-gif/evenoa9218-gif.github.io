@@ -2120,7 +2120,8 @@
 
   /* ────────────────────────── 북커버 책 선반 (La Bibliothèque de Couvertures) ────────────────────────── */
   function bcItems() {
-    return AT.items.filter(function (a) { return a.cat === '북커버'; });
+    /* v34 · 실제 작품만 선반에: 초기 예시(sample) 북커버는 선반에서 제외(공방 아카이브 목록에는 그대로) */
+    return AT.items.filter(function (a) { return a.cat === '북커버' && !a.sample; });
   }
   /* 북커버를 16칸 선반(0..15)에 배치: 명시한 slot이 있으면 그 자리에, 없으면 오래된 순서대로 빈 칸에 앉힌다. */
   function bcAssign() {
