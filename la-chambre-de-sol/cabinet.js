@@ -2154,9 +2154,14 @@
     var G = bcGeo(); if (!G || !G.cols) return;
     var placed = bcAssign();
     var html = '';
+    /* v36 · 줄마다 슬롯 높이가 달라도(1단 108 vs 2~4단 118 등) 모든 북커버가 같은 크기로 보이도록 가장 낮은 슬롯 높이에 맞춰 아래에 붙입니다. */
+    var uniformH = G.rows.reduce(function (m, r) { return Math.min(m, r.h); }, Infinity);
+    if (!isFinite(uniformH) || uniformH <= 0) uniformH = 0;
     Object.keys(placed).forEach(function (s) {
       var rect = bcSlotRect(Number(s)); if (!rect) return;
-      html += '<span class="bc-book" data-slot="' + esc(s) + '" style="left:' + rect.x + 'px;top:' + rect.y + 'px;width:' + rect.w + 'px;height:' + rect.h + 'px">' +
+      var bh = (uniformH && uniformH < rect.h) ? uniformH : rect.h;
+      var btop = rect.y + (rect.h - bh);
+      html += '<span class="bc-book" data-slot="' + esc(s) + '" style="left:' + rect.x + 'px;top:' + btop + 'px;width:' + rect.w + 'px;height:' + bh + 'px">' +
         '<span class="bc-book-shadow"></span>' + bcMediaHTML(placed[s]) + '</span>';
     });
     layer.innerHTML = html;

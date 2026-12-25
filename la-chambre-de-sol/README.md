@@ -23,7 +23,7 @@
 
 모든 경로는 상대경로(`./`, `assets/...`)라서 GitHub Pages 하위 경로(`/la-chambre-de-sol/`)와 피클 미니앱 폴더 어디에서나 동일하게 동작합니다.
 
-> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. v35에서 **솔의 방 피클 미니앱(`18d87afc-…`)은 삭제**되어 이제 GitHub Pages 웹사이트 전용으로만 운영합니다. v33~v34에서 등록한 노트북 케이스(`at07`) 제품컷 4장은 미니앱 한도 때문에 `room-data.js`에 WebP data-URI로 인라인했고, v35에서 아이스블루 북커버(`at08`)는 `assets/atelier/`에 WebP 파일 4장으로 추가했습니다(현재 파일 81개 — 미니앱 한도와 무관). v32에서 세이지 도트 체크 북커버 제품컷 4장(`sage-bookcover-*.webp`)이 늘었습니다. v23에서 살롱 앰비언트 `assets/audio/salon-ambient.mp3` 1개가 늘었습니다. v21에서 불리 갤러리 사진을 넣으며, 상세 그리드가 340px 썸네일(`tNN.jpg`) 대신 본 사진(`gNN.jpg`, `loading="lazy"`)을 그대로 쓰도록 바꿔 예전 썸네일 28장을 정리했습니다(북커버 플레이트 2장을 넣을 때는 발레복 위시 사진 3장을 data-URI로 옮겨 자리를 만들었습니다).
+> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. v35에서 **솔의 방 피클 미니앱(`18d87afc-…`)은 삭제**되어 이제 GitHub Pages 웹사이트 전용으로만 운영합니다. v33~v34에서 등록한 노트북 케이스(`at07`) 제품컷 4장은 미니앱 한도 때문에 `room-data.js`에 WebP data-URI로 인라인했고, v35에서 아이스블루 북커버(`at08`)는 `assets/atelier/`에 WebP 파일 4장, v36에서 실버 자카드 실크 북커버(`at09`)·로즈 플로럴 테리 북커버(`at10`) 제품컷 8장을 `assets/atelier/`에 추가했습니다(현재 파일 89개 — 미니앱은 삭제되어 한도와 무관). v32에서 세이지 도트 체크 북커버 제품컷 4장(`sage-bookcover-*.webp`)이 늘었습니다. v23에서 살롱 앰비언트 `assets/audio/salon-ambient.mp3` 1개가 늘었습니다. v21에서 불리 갤러리 사진을 넣으며, 상세 그리드가 340px 썸네일(`tNN.jpg`) 대신 본 사진(`gNN.jpg`, `loading="lazy"`)을 그대로 쓰도록 바꿔 예전 썸네일 28장을 정리했습니다(북커버 플레이트 2장을 넣을 때는 발레복 위시 사진 3장을 data-URI로 옮겨 자리를 만들었습니다).
 
 ## 애플 디자인 리뷰 반영 (v24)
 
@@ -226,3 +226,13 @@
 - **북커버 책 선반** — `#bookcovers` 선반에 밤비(`at05`)·세이지(`at06`)·아이스블루(`at08`) 세 권이 초기 예시 없이 나란히, 모두 같은 크기로 놓입니다(세로 390×844에서 세 권 모두 표시 35×56px, `북커버 전체 보기 3`).
 - **새 파일 4장** — `assets/atelier/iceblue-bookcover-{cutout,front,back,open}.webp`.
 - `sw.js` 캐시 버전 `v34` → `v35`.
+
+
+## 실버 자카드 실크 · 로즈 플로럴 테리 북커버 등록 (v36)
+
+- **새 북커버 `at09` 실버 자카드 실크 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 3`(첫째 줄 네 번째 칸), `createdAt: 1798191000000`. 한 줄 설명 `은빛 실크 자카드 위에 앤틱 프레임이 내려앉은 북커버`. 대표 누끼 `assets/atelier/silver-bookcover-cutout.webp`(587×927 RGBA WebP, `downloads/silver-bookcover-cutout-v5.png`), 사진 3장은 `downloads/silver-bookcover-studio-front-v5.png`(정면) · `...-studio-back.png`(뒷면) · `...-studio-open-v4.png`(펼친 모습).
+- **새 북커버 `at10` 로즈 플로럴 테리 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 4`(둘째 줄 첫 번째 칸), `createdAt: 1798191100000`. 한 줄 설명 `폭신한 테리 코튼 위에 잔잔한 로즈가 피어난 북커버`. 대표 누끼 `assets/atelier/rose-bookcover-cutout.webp`(578×922 RGBA WebP, `downloads/rose-bookcover-cutout.png`), 사진 3장은 `downloads/rose-bookcover-studio-front.png`(정면) · `...-studio-back.png`(뒷면) · `...-studio-open.png`(펼친 모습).
+- **물체 크기·비율 통일** — 새 스튜디오 컷 6장을 v35와 같은 방식으로 **720×960 WebP q82**로 정규화했습니다. 각 사진에서 제품 경계를 잡아 물체 높이를 **460px**로 맞춰 720×960 정중앙에 두고, 모자란 배경은 번짐 없는 블러 확장으로 채웠습니다(`work/normalize_v36.py`).
+- **북커버 책 선반** — `#bookcovers` 선반 슬롯 0~15(4×4) 중 `slot 3`·`slot 4`에 새 북커버가 앉아, 밤비(`at05` slot 0)·세이지(`at06` slot 1)·아이스블루(`at08` slot 2)·실버(`at09` slot 3)·로즈(`at10` slot 4) **다섯 권**이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다(2단 슬롯 높이가 1단보다 10px 커서 `renderBookcoverDisplay()`가 가장 낮은 슬롯 높이에 맞춰 아래로 붙입니다). 배지는 `북커버 전체 보기 5`.
+- **새 파일 8장** — `assets/atelier/silver-bookcover-{cutout,front,back,open}.webp` · `rose-bookcover-{cutout,front,back,open}.webp`.
+- `sw.js` 캐시 버전 `v35` → `v36`.

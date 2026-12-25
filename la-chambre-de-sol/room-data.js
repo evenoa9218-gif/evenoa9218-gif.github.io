@@ -399,6 +399,54 @@ window.SOL_ROOM_DATA = {
   "balletCoords": [],
   "atelierItems": [
     {
+      "id": "at09",
+      "name": "실버 자카드 실크 북커버",
+      "mood": "은빛 실크 자카드 위에 앤틱 프레임이 내려앉은 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "실버 자카드 실크 · 앤틱 메탈 프레임 · 세이지 브레이드 트림",
+      "pattern": "접이식 북커버 · 안쪽 포켓",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "은빛 아카수스 무늬가 자카드로 짜인 실크 북커버. 정면 중앙에 빈티지한 앤틱 프레임이 자리하고, 뒷면은 같은 자카드 실크로 매끈하게 이어지며, 펼치면 실버 실크 안감과 화이트 레이스 포켓, 가운데 가름끈이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
+      "url": "",
+      "photo": "assets/atelier/silver-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/silver-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/silver-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/silver-bookcover-open.webp", "label": "펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습"],
+      "spinFrames": [],
+      "slot": 3,
+      "createdAt": 1798191000000
+    },
+    {
+      "id": "at10",
+      "name": "로즈 플로럴 테리 북커버",
+      "mood": "폭신한 테리 코튼 위에 잔잔한 로즈가 피어난 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "로즈 플로럴 테리 코튼 · 소프트 핑크 안감 · 로즈 스캘럽 레이스 트림",
+      "pattern": "접이식 북커버 · 안쪽 포켓",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "폭신한 테리 코튼 원단에 잔잔한 로즈 플로럴이 피어난 북커버. 가장자리를 로즈빛 스캘럽 레이스로 마감했고, 뒷면도 같은 플로럴 패턴이 이어지며, 펼치면 소프트 핑크 안감과 가름끈, 안쪽 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
+      "url": "",
+      "photo": "assets/atelier/rose-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/rose-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/rose-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/rose-bookcover-open.webp", "label": "펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습"],
+      "spinFrames": [],
+      "slot": 4,
+      "createdAt": 1798191100000
+    },
+    {
       "id": "at08",
       "name": "아이스블루 실크 레이스 북커버",
       "mood": "은은한 아이스블루 실크에 화이트 레이스가 내려앉은 북커버",
