@@ -23,7 +23,7 @@
 
 모든 경로는 상대경로(`./`, `assets/...`)라서 GitHub Pages 하위 경로(`/la-chambre-de-sol/`)와 피클 미니앱 폴더 어디에서나 동일하게 동작합니다.
 
-> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. v35에서 **솔의 방 피클 미니앱(`18d87afc-…`)은 삭제**되어 이제 GitHub Pages 웹사이트 전용으로만 운영합니다. v33~v34에서 등록한 노트북 케이스(`at07`) 제품컷 4장은 미니앱 한도 때문에 `room-data.js`에 WebP data-URI로 인라인했고, v35에서 아이스블루 북커버(`at08`)는 `assets/atelier/`에 WebP 파일 4장, v36에서 실버 자카드 실크 북커버(`at09`)·로즈 플로럴 테리 북커버(`at10`) 제품컷 8장, v38에서 하트 퀼팅 도트 북커버(`at11`) 제품컷 5장, v39에서 보타니컬 애니멀 뜨왈 북커버(`at12`) 제품컷 5장 · 도트 북커버 수정본/뒷날개 펼침 2장 · 기존 북커버 5종 뒷날개 펼침 5장을 `assets/atelier/`에 추가했습니다(현재 파일 106개 — 미니앱은 삭제되어 한도와 무관). v32에서 세이지 도트 체크 북커버 제품컷 4장(`sage-bookcover-*.webp`)이 늘었습니다. v23에서 살롱 앰비언트 `assets/audio/salon-ambient.mp3` 1개가 늘었습니다. v21에서 불리 갤러리 사진을 넣으며, 상세 그리드가 340px 썸네일(`tNN.jpg`) 대신 본 사진(`gNN.jpg`, `loading="lazy"`)을 그대로 쓰도록 바꿔 예전 썸네일 28장을 정리했습니다(북커버 플레이트 2장을 넣을 때는 발레복 위시 사진 3장을 data-URI로 옮겨 자리를 만들었습니다).
+> 피클 미니앱은 페이지(`index.html`)와 함께 폴더 내 파일을 **최대 80개**까지 올립니다. v35에서 **솔의 방 피클 미니앱(`18d87afc-…`)은 삭제**되어 이제 GitHub Pages 웹사이트 전용으로만 운영합니다. v33~v34에서 등록한 노트북 케이스(`at07`) 제품컷 4장은 미니앱 한도 때문에 `room-data.js`에 WebP data-URI로 인라인했고, v35에서 아이스블루 북커버(`at08`)는 `assets/atelier/`에 WebP 파일 4장, v36에서 실버 자카드 실크 북커버(`at09`)·로즈 플로럴 테리 북커버(`at10`) 제품컷 8장, v38에서 하트 퀼팅 도트 북커버(`at11`) 제품컷 5장, v39에서 보타니컬 애니멀 뜨왈 북커버(`at12`) 제품컷 5장 · 도트 북커버 수정본/뒷날개 펼침 2장 · 기존 북커버 5종 뒷날개 펼침 5장, v40에서 화이트 부클 하트 퀼팅 북커버(`at13`) 제품컷 5장을 `assets/atelier/`에 추가했습니다(현재 파일 111개 — 미니앱은 삭제되어 한도와 무관). v32에서 세이지 도트 체크 북커버 제품컷 4장(`sage-bookcover-*.webp`)이 늘었습니다. v23에서 살롱 앰비언트 `assets/audio/salon-ambient.mp3` 1개가 늘었습니다. v21에서 불리 갤러리 사진을 넣으며, 상세 그리드가 340px 썸네일(`tNN.jpg`) 대신 본 사진(`gNN.jpg`, `loading="lazy"`)을 그대로 쓰도록 바꿔 예전 썸네일 28장을 정리했습니다(북커버 플레이트 2장을 넣을 때는 발레복 위시 사진 3장을 data-URI로 옮겨 자리를 만들었습니다).
 
 ## 애플 디자인 리뷰 반영 (v24)
 
@@ -256,3 +256,12 @@
 - **북커버 책 선반** — `slot 6`에 앉아 밤비(`at05` 0)·세이지(`at06` 1)·아이스블루(`at08` 2)·실버(`at09` 3)·로즈(`at10` 4)·하트 퀼팅 도트(`at11` 5)·보타니컬 뜨왈(`at12` 6) **일곱 권**(1줄 4권 + 2줄 3권)이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다. 배지는 `북커버 전체 보기 7`.
 - **새 파일 12장** — `assets/atelier/toile-bookcover-{cutout,front,back,open,unfolded}.webp` · `dot-bookcover-unfolded-{brown,ivory}.webp` · `{bambi,sage,iceblue,silver,rose}-bookcover-unfolded.webp` (도트 수정본 3장은 기존 파일 덮어쓰기).
 - `sw.js` 캐시 버전 `v38` → `v39`.
+
+## 화이트 부클 하트 퀼팅 북커버 등록 (v40)
+
+- **새 북커버 `at13` 화이트 부클 하트 퀼팅 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 7`(둘째 줄 네 번째 칸, 보타니컬 뜨왈 `at12` 옆), `createdAt: 1798201800000`. 한 줄 설명 `포근한 화이트 부클 하트 퀼팅에 실버 실크 안감을 더한 북커버`. 대표 누끼 `assets/atelier/boucle-bookcover-cutout.webp`(496×799 RGBA WebP q82, `downloads/boucle-bookcover-cutout.png`).
+- **상세 갤러리 4장** — `boucle-bookcover-front.webp`(정면) · `boucle-bookcover-back.webp`(뒷면) · `boucle-bookcover-open.webp`(펼친 모습, v3 최종 컷) · `boucle-bookcover-unfolded.webp`(뒷날개 펼친 모습, v3 최종 컷), `photoLabels: ["정면","뒷면","펼친 모습","뒷날개 펼친 모습"]`.
+- **물체 크기·여백 정규화** — 스튜디오 컷 4장 모두 **720×960 WebP q82**, 정중앙 배치, 경계 없는 블러 배경 확장. `scale = min(460/obj_h, 640/obj_w)` 규칙으로 높이 최대 460px·가로 최대 640px(좌우 40px 이상 여백)을 지켰습니다(`work/normalize_v40.py`). 정면(328×460)·뒷면(323×460)은 세로 기준, 펼친 모습(636×460)은 높이 기준, 가로로 긴 뒷날개 펼친 모습은 가로 기준(640×323)입니다.
+- **북커버 책 선반** — `slot 7`에 앉아 밤비(`at05` 0)·세이지(`at06` 1)·아이스블루(`at08` 2)·실버(`at09` 3)·로즈(`at10` 4)·하트 퀼팅 도트(`at11` 5)·보타니컬 뜨왈(`at12` 6)·화이트 부클(`at13` 7) **여덟 권**(1줄 4권 + 2줄 4권)이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다. 배지는 `북커버 전체 보기 8`.
+- **새 파일 5장** — `assets/atelier/boucle-bookcover-{cutout,front,back,open,unfolded}.webp`.
+- `sw.js` 캐시 버전 `v39` → `v40`.

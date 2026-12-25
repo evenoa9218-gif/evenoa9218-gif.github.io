@@ -399,6 +399,31 @@ window.SOL_ROOM_DATA = {
   "balletCoords": [],
   "atelierItems": [
     {
+      "id": "at13",
+      "name": "화이트 부클 하트 퀼팅 북커버",
+      "mood": "포근한 화이트 부클 하트 퀼팅에 실버 실크 안감을 더한 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "화이트 부클 하트 퀼팅 · 실버 실크 안감 · 화이트 새틴 리본",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 리본 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "화이트 부클 원단에 하트 퀼팅을 넣은 접이식 북커버. 정면 가운데 작은 메탈 플레이트가 장식되어 있고, 펼치면 실버 실크 안감과 화이트 리본 가름끈, 안쪽 날개 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/boucle-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/boucle-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/boucle-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/boucle-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/boucle-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 7,
+      "createdAt": 1798201800000
+    },
+    {
       "id": "at12",
       "name": "보타니컬 애니멀 뜨왈 북커버",
       "mood": "숲속 동물과 보타니컬 덩굴이 수놓아진 민트 뜨왈 북커버",
