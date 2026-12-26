@@ -1,0 +1,59 @@
+name: 솔의 방 점검
+
+# tools/sol — la-chambre-de-sol 만 본다(변호사시험 앱은 uiprobe·perfprobe 가 본다).
+# 폰·PC 폭으로 띄워 북커버 크기·잘림·뒤로가기를 확인하고(verify.js), 첫 화면 속도를 main 과 나란히 잰다(speed.js).
+# 결과 그림과 글은 실행 화면의 Artifacts 「sol-check」에 남는다. 고치거나 배포하지는 않는다.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['la-chambre-de-sol/**', 'tools/sol/**', '.github/workflows/sol-check.yml']
+  pull_request:
+    paths: ['la-chambre-de-sol/**', 'tools/sol/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 브라우저
+        run: |
+          set -e
+          mkdir probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources || true
+          npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
+          cp ../self/tools/sol/* .
+      - name: 속도
+        id: speed
+        continue-on-error: true
+        run: cd probe && mkdir -p ../out && node speed.js --base ../base --site ../self --live https://evenoa9218-gif.github.io --runs 5 --out ../out/speed.md
+      - name: 확인
+        id: verify
+        continue-on-error: true
+        run: cd probe && node verify.js --site ../self --out ../out/verify
+      - name: main 도 같은 자로 (견줄 그림)
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
+        run: cd probe && node verify.js --site ../base --out ../out/verify-main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sol-check
+          path: out
+          retention-days: 14
+      - name: 결과
+        run: |
+          cat out/speed.md out/verify/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          test "${{ steps.speed.outcome }}" = success && test "${{ steps.verify.outcome }}" = success
