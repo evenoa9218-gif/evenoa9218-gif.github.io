@@ -2111,8 +2111,9 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 
 /* ── v35 · minimal 상세 뜨왈 히어로 사진 갤러리 (좌우 스와이프 · 이전/다음 · 점 인디케이터) ── */
 /* v47 · 하늘색 뜨왈 아치(.vt-mat) 위에 투명 누끼 제품만 배경·카드 없이 떠서 좌우로 넘어감 */
+/* v48 · 히어로 아치를 키우고(모바일 380px · PC 440px) 720×960 누끼(본체 440×620·open 640×440·unfolded 670×410)를 더 크게 채운다 */
 .sol-detail-hero.vitrine.vt-gal{
-  cursor:default; touch-action:pan-y; height:300px;
+  cursor:default; touch-action:pan-y; height:380px;
   -webkit-user-select:none; user-select:none; -webkit-user-drag:none;
 }
 .sol-detail-hero.vitrine.vt-gal:active{ transform:none; }
@@ -2131,15 +2132,20 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 .vt-gslide.is-prev{ opacity:0; transform:translateX(-26%); }
 .vt-gslide.is-far{ opacity:0; transform:translateX(26%); transition:none; }
 /* v47 · 크림 네모 배경(#F3EFE6)·흰 카드 테두리·그림자 제거 — 투명 누끼가 뜨왈 위에 그대로 떠 보이게 */
+/* v48 · 720×960 캔버스의 여백을 줄인 새 누끼에 맞춰 제품을 확대(115%)하고 translateY(-20px)로 아치 안에 정렬 */
 .sol-detail-hero.vitrine .vt-gslide img{
-  position:relative; z-index:1; display:block; width:auto; height:115%;
-  max-height:none; max-width:94%; object-fit:contain; transform:translateY(-4px);
+  position:relative; z-index:1; display:block; width:auto; height:113%;
+  max-height:none; max-width:none; object-fit:contain; transform:translateY(-17px);
   border-radius:0; background:transparent; box-shadow:none;
   filter:drop-shadow(0 9px 10px rgba(38,28,14,.30));
 }
 @media (hover: hover) and (pointer: fine){
-  .sol-detail-hero.vitrine.vt-gal:hover .vt-gslide img{ transform:translateY(-4px); }
+  .sol-detail-hero.vitrine.vt-gal:hover .vt-gslide img{ transform:translateY(-17px); }
 }
+/* v48 · 가로로 펼친 컷(open·unfolded)은 좌우 폭이 넓어 그대로 두면 < > 화살표 버튼과 겹친다 → 높이를 낮춰 화살표 안쪽에 들어오게 */
+.sol-detail-hero.vitrine .vt-gslide img[src*="-open"],
+.sol-detail-hero.vitrine .vt-gslide img[src*="-unfolded"]{ height:108%; }
+.sol-detail-hero.vitrine .vt-gslide img[src*="-unfolded"]{ height:103%; }
 .vt-gnav{
   position:absolute; top:50%; z-index:6; width:44px; height:44px; margin-top:-22px;
   display:flex; align-items:center; justify-content:center; padding:0; border:0; background:transparent;
@@ -2176,7 +2182,12 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 .vt-gcount b{ font-weight:600; }
 .vt-glbl::after{ content:'·'; margin-left:4px; color:var(--lc-brass); }
 @media (min-width: 900px){
-  .sol-detail-hero.vitrine.vt-gal{ height:360px; }
+  .sol-detail-hero.vitrine.vt-gal{ height:440px; }
+  .sol-detail-hero.vitrine .vt-gslide img{ height:113%; }
+}
+@media (max-width: 359px){
+  .sol-detail-hero.vitrine.vt-gal{ height:340px; }
+  .sol-detail-hero.vitrine .vt-gslide img{ height:105%; }
 }
 @media (prefers-reduced-motion: reduce){
   .vt-gslide{ transition:opacity 140ms ease; transform:none; }
