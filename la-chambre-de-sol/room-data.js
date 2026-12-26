@@ -4,7 +4,7 @@
 */
 window.SOL_ROOM_DATA = {
   "version": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "perfumes": [
     {
       "id": 1,
@@ -398,6 +398,56 @@ window.SOL_ROOM_DATA = {
   ],
   "balletCoords": [],
   "atelierItems": [
+    {
+      "id": "at16",
+      "name": "사슴 퍼 북커버",
+      "mood": "보송한 사슴 무늬 페이크 퍼 겉감에 크림 스웨이드 안감과 브레이드 끈을 더한 수제 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "사슴 무늬 페이크 퍼 · 크림 스웨이드 안감 · 크림 브레이드 끈",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 브레이드 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "보송한 사슴 무늬 페이크 퍼 겉감에 크림 스웨이드 안감을 댄 접이식 북커버. 크림 브레이드 끈이 달려 있고, 펼치면 크림 스웨이드 안감과 안쪽 날개 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/furdeer-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/furdeer-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/furdeer-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/furdeer-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/furdeer-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 10,
+      "createdAt": 1798212600000
+    },
+    {
+      "id": "at17",
+      "name": "핑크 애니멀 뜨왈 북커버",
+      "mood": "파스텔 핑크 애니멀 뜨왈 겉감에 핑크 스트라이프 안감과 크리스탈 참을 단 수제 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "파스텔 핑크 애니멀 뜨왈 · 핑크 스트라이프 안감 · 크리스탈 참 가름끈",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 크리스탈 참 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "파스텔 핑크 애니멀 뜨왈 원단에 핑크 스트라이프 안감을 댄 접이식 북커버. 토끼·기린·다람쥐 같은 동물과 덩굴이 그려져 있고, 크리스탈 참이 달린 끈과 안쪽 날개 포켓이 있다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/pinktoile-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/pinktoile-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/pinktoile-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/pinktoile-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/pinktoile-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 11,
+      "createdAt": 1798216200000
+    },
     {
       "id": "at14",
       "name": "화이트 로즈 자카드 북커버",
