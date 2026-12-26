@@ -636,16 +636,15 @@ window.SOL_ROOM_DATA = {
       "size": "",
       "date": "",
       "status": "완성",
-      "memo": "은은한 아이스블루 실크에 화이트 레이스가 내려앉은 접이식 북커버. 앞면은 레이스가 물결처럼 흐르고, 뒷면은 매끈한 아이스블루 실크이며, 펼치면 화이트 레이스 포켓과 실크 밴드가 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "memo": "은은한 아이스블루 실크에 화이트 레이스가 내려앉은 접이식 북커버. 앞면은 레이스가 물결처럼 흐르고, 뒷면은 매끈한 아이스블루 실크이며, 펼치면 화이트 레이스 포켓과 실크 밴드가 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습 3장.",
       "url": "",
       "photo": "assets/atelier/iceblue-bookcover-cutout.webp",
       "photos": [
         { "src": "assets/atelier/iceblue-bookcover-front.webp", "label": "정면" },
         { "src": "assets/atelier/iceblue-bookcover-back.webp", "label": "뒷면" },
-        { "src": "assets/atelier/iceblue-bookcover-open.webp", "label": "펼친 모습" },
-        { "src": "assets/atelier/iceblue-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+        { "src": "assets/atelier/iceblue-bookcover-open.webp", "label": "펼친 모습" }
       ],
-      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "photoLabels": ["정면", "뒷면", "펼친 모습"],
       "spinFrames": [],
       "slot": 2,
       "createdAt": 1798187400000
