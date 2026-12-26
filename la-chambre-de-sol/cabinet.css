@@ -71,11 +71,14 @@
 
 /* ─────────── 북커버 책 선반 La Bibliothèque de Couvertures ─────────── */
 .bc-display{ position:absolute; inset:0; pointer-events:none; z-index:1; }
-.hotspot.bc-slot{ border-radius:6px; }
+/* v46 · 북커버 칸과 책(가름끈 포함)이 탭·드래그를 받도록 touch-action 차단 */
+.hotspot.bc-slot{ border-radius:6px; touch-action:none; }
 .bc-book{
   position:absolute; display:flex; align-items:flex-end; justify-content:center;
   pointer-events:none;
+  transition:opacity 150ms var(--ease-out);
 }
+.bc-book.is-lifted{ opacity:.22; }
 .bc-book-shadow{
   position:absolute; z-index:0; left:50%; bottom:-2px; width:78%; height:8px;
   transform:translateX(-50%); border-radius:50%;
@@ -91,7 +94,28 @@
   transform:translateX(-50%);
   object-fit:fill; object-position:center bottom;
   filter:drop-shadow(0 2px 2px rgba(48,34,16,.28));
+  /* v46 · 선반 밖으로 내려온 가름끈까지 북커버 탭·드래그 대상에 포함 */
+  pointer-events:auto; touch-action:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none;
 }
+/* v46 · 드래그 중 들린 미리보기(고스트)와 드롭 대상 칸 하이라이트 */
+.bc-drag-ghost{
+  position:fixed; z-index:96; pointer-events:none; opacity:.94;
+  transform:scale(1.08) rotate(-2deg); transform-origin:50% 62%;
+  filter:drop-shadow(0 12px 16px rgba(48,34,16,.40));
+  will-change:left, top;
+}
+.bc-drag-ghost img, .bc-drag-ghost svg{ display:block; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.scene[data-room="bookcovers"].is-bc-dragging .hotspot.cab:active{ transform:none; }
+.scene[data-room="bookcovers"].is-bc-dragging .hotspot.bc-slot .spot-glow{ opacity:0 !important; }
+.scene[data-room="bookcovers"].is-bc-dragging .hotspot.bc-slot{
+  box-shadow:inset 0 0 0 1px rgba(168,135,77,.42);
+  background:rgba(255,250,235,.16);
+}
+.scene[data-room="bookcovers"].is-bc-dragging .hotspot.bc-slot.is-drop{
+  background:rgba(255,247,220,.55);
+  box-shadow:inset 0 0 0 1.8px rgba(168,135,77,.95), inset 0 0 24px rgba(255,236,180,.60);
+}
+.scene[data-room="bookcovers"].is-bc-dragging .bc-book.is-lifted{ opacity:.16; }
 .bc-book svg{
   position:relative; z-index:1; display:block; width:100%; height:100%;
   object-fit:contain; object-position:center bottom;

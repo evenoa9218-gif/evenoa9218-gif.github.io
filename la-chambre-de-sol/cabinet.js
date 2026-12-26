@@ -2123,12 +2123,21 @@
     /* v34 · 실제 작품만 선반에: 초기 예시(sample) 북커버는 선반에서 제외(공방 아카이브 목록에는 그대로) */
     return AT.items.filter(function (a) { return a.cat === '북커버' && !a.sample; });
   }
-  /* 북커버를 16칸 선반(0..15)에 배치: 명시한 slot이 있으면 그 자리에, 없으면 오래된 순서대로 빈 칸에 앉힌다. */
+  /* v46 · 사용자가 드래그로 바꾼 선반 위치(아이템 id → 슬롯 0..15)를 localStorage에 보관 */
+  var BC_SLOT_KEY = 'sol_bookcover_slots_v1';
+  function bcSlotOverrides() {
+    var v = LS.get(BC_SLOT_KEY, null);
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+  /* 북커버를 16칸 선반(0..15)에 배치: v46 저장된 위치 → 명시한 slot → 오래된 순서대로 빈 칸에 앉힌다. */
   function bcAssign() {
     var placed = {};
     var overflow = [];
+    var over = bcSlotOverrides();
     bcItems().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function (a) {
-      var raw = (a.slot === '' || a.slot == null) ? NaN : Number(a.slot);
+      var hasOver = !!(a && a.id != null && over[a.id] != null && over[a.id] !== '');
+      var raw = hasOver ? Number(over[a.id]) : ((a.slot === '' || a.slot == null) ? NaN : Number(a.slot));
+      if (!hasOver && raw >= 0 && raw < 16 && placed[raw]) raw = NaN;   /* 다른 책이 이미 앉은 자리면 빈 칸으로 */
       if (raw >= 0 && raw < 16 && !placed[raw]) placed[raw] = a;
       else overflow.push(a);
     });
@@ -2136,6 +2145,24 @@
       for (var i = 0; i < 16; i++) { if (!placed[i]) { placed[i] = a; break; } }
     });
     return placed;
+  }
+  function bcSaveSlotMap(placed, swaps) {
+    var next = {};
+    Object.keys(placed).forEach(function (s) { var a = placed[s]; if (a && a.id != null) next[String(a.id)] = Number(s); });
+    (swaps || []).forEach(function (sw) { if (sw && sw.id != null) next[String(sw.id)] = Number(sw.slot); });
+    return LS.set(BC_SLOT_KEY, next);
+  }
+  /* 두 칸의 북커버 위치를 맞바꾼다(빈 칸이면 그 칸으로 옮김). 성공하면 true. */
+  function bcSwapSlots(fromSlot, toSlot) {
+    fromSlot = Number(fromSlot); toSlot = Number(toSlot);
+    if (!(fromSlot >= 0 && fromSlot < 16) || !(toSlot >= 0 && toSlot < 16) || fromSlot === toSlot) return false;
+    var placed = bcAssign();
+    var a = placed[fromSlot];
+    if (!a || a.id == null) return false;
+    var b = placed[toSlot];
+    var swaps = [{ id: a.id, slot: toSlot }];
+    if (b && b.id != null) swaps.push({ id: b.id, slot: fromSlot });
+    return bcSaveSlotMap(placed, swaps);
   }
   function bcSlotRect(slot) {
     var G = bcGeo(); if (!G || !G.cols || !G.rows) return null;
@@ -2176,6 +2203,151 @@
       b.classList.toggle('has-item', !!a);
       b.setAttribute('aria-label', '북커버 칸 ' + (s + 1) + (a ? ' — ' + (a.name || '북커버') + ' 보기' : ' — 이 칸에 새 북커버 놓기'));
     });
+  }
+
+  /* ────────────── v46 · 북커버 선반 탭=상세 바로 열기, 드래그/길게 누름=자리 바꾸기 ──────────────
+     - 포인터가 10px 미만으로만 움직인 짧은 탭은 상세를 즉시 연다(뷰포트 팬 제스처보다 먼저 잡아 8~10px 잡음에도 끊기지 않음).
+     - 10px 넘게 움직이거나 360ms 이상 누르고 있으면 들린 미리보기(고스트)를 띄우고, 다른 칸(빈 칸 포함 0~15)에 놓으면 두 칸을 맞바꾼다. */
+  var BC_TAP_MAX = 10;
+  var BC_HOLD_MS = 360;
+  var bcDrag = null;
+
+  function bcSlotAtPoint(x, y) {
+    var best = null, bestOver = -Infinity;
+    $$('.hotspot.bc-slot').forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+      var inX = dx <= r.width / 2 + 18, inY = dy <= r.height / 2 + 26;
+      if (!inX || !inY) return;
+      /* 칸 사각형 안에 있으면 우선, 아니면 가까운 칸 */
+      var inside = (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6);
+      var score = inside ? 10000 - Math.hypot(dx, dy) : -Math.hypot(dx, dy);
+      if (score > bestOver) { bestOver = score; best = el; }
+    });
+    return best;
+  }
+  function bcDragGhostMove(d, x, y) {
+    if (!d.ghost) return;
+    d.ghost.style.left = (x - d.grabDX) + 'px';
+    d.ghost.style.top = (y - d.grabDY) + 'px';
+  }
+  function bcDragHover(d, x, y) {
+    var el = bcSlotAtPoint(x, y);
+    if (d.target !== el) {
+      if (d.target) d.target.classList.remove('is-drop');
+      d.target = el;
+      if (el) el.classList.add('is-drop');
+    }
+  }
+  function bcDragClear() {
+    var d = bcDrag; if (!d) return;
+    bcDrag = null;
+    clearTimeout(d.holdTimer);
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if (d.bookEl) d.bookEl.classList.remove('is-lifted');
+    $$('.hotspot.bc-slot.is-drop').forEach(function (el) { el.classList.remove('is-drop'); });
+    var sc = $('.scene[data-room="bookcovers"]'); if (sc) sc.classList.remove('is-bc-dragging');
+    try { if (d.el && d.el.hasPointerCapture && d.el.hasPointerCapture(d.id)) d.el.releasePointerCapture(d.id); } catch (e) {}
+  }
+  function bcDragBegin(d) {
+    if (!d || bcDrag !== d || d.dragging) return;
+    clearTimeout(d.holdTimer);
+    d.dragging = true;
+    var sc = $('.scene[data-room="bookcovers"]'); if (sc) sc.classList.add('is-bc-dragging');
+    if (d.bookEl) d.bookEl.classList.add('is-lifted');
+    var g = document.createElement('div');
+    g.className = 'bc-drag-ghost';
+    g.style.width = d.w + 'px'; g.style.height = d.h + 'px';
+    if (d.src) { var im = document.createElement('img'); im.src = d.src; im.alt = ''; im.draggable = false; g.appendChild(im); }
+    else if (d.bookEl) g.innerHTML = d.bookEl.innerHTML;
+    document.body.appendChild(g);
+    d.ghost = g;
+    bcDragGhostMove(d, d.lastX, d.lastY);
+    bcDragHover(d, d.lastX, d.lastY);
+  }
+  function bcShelfPointerDown(e) {
+    if (!window.__sol || window.__sol.room !== 'bookcovers' || window.__sol.busy) return;
+    if (bcDrag) { if (e.pointerId !== bcDrag.id) bcDragClear(); return; }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var t = e.target;
+    var slotEl = (t && t.closest) ? t.closest('.hotspot.bc-slot') : null;
+    var bookEl = (t && t.closest) ? t.closest('#bcDisplay .bc-book') : null;
+    var slot = -1;
+    if (slotEl) slot = Number(slotEl.dataset.slot);
+    else if (bookEl) slot = Number(bookEl.dataset.slot);
+    if (!(slot >= 0 && slot < 16)) return;
+    var placed = bcAssign();
+    if (!placed[slot]) return;   /* 빈 칸은 기존 핫스팟(새 북커버 놓기)이 그대로 받는다 */
+    /* 본체(버튼)를 누르든 가름끈(이미지)을 누르든 같은 책의 .bc-book을 찾아 미리보기에 쓴다 */
+    if (!bookEl) bookEl = $('#bcDisplay .bc-book[data-slot="' + slot + '"]');
+    e.stopPropagation();
+    e.preventDefault();
+    var img = bookEl ? bookEl.querySelector('img') : null;
+    var el = slotEl || bookEl;
+    var ir = img ? img.getBoundingClientRect() : el.getBoundingClientRect();
+    var d = bcDrag = {
+      id: e.pointerId, el: el, slot: slot, slotEl: slotEl, bookEl: bookEl, img: img,
+      startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
+      pointerType: e.pointerType || '', t0: performance.now(),
+      grabDX: e.clientX - ir.left, grabDY: e.clientY - ir.top,
+      w: ir.width, h: ir.height, src: img ? (img.getAttribute('src') || '') : '',
+      dragging: false, target: null, ghost: null, holdTimer: 0
+    };
+    try { if (el.setPointerCapture) el.setPointerCapture(e.pointerId); } catch (err) {}
+    d.holdTimer = setTimeout(function () {
+      if (bcDrag !== d || d.dragging) return;
+      bcDragBegin(d);
+    }, BC_HOLD_MS);
+  }
+  function bcShelfPointerMove(e) {
+    var d = bcDrag; if (!d || e.pointerId !== d.id) return;
+    d.lastX = e.clientX; d.lastY = e.clientY;
+    if (!d.dragging) {
+      var dist = Math.hypot(d.lastX - d.startX, d.lastY - d.startY);
+      if (dist <= BC_TAP_MAX) return;
+      bcDragBegin(d);
+      return;
+    }
+    bcDragGhostMove(d, d.lastX, d.lastY);
+    bcDragHover(d, d.lastX, d.lastY);
+  }
+  function bcShelfPointerUp(e) {
+    var d = bcDrag; if (!d || e.pointerId !== d.id) return;
+    var wasDragging = d.dragging;
+    var toSlot = (wasDragging && d.target) ? Number(d.target.dataset.slot) : -1;
+    var dist = Math.hypot(d.lastX - d.startX, d.lastY - d.startY);
+    var dt = performance.now() - d.t0;
+    var slotEl = d.slotEl;
+    var pointerType = d.pointerType;
+    var fromSlot = d.slot;
+    bcDragClear();
+    if (wasDragging) {
+      if (toSlot >= 0 && toSlot !== fromSlot) {
+        if (bcSwapSlots(fromSlot, toSlot)) {
+          refreshBookcoverMarks();
+          toast('북커버 자리를 바꿨어요');
+        }
+      }
+      return;
+    }
+    if (dist <= BC_TAP_MAX && dt < 700) {
+      if (!slotEl) slotEl = $('.hotspot.bc-slot[data-slot="' + fromSlot + '"]');
+      handleHotspot(slotEl, pointerType);
+    }
+  }
+  function bcShelfPointerCancel(e) {
+    var d = bcDrag; if (!d || e.pointerId !== d.id) return;
+    bcDragClear();
+  }
+  function bindBookcoverShelfGestures() {
+    var vp = $('.scene[data-room="bookcovers"] .viewport');
+    if (!vp) return;
+    /* 캡처 단계에서 먼저 받아, 북커버 위에서 시작한 포인터는 뷰포트 팬·핀치로 넘어가지 않게 한다. */
+    vp.addEventListener('pointerdown', bcShelfPointerDown, true);
+    window.addEventListener('pointermove', bcShelfPointerMove, true);
+    window.addEventListener('pointerup', bcShelfPointerUp, true);
+    window.addEventListener('pointercancel', bcShelfPointerCancel, true);
   }
 
   /* ────────────────────────── room action pill ────────────────────────── */
@@ -5506,6 +5678,7 @@
     loadAtelier();
     buildHotspots();
     bindEvents();
+    bindBookcoverShelfGestures();
     refreshPerfumeMarks();
     onRoomChange(currentRoom());
     window.__solCabinet = {
@@ -5514,6 +5687,7 @@
       applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); refreshBookcoverMarks(); },
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
       bcAssign: bcAssign,
+      bcSwapSlots: bcSwapSlots,
       openLightbox: openLightbox,
       openCount: openLayerCount,
       closeTop: closeTopLayer,

@@ -305,3 +305,13 @@
   - `work/normalize_v45.py`.
 - **파일 수 변화 없음** — 기존 파일 62장 그대로 덮어쓰기. `room-data.js` 변경 없음(주소·라벨 그대로). `sw.js` 캐시 버전 `v44` → `v45`.
 - **검증** — 모바일 390×844 라이브 `#bookcovers`: 선반 12권 누끼 모두 자연 크기 400×640·표시 상자 동일(47.6×76.2px), 본체 높이 55.7px·본체 밑단 y=368.6/467.7/562.6(슬롯 밑단과 일치). 상세 갤러리(화이트 로즈 `at14` vs 타탄 `at15` vs 사슴 퍼 `at16`) 4컷 모두 표시 상자 [108,448,174,232] 동일. 콘솔 오류 0건.
+
+## 북커버 선반 탭 연결·드래그 자리 바꾸기 · 하트 퀼팅 도트/화이트 부클 완전 정면 교체 (v46)
+- **탭 → 상세가 끊기던 원인** — 선반은 `.viewport`의 팬 제스처가 포인터를 먼저 가로채는데, 이동 허용치가 7px로 좁아 실제 손가락 탭에서 8~10px만 흔들려도 팬으로 넘어가 상세가 열리지 않았습니다. v45에서 이미지가 슬롯 밖(가름끈)으로 내려온 부분은 클릭 대상이 아니었습니다.
+- **북커버 전용 포인터 처리 (`cabinet.js` `bindBookcoverShelfGestures`)** — `.scene[data-room="bookcovers"] .viewport`의 캡처 단계에서 북커버(버튼 또는 `.bc-book img`) 위 포인터를 먼저 잡아 뷰포트 팬·핀치로 넘기지 않습니다.
+  - **가벼운 탭(이동 10px 이하, 700ms 미만)**: `handleHotspot`으로 상세 모달을 즉시 엽니다. 가름끈(`img` 하단)을 눌러도 같은 책이 열립니다(`.bc-book img { pointer-events:auto; touch-action:none }`).
+  - **드래그(이동 10px 초과) 또는 길게 누름(360ms)**: 들린 미리보기 고스트(`.bc-drag-ghost`, 1.08배·살짝 기울임·그림자)가 손가락을 따라오고, 16칸(0~15, 빈 칸 포함) 중 드롭 대상 칸에 금빛 링(`.hotspot.bc-slot.is-drop`)이 켜집니다. 놓으면 두 칸이 맞바뀌고(빈 칸이면 그 칸으로 이동) `localStorage['sol_bookcover_slots_v1']`(아이템 id → 슬롯)에 저장되어 새로고침 후에도 유지됩니다. `bcAssign()`이 저장 위치 → `slot` → 오래된 순서 순으로 배치합니다. 토스트 `북커버 자리를 바꿨어요`.
+- **at11 하트 퀼팅 도트 · at13 화이트 부클 완전 정면 교체** — `downloads/dot-bookcover-studio-front-v3.png`(864×1152) · `downloads/boucle-bookcover-studio-front-v2.png`(864×1152)로
+  - `assets/atelier/{dot,boucle}-bookcover-front.webp` **720×960 WebP q86** — 본체 높이 450px·본체 중심 (360,480), v45와 같은 크림 블러 배경 확장(가장자리 복제+블러 26px+페더 26px). 본체 박스 도트 [187,255,533,705]·부클 [196,255,524,705].
+  - `assets/atelier/{dot,boucle}-bookcover-cutout.webp` **400×640 RGBA WebP q90** — rembg `isnet-general-use` 마스크(단일 컴포넌트·구멍 0)로 배경·그림자를 지우고 premultiplied-alpha LANCZOS 리샘플. 본체 높이 468px·본체 y=12~480·가로 가운데(도트 x20~380·부클 x30~371), 가름끈은 y=480 아래로(도트 끝 y=629·부클 끝 y=544, 잘림 없음). `work/normalize_v46.py`.
+- `sw.js` 캐시 `v45` → `v46`, `room-data.js`·파일 주소 변경 없음.
