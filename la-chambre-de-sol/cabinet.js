@@ -5119,7 +5119,8 @@
     }).join('');
     var dots = urls.map(function (_, i) { return '<i' + (i === 0 ? ' class="is-on"' : '') + '></i>'; }).join('');
     var firstLabel = labels[0] ? '<span class="vt-glbl">' + esc(labels[0]) + '</span>' : '';
-    return '<div class="sol-detail-hero vitrine vt-at vt-gal" data-gal-id="' + esc(a.id) + '" data-idx="0" tabindex="0" role="group" aria-roledescription="사진 갤러리" aria-label="' + esc((a.name || '작품') + ' 제품 사진 ' + n + '장 — 좌우로 넘겨 보기">') +
+    /* v47 · aria-label 닫는 따옴표·괄호가 esc() 안에 들어가 태그가 깨지던 것 수정(그래서 .vt-mat 이 속성으로 먹혀 뜨왈 배경이 안 보였음) */
+    return '<div class="sol-detail-hero vitrine vt-at vt-gal" data-gal-id="' + esc(a.id) + '" data-idx="0" tabindex="0" role="group" aria-roledescription="사진 갤러리" aria-label="' + esc((a.name || '작품') + ' 제품 사진 ' + n + '장 — 좌우로 넘겨 보기') + '">' +
       '<span class="vt-mat" aria-hidden="true"></span>' +
       '<span class="vt-stage vt-gal-stage">' + slides + '</span>' +
       '<span class="shelf-line" aria-hidden="true"></span>' +

@@ -1,3 +1,4 @@
+/* v47 · 북커버 규격 완전 통일 + 상세 50컷 투명 누끼·하늘색 뜨왈 배경 — ① 선반 누끼 12장(at05·at06·at08~at17) 본체를 정확히 332×468px(x34..366, y12..480)·가름끈은 y480 아래로 재정규화(로즈 at10·도트 at11·사슴 퍼 at16 포함 12권 동일 폭), ② 상세 50컷 전부 rembg isnet-general-use 마스크로 배경·바닥 그림자 제거한 720×960 RGBA WebP로 전환(밝은 안감·격자·퀼팅 반점 구멍 0으로 복원, 부클·사슴 퍼 외곽선 유지), 본체 규격 front/back 320×450 · open 560×380 · unfolded 620×380 · side 높이 450, ③ cabinet.js atHeroGalleryHTML 의 깨진 aria-label 태그(따옴표가 esc 안에 들어가 .vt-mat 이 속성으로 먹히던 버그) 수정 + 갤러리 히어로에 하늘색 뜨왈 아치(.vt-mat) 복원, ④ cabinet.css 상세 갤러리 사진의 크림 네모 카드 배경(#f7f3ea)·테두리·그림자를 없애고 투명 누끼만 뜨왈 위에 뜨게(높이 300px·제품 115%·드롭섀도), 인디케이터는 제품과 겹치지 않게 하단 한 줄(점+라벨), 라이트박스의 공방 누끼 액자 테두리 제거, SW v47 */
 /* v46 · 북커버 선반 탭=상세 바로 열기·드래그/길게 누름=자리 맞바꾸기 + at11 하트 퀼팅 도트·at13 화이트 부클 완전 정면 교체 — ① 북커버 전용 포인터 처리(cabinet.js bindBookcoverShelfGestures): 10px 미만 이동의 가벼운 탭(가름끈 포함)은 뷰포트 팬에 뺏기지 않고 상세 모달을 즉시 열고, 10px 이상 이동하거나 360ms 이상 누르면 들린 미리보기(고스트)+드롭 칸 하이라이트 후 0~15 빈 칸 포함 두 칸을 맞바꿔 localStorage 'sol_bookcover_slots_v1'에 저장, ② .bc-book img pointer-events:auto·touch-action:none, ③ dot/boucle front 720×960 WebP q86(본체 높이 450px·중심 360,480)·cutout 400×640 RGBA WebP q90(본체 높이 468px·y 12~480·가름끈 480~640, rembg isnet 마스크로 배경·그림자 제거), SW v46 */
 /* v45 · 전 북커버 12종(at05·at06·at08~at17) 선반 누끼·상세 4컷 크기 통일 — 가름끈 제외 '책 본체' 기준으로 재정규화: 선반 누끼 12장 400×640 RGBA WebP(본체 높이 468px·y 12~480·가운데 정렬, 가름끈은 480~640에), 상세 50컷 720×960 WebP q86(front/back/side 본체 높이 450px, open min(400/h,580/w), unfolded 본체 가로 640px, 본체 중심 (360,480)·블러 배경 확장), cabinet.css .bc-book img 새 캔버스에 맞춤, SW v45 */
 /* v44 · at16 사슴 퍼 북커버 펼친 컷 2장 교체 — '펼친 모습'을 아이보리 스웨이드 안감 주름을 편 open-v3, '뒷날개 펼친 모습'을 unfolded-v3로 각각 720×960 WebP q82 재생성(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장, 기존 파일 덮어쓰기), cutout·front·back은 v43 유지, SW v44 */
@@ -21,7 +22,7 @@
    v26 · 공방에 실제 작품「밤비 도트 플리스 북커버」 등록 — 스튜디오 제품컷 3장(정면·측면·펼친 안감) WebP, 상세 화면 작품 사진 3장 갤러리 + 라이트박스
    v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
    v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v46)
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v47)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -32,7 +33,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v46';
+const CACHE = PREFIX + 'v47';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */

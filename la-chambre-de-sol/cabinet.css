@@ -1578,6 +1578,11 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
   border-radius:4px;
   box-shadow:0 0 0 1px rgba(168,135,77,.75), 0 0 0 7px rgba(251,247,240,.92), 0 24px 60px rgba(0,0,0,.5);
 }
+/* v47 · 공방 투명 누끼(북커버 상세 50컷)는 액자 테두리 없이 어두운 배경 위에 누끼만 떠 보이게 */
+.sol-lightbox img[src*="assets/atelier/"]{
+  border-radius:0; box-shadow:none;
+  filter:drop-shadow(0 16px 24px rgba(0,0,0,.5));
+}
 .room-action{
   font-family:var(--font-myeongjo); letter-spacing:.06em;
   border:1px solid rgba(168,135,77,.48);
@@ -2105,16 +2110,18 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 
 
 /* ── v35 · minimal 상세 뜨왈 히어로 사진 갤러리 (좌우 스와이프 · 이전/다음 · 점 인디케이터) ── */
+/* v47 · 하늘색 뜨왈 아치(.vt-mat) 위에 투명 누끼 제품만 배경·카드 없이 떠서 좌우로 넘어감 */
 .sol-detail-hero.vitrine.vt-gal{
-  cursor:default; touch-action:pan-y;
+  cursor:default; touch-action:pan-y; height:300px;
   -webkit-user-select:none; user-select:none; -webkit-user-drag:none;
 }
 .sol-detail-hero.vitrine.vt-gal:active{ transform:none; }
 .sol-detail-hero.vitrine.vt-gal.is-dragging{ cursor:grabbing; }
 .vt-gal .vt-gal-stage{ overflow:hidden; }
+.sol-detail-hero.vitrine.vt-gal .shelf-line{ display:none; }
 .vt-gslide{
   position:absolute; inset:0; z-index:1;
-  display:flex; align-items:flex-end; justify-content:center; padding-bottom:12px;
+  display:flex; align-items:center; justify-content:center; padding:0;
   opacity:0; transform:translateX(26%);
   transition:transform 320ms var(--ease-out), opacity 220ms var(--ease-out);
   pointer-events:none; will-change:transform, opacity;
@@ -2123,14 +2130,15 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 .vt-gslide.is-next{ opacity:0; transform:translateX(26%); }
 .vt-gslide.is-prev{ opacity:0; transform:translateX(-26%); }
 .vt-gslide.is-far{ opacity:0; transform:translateX(26%); transition:none; }
+/* v47 · 크림 네모 배경(#F3EFE6)·흰 카드 테두리·그림자 제거 — 투명 누끼가 뜨왈 위에 그대로 떠 보이게 */
 .sol-detail-hero.vitrine .vt-gslide img{
-  position:relative; z-index:1; display:block; width:auto; height:auto;
-  max-height:100%; max-width:96%; object-fit:contain; transform:none;
-  border-radius:6px; background:#f7f3ea;
-  box-shadow:0 0 0 1px rgba(168,135,77,.55), 0 0 0 4px rgba(253,250,244,.90), 0 14px 26px rgba(44,32,18,.30);
+  position:relative; z-index:1; display:block; width:auto; height:115%;
+  max-height:none; max-width:94%; object-fit:contain; transform:translateY(-4px);
+  border-radius:0; background:transparent; box-shadow:none;
+  filter:drop-shadow(0 9px 10px rgba(38,28,14,.30));
 }
 @media (hover: hover) and (pointer: fine){
-  .sol-detail-hero.vitrine.vt-gal:hover .vt-gslide img{ transform:none; }
+  .sol-detail-hero.vitrine.vt-gal:hover .vt-gslide img{ transform:translateY(-4px); }
 }
 .vt-gnav{
   position:absolute; top:50%; z-index:6; width:44px; height:44px; margin-top:-22px;
@@ -2147,27 +2155,28 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
   transition:transform var(--dur-press) var(--ease-out);
 }
 .vt-gnav:active span{ transform:scale(.93); }
+/* v47 · 인디케이터는 제품 아래 한 줄로(점 + 라벨) — 제품 누끼와 겹치지 않게 하단에 낮게 */
 .vt-gind{
-  position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:5;
-  display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none;
+  position:absolute; left:50%; bottom:7px; transform:translateX(-50%); z-index:5;
+  display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; pointer-events:none;
 }
-.vt-gdots{ display:flex; align-items:center; gap:6px; height:6px; }
+.vt-gdots{ display:flex; align-items:center; gap:4px; height:6px; }
 .vt-gdots i{
-  width:5px; height:5px; border-radius:50%; background:rgba(76,61,38,.34);
-  box-shadow:inset 0 0 0 1px rgba(168,135,77,.4);
+  width:5px; height:5px; border-radius:50%; background:rgba(56,44,26,.40);
+  box-shadow:inset 0 0 0 1px rgba(168,135,77,.45), 0 0 0 1px rgba(253,250,244,.55);
   transition:width 240ms var(--ease-out), background 240ms var(--ease-out);
 }
 .vt-gdots i.is-on{ width:14px; border-radius:999px; background:#a8874d; }
 .vt-gcount{
-  display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px;
-  font-family:var(--font-myeongjo); font-size:10.5px; font-weight:500; letter-spacing:.03em; color:#4c3d26; white-space:nowrap;
-  background:rgba(253,250,244,.92); border:1px solid rgba(168,135,77,.45);
-  box-shadow:0 2px 7px rgba(72,54,28,.12);
+  display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px;
+  font-family:var(--font-myeongjo); font-size:10px; font-weight:500; letter-spacing:.03em; color:#4c3d26; white-space:nowrap;
+  background:rgba(253,250,244,.90); border:1px solid rgba(168,135,77,.45);
+  box-shadow:0 1px 5px rgba(72,54,28,.12);
 }
 .vt-gcount b{ font-weight:600; }
-.vt-glbl::after{ content:'·'; margin-left:5px; color:var(--lc-brass); }
+.vt-glbl::after{ content:'·'; margin-left:4px; color:var(--lc-brass); }
 @media (min-width: 900px){
-  .sol-detail-hero.vitrine .vt-gslide img{ max-height:100%; max-width:90%; }
+  .sol-detail-hero.vitrine.vt-gal{ height:360px; }
 }
 @media (prefers-reduced-motion: reduce){
   .vt-gslide{ transition:opacity 140ms ease; transform:none; }

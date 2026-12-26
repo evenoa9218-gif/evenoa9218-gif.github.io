@@ -315,3 +315,21 @@
   - `assets/atelier/{dot,boucle}-bookcover-front.webp` **720×960 WebP q86** — 본체 높이 450px·본체 중심 (360,480), v45와 같은 크림 블러 배경 확장(가장자리 복제+블러 26px+페더 26px). 본체 박스 도트 [187,255,533,705]·부클 [196,255,524,705].
   - `assets/atelier/{dot,boucle}-bookcover-cutout.webp` **400×640 RGBA WebP q90** — rembg `isnet-general-use` 마스크(단일 컴포넌트·구멍 0)로 배경·그림자를 지우고 premultiplied-alpha LANCZOS 리샘플. 본체 높이 468px·본체 y=12~480·가로 가운데(도트 x20~380·부클 x30~371), 가름끈은 y=480 아래로(도트 끝 y=629·부클 끝 y=544, 잘림 없음). `work/normalize_v46.py`.
 - `sw.js` 캐시 `v45` → `v46`, `room-data.js`·파일 주소 변경 없음.
+
+## 북커버 12권 규격 완전 통일 · 상세 50컷 투명 누끼 + 하늘색 뜨왈 배경 (v47)
+
+진솔님 지적: "로즈 플로럴 테리 북커버만 확연히 작아. 하트 도트 북커버만 너비가 너무 넓고. 규격 다 동일하게 맞추라고. 그리고 상세컷은 하늘색 뜨왈배경에 배경없이 디테일컷 넘어가는 느낌으로."
+
+- **선반 누끼 12장(`*-bookcover-cutout.webp`, 400×640 RGBA WebP q90)** — v46에서 본체 가로폭이 309~365px로 제각각이던 것을 **전부 정확히 332×468px(x=34..366, y=12..480)** 으로 재정규화(가로·세로 배율을 각각 맞추고 premultiplied-alpha LANCZOS로 리샘플, thr128 본체 박스가 정확히 34/12/366/480이 될 때까지 정수 스케일·오프셋 탐색). 가름끈은 y=480 아래로 그대로 내려옴(끝 y=484~630, 잘림 없음). `work/normalize_v47.py cutout`.
+  - 수정 전 → 후 본체 폭: 로즈 309→332 · 하트 도트 360→332 · 사슴 퍼 365→332 · 밤비 329→332 · 세이지 312→332 · 아이스블루 355→332 · 실버 321→332 · 뜨왈 339→332 · 부클 341→332 · 화이트 로즈 317→332 · 타탄 330→332 · 핑크 뜨왈 313→332.
+- **상세 50컷 전부 투명 누끼 RGBA 720×960 WebP q86** — v46까지의 크림 네모 배경(`#F3EFE6`)을 없애고, rembg `isnet-general-use` 마스크(`isnet-general-use`, 50장)로 원단·레이스·가름끈·참만 남기고 배경·바닥 그림자를 투명화. 마스크 후처리(`work/normalize_v47.py detail`):
+  - 내부 구멍 채움 — 타탄 밝은 격자(8,217px)·도트 퀼팅 반점·핑크 뜨왈 open(3,880px)·sage unfolded 등.
+  - `open`/`unfolded`/`side`: 본체 행 구간에서 행별 좌우 스팬을 채우고 상·하단 공통선까지 연장 — 밝은 안감이 배경으로 오인돼 뚫린 `dot-open-ivory`(51% 비었던 것 복원)·`pinktoile-open` 복원, `bambi-side`의 흰 책장(페이지) 블록 복원.
+  - 부클(`boucle` front/back)·화이트 로즈(`whiterose`)·사슴 퍼(`furdeer`)는 털·부클 외곽선까지 유지(육안 검수: 파란 뜨왈 합성 시트 `tmp/v47/sheets/v47-*.png`).
+  - **본체 규격 통일(thr128)**: `front`·`back` 22장 **320×450** (x 200..520, y 255..705) · `open` 13장 **560×380** (x 80..640, y 290..670) · `unfolded` 13장 **620×380** (x 50..670, y 290..670) · `side` 2장 높이 450(비율 유지, 밤비 135×450·세이지 290×450).
+- **상세 갤러리 — 하늘색 뜨왈 아치 위에 누끼만** (`cabinet.js` `atHeroGalleryHTML` · `cabinet.css`)
+  - v35부터 있던 버그 수정: `aria-label` 닫는 따옴표·`>`가 `esc()` 안에 들어가 태그가 깨져 `<span class="vt-mat">` 이 속성(`vt-mat""`)으로 먹히던 것 → 이제 `.vt-mat` 이 자식으로 붙어 아치 안쪽이 다른 vitrine 히어로와 같은 하늘색 뜨왈(`#bccfdc` + 흰 뜨왈 타일)로 보입니다.
+  - `.sol-detail-hero.vitrine .vt-gslide img` 의 `background:#f7f3ea`·`border-radius:6px`·브라스/크림 카드 `box-shadow` 제거 → 누끼만 드롭섀도와 함께 뜨왈 위에 떠서 좌우로 넘어감. 사진은 히어로 높이 300px(PC 360px) 기준 115% 크기로 키워 책이 작아 보이지 않게.
+  - 인디케이터(`.vt-gind`)는 점+라벨(`정면 · 1 / 4`)을 하단 한 줄(bottom 7px, 높이 21px)로 낮춰 제품 누끼(가장 긴 도트 가름끈 끝도 y≤245)와 겹치지 않음. `.shelf-line` 은 갤러리에서 숨김.
+  - 라이트박스(`.sol-lightbox img[src*="assets/atelier/"]`)의 액자 테두리·그림자를 빼고 어두운 배경 위 누끼만 보이게.
+- `room-data.js` 변경 없음(파일 주소·라벨 그대로, 62장 덮어쓰기). `sw.js` 캐시 `v46` → `v47`.
