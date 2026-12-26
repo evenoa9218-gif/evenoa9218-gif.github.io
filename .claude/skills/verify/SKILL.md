@@ -5,6 +5,8 @@ description: 변호사시험 앱(허브·선택형·암기장·사례형·기록
 
 # 고친 것 확인하기
 
+> 허브 저장소에만 있는 줄: `la-chambre-de-sol/`(솔의 방, 개인 사이트)은 이 글의 대상이 아니다. 그 폴더는 `/verify-sol` 로 확인한다.
+
 코드를 읽고 「될 것이다」라고 말하지 않는다. **띄워서, 눌러서, 본 것**만 됐다고 말한다.
 읽을 것: `CLAUDE.md`(화면 규칙), `PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`.
 

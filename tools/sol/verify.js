@@ -65,10 +65,12 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       p.on('response', r => { if (r.url().startsWith(srv.url) && r.status() >= 400) log.push(`없는 파일 ${r.status()} ${r.url().slice(srv.url.length)}`); });
       await p.goto(URL0 + hash, { waitUntil: 'load' }); await settle(p); await p.waitForTimeout(700); return p;
     };
+    /* 한 가지가 중간에 멈춰도 나머지는 이어서 본다 */
+    const part = async (k, f) => { if (!ONLY.includes(k)) return; try { await f(); } catch (e) { check(false, `${W} ${k}`, '점검이 중간에 멈춤 — ' + String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 200)); } };
     const shot = (p, n) => p.screenshot({ path: path.join(OUT, `${w}-${n}.png`) });
 
     /* ── 사진 파일 ── */
-    if (ONLY.includes('files') && w === WIDTHS[0]) {
+    if (w === WIDTHS[0]) await part('files', async () => {
       const p = await open('#bookcovers');
       for (const b of await books(p)) {
         const one = async (src, kind, label) => {
@@ -84,10 +86,10 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
         for (const f of b.photos) await one(f.src, /-unfolded/.test(f.src) ? '뒷날개 컷' : /-open/.test(f.src) ? '펼친 컷' : '세로 컷', f.label);
       }
       await p.close();
-    }
+    });
 
     /* ── 선반 ── */
-    if (ONLY.includes('shelf')) {
+    await part('shelf', async () => {
       const p = await open('#bookcovers');
       await p.waitForFunction(() => { const l = [...document.querySelectorAll('.bc-book img')]; return l.length && l.every(i => i.complete && i.naturalWidth); }, null, { timeout: 20000 });
       await p.waitForTimeout(1200);
@@ -103,10 +105,10 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       const hit = L.o.filter(a => L.o.some(b => b.slot === a.slot + 1 && a.slot % 4 !== 3 && b.body[0] < a.body[2] - 1));
       check(!hit.length, W + ' 선반', '옆 책과 겹치지 않음' + (hit.length ? ` — 겹친 칸 ${hit.map(x => x.slot + 1)}` : ''));
       await shot(p, 'shelf'); await p.close();
-    }
+    });
 
     /* ── 책 상세 사진 ── */
-    if (ONLY.includes('detail')) {
+    await part('detail', async () => {
       const p = await open('#bookcovers'), tiles = [];
       for (const b of await books(p)) {
         const slot = await p.evaluate(id => { const m = window.__solCabinet.bcAssign(); return Object.keys(m).find(k => m[k].id === id); }, b.id);
@@ -139,10 +141,10 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       await s.setContent('<body style="margin:12px;font:12px sans-serif;display:grid;grid-template-columns:repeat(6,1fr);gap:8px">' + tiles.map(([f, t]) => `<div><img style="width:100%" src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}"><br>${t}</div>`).join(''));
       await s.waitForTimeout(500); await s.screenshot({ path: path.join(OUT, `${w}-details.png`), fullPage: true }); await s.close();
       tiles.forEach(([f]) => fs.unlinkSync(f)); await p.close();
-    }
+    });
 
     /* ── 뒤로가기 ── */
-    if (ONLY.includes('back')) {
+    await part('back', async () => {
       const at = W + ' 뒤로가기', p = await open(''), back = async () => { await p.goBack({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(700); await settle(p).catch(() => {}); };
       await shot(p, 'entrance');
       await p.evaluate(() => window.__sol.goTo('archive')); await p.waitForTimeout(1700); await settle(p); await shot(p, 'archive');
@@ -167,16 +169,17 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       await p.waitForTimeout(1500); await settle(p); await shot(p, 'armoire');
       await back(); check(await room(p) === 'atelier', at, `같은 방을 두 번 눌러도 뒤로 한 번에 앞 방 (지금 ${await room(p)}, 기록 ${n0}→${await p.evaluate(() => history.length)})`);
       /* 공방 시트에서 책 선반으로 */
+      if (await room(p) !== 'atelier') { await p.evaluate(() => window.__sol.goTo('atelier')); await p.waitForTimeout(1200); await settle(p); }
       await press(p, '#roomAction', phone); await p.waitForTimeout(600); await shot(p, 'atelier-list');
       await press(p, '[data-act="at-open-shelf"]', phone); await p.waitForTimeout(1500); await settle(p);
       check(await room(p) === 'bookcovers' && await layers(p) === 0, at, '공방 목록에서 책 선반으로 감');
       await back(); check(await room(p) === 'atelier', at, '책 선반에서 뒤로 → 공방');
       await back(); check(await room(p) !== 'atelier', at, `한 번 더 뒤로 → 앞 방 (헛걸음 없음, 지금 ${await room(p)})`);
       await p.close();
-    }
+    });
 
     /* ── 적던 글 ── */
-    if (ONLY.includes('memo')) {
+    await part('memo', async () => {
       const at = W + ' 적던 글', p = await open('#cabinet');
       await p.evaluate(() => window.__solCabinet.open('perfume')); await p.waitForTimeout(500);
       await press(p, '[data-act="pf-open"]', phone); await p.waitForTimeout(500);
@@ -187,10 +190,10 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       check(await p.locator('#f-volume').inputValue() === '77ml', at, '삭제를 한 번만 눌렀을 때 고치던 칸이 남음'); await shot(p, 'form');
       check((await p.locator('[data-act="pf-del"]').innerText()).includes('정말'), at, '삭제는 한 번 더 물음');
       await p.close();
-    }
+    });
 
     /* ── 화면 오류·넘침·깨진 태그 ── */
-    if (ONLY.includes('health')) {
+    await part('health', async () => {
       const p = await open('#atelier');
       for (const k of ['perfume', 'armoire', 'atelier']) {
         await p.evaluate(x => window.__solCabinet.open(x), k); await p.waitForTimeout(500); await shot(p, 'list-' + k);
@@ -203,12 +206,30 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
         }
         await p.evaluate(() => document.querySelector('#solClose').click()); await p.waitForTimeout(420);
       }
+      for (const k of ['', 'archive', 'cabinet', 'armoire', 'atelier', 'bookcovers']) {   // 미리 받는 그림이 실제로 쓰는 그림인가
+        const q = await ctx.newPage(); await q.goto(URL0 + (k && '#' + k), { waitUntil: 'load' }); await settle(q);
+        const m = await q.evaluate(() => ({ pre: (document.querySelector('link[rel=preload][as=image]') || {}).href, use: document.querySelector('.scene.is-active img.plate:not(.plate-open)').src }));
+        check(m.pre === m.use, `${W} ${k || '입구'}`, '미리 받는 그림 = 쓰는 그림' + (m.pre === m.use ? '' : ` — ${m.pre} / ${m.use}`)); await q.close();
+      }
       const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check(o <= 0, W, `가로 넘침 ${o}px`);
       await p.close();
       const u = [...new Set(log)]; check(!u.length, W, '화면 오류·없는 파일 없음' + (u.length ? ' — ' + u.join(' / ') : ''));
-    }
+    });
     await ctx.close();
+  }
+  /* 폭마다 한 장으로 줄인 모음(jpg) — 그림을 따로 못 내려받는 곳에서 로그로 옮겨 보려고 */
+  const pg = await browser.newPage({ viewport: { width: 1180, height: 600 } });
+  for (const w of WIDTHS) {
+    const fs1 = fs.readdirSync(OUT).filter(f => f.startsWith(w + '-') && f.endsWith('.png') && !f.includes('details')), b64 = f => 'data:image/png;base64,' + fs.readFileSync(path.join(OUT, f)).toString('base64');
+    if (fs1.length) {
+      await pg.setContent(`<body style="margin:6px;font:11px sans-serif;display:grid;grid-template-columns:repeat(${w < 760 ? 7 : 4},1fr);gap:6px">` + fs1.map(f => `<div><img style="width:100%" src="${b64(f)}"><br>${f}</div>`).join(''));
+      await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(OUT, `${w}-모음.jpg`), type: 'jpeg', quality: 72, fullPage: true });
+    }
+    if (fs.existsSync(path.join(OUT, w + '-details.png'))) {
+      await pg.setContent(`<body style="margin:0"><img style="width:1180px" src="${b64(w + '-details.png')}">`);
+      await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(OUT, `${w}-책모음.jpg`), type: 'jpeg', quality: 72, fullPage: true });
+    }
   }
   await browser.close(); srv.close();
   const md = ['# 솔의 방 확인', '', `맞음 ${good.length} · 어긋남 ${bad.length}`, '', ...(bad.length ? ['## 어긋난 것', '', ...bad.map(x => '- ' + x), ''] : []), '<details><summary>맞은 것</summary>', '', ...good.map(x => '- ' + x), '', '</details>'].join('\n');

@@ -2,7 +2,8 @@ name: 솔의 방 점검
 
 # tools/sol — la-chambre-de-sol 만 본다(변호사시험 앱은 uiprobe·perfprobe 가 본다).
 # 폰·PC 폭으로 띄워 북커버 크기·잘림·뒤로가기를 확인하고(verify.js), 첫 화면 속도를 main 과 나란히 잰다(speed.js).
-# 결과 그림과 글은 실행 화면의 Artifacts 「sol-check」에 남는다. 고치거나 배포하지는 않는다.
+# 결과는 실행 화면의 요약과 Artifacts 에 남는다. 고치거나 배포하지는 않는다.
+# 묶음을 내려받을 수 없는 곳(클라우드 세션)은 로그의 「@@이름 …」 줄에서 모음 그림을 꺼내 본다(tools/sol/pics-from-log.js).
 on:
   push:
     branches: ['claude/**']
@@ -17,7 +18,12 @@ permissions:
 jobs:
   sol:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [speed, verify, verify-main]      # verify-main: 고치기 전(main)도 같은 자로 재서 견준다. 어긋나도 실패로 치지 않는다
+    name: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,28 +38,26 @@ jobs:
       - name: 브라우저
         run: |
           set -e
-          mkdir probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          mkdir out probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources || true
           npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
           cp ../self/tools/sol/* .
-      - name: 속도
-        id: speed
-        continue-on-error: true
-        run: cd probe && mkdir -p ../out && node speed.js --base ../base --site ../self --live https://evenoa9218-gif.github.io --runs 5 --out ../out/speed.md
-      - name: 확인
-        id: verify
-        continue-on-error: true
-        run: cd probe && node verify.js --site ../self --out ../out/verify
-      - name: main 도 같은 자로 (견줄 그림)
-        if: github.ref != 'refs/heads/main'
-        continue-on-error: true
-        run: cd probe && node verify.js --site ../base --out ../out/verify-main
+      - name: 재기
+        run: |
+          cd probe
+          case "${{ matrix.what }}" in
+            speed) node speed.js --base ../base --site ../self --live https://evenoa9218-gif.github.io --runs 7 --out ../out/speed.md ;;
+            verify) node verify.js --site ../self --out ../out ;;
+            verify-main) node verify.js --site ../base --out ../out || true ;;
+          esac
+      - name: 결과
+        if: always()
+        run: |
+          cat out/*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          for f in out/*.jpg; do test -f "$f" && base64 -w 6000 "$f" | sed "s|^|@@${{ matrix.what }}-$(basename "$f") |" || true; done
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: sol-check
+          name: sol-${{ matrix.what }}
           path: out
           retention-days: 14
-      - name: 결과
-        run: |
-          cat out/speed.md out/verify/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-          test "${{ steps.speed.outcome }}" = success && test "${{ steps.verify.outcome }}" = success
