@@ -5,7 +5,7 @@
  *
  *   node tools/sol/verify.js [--site DIR] [--out DIR] [--width 390,360,1280] [--only files,shelf,detail,back,memo,health]
  *
- *  files   북커버 사진 파일이 규격(spec.json)대로인가: 캔버스·본체 크기·자리, 배경이 투명한가(네모 잔해)
+ *  files   북커버 사진 파일이 규격(spec.json)대로인가: 캔버스·본체 크기·자리, 배경이 투명한가(네모 잔해), 책 안쪽이 뚫리지 않았나(누끼가 안감·끈까지 지운 것)
  *  shelf   선반의 책이 모두 같은 크기인가, 밑단이 선반에 닿는가, 화면 밖으로 잘리지 않는가
  *  detail  책마다 눌러 열고 사진을 끝까지 넘기며: 사진이 아치 밖으로 잘리는가, 화살표·아래 표시와 겹치는가
  *  back    뒤로가기 한 번에 겹창 하나, 그다음 앞 방. 전환 중에 누른 방이 버려지지 않는가
@@ -41,7 +41,9 @@ const PAGE_TOOLS = () => {
     const [y0, y1] = span(row);
     for (let j = y0; j < y1; j++) for (let i = 0; i < W; i++) if (A(i, j) >= 210) col[i]++;
     const [x0, x1] = span(col);
-    return { W, H, x0, y0, x1, y1, ex, corner: [A(0, 0), A(W - 1, 0), A(0, H - 1), A(W - 1, H - 1)] };
+    let hole = 0, sum = 0;                                  // 본체 안쪽에 뚫린 구멍: 줄마다 왼끝~오른끝 사이의 투명한 점
+    for (let j = y0; j < y1; j++) { let a = 0, b = W - 1; while (a < W && A(a, j) < 210) a++; while (b > a && A(b, j) < 210) b--; for (let i = a; i <= b; i++) { sum++; if (A(i, j) < 128) hole++; } }
+    return { W, H, x0, y0, x1, y1, ex, hole: hole / sum * 100, corner: [A(0, 0), A(W - 1, 0), A(0, H - 1), A(W - 1, H - 1)] };
   })());
   /* 본체·보이는 범위를 화면 좌표로 */
   window.__onScreen = async img => { const b = await window.__bodyOf(img.getAttribute('src')), r = img.getBoundingClientRect(), sx = r.width / b.W, sy = r.height / b.H; return { body: [r.left + b.x0 * sx, r.top + b.y0 * sy, r.left + b.x1 * sx, r.top + b.y1 * sy], all: [r.left + b.ex[0] * sx, r.top + b.ex[1] * sy, r.left + b.ex[2] * sx, r.top + b.ex[3] * sy] }; };
@@ -77,6 +79,7 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
           const m = await p.evaluate(s => window.__bodyOf(s), src), S = SPEC[kind], t = S['허용'], bw = m.x1 - m.x0, bh = m.y1 - m.y0, at = `${b.name} ${label}`;
           check(m.W === S['캔버스'][0] && m.H === S['캔버스'][1], at, `캔버스 ${m.W}×${m.H} (규격 ${S['캔버스'].join('×')})`);
           check(m.corner.every(a => a === 0), at, `네 귀퉁이 투명 (${m.corner.join(',')})`);
+          check(m.hole <= 1, at, `안쪽에 뚫린 구멍 ${m.hole.toFixed(1)}% (1% 까지)`);
           if (S['본체']) check(Math.abs(bw - S['본체'][0]) <= t && Math.abs(bh - S['본체'][1]) <= t && Math.abs(m.x0 - S['자리'][0]) <= t && Math.abs(m.y0 - S['자리'][1]) <= t, at, `본체 ${bw}×${bh} 자리 (${m.x0},${m.y0}) (규격 ${S['본체'].join('×')}, (${S['자리'].join(',')}), ±${t})`);
           if (S['높이']) check(Math.abs(bh - S['높이']) <= t, at, `본체 높이 ${bh} (규격 ${S['높이']} ±${t})`);
           if (S['안에']) check(bw <= S['안에'][0] + t && bh <= S['안에'][1] + t && (bw >= S['안에'][0] - t || bh >= S['안에'][1] - t), at, `본체 ${bw}×${bh} (${S['안에'].join('×')} 안에 한 변이 꽉 차게, ±${t})`);

@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [speed, verify, verify-main]      # verify-main: 고치기 전(main)도 같은 자로 재서 견준다. 어긋나도 실패로 치지 않는다
+        # 폭마다 나눠 한꺼번에 돈다. main-* 은 고치기 전 글도 같은 자로 재서 견주는 것이라, 어긋나도 실패로 치지 않는다
+        what: [speed, verify-390, verify-360, verify-1280, main-390, main-1280]
     name: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@v4
@@ -47,8 +48,8 @@ jobs:
           cd probe
           case "${{ matrix.what }}" in
             speed) node speed.js --base ../base --site ../self --live https://evenoa9218-gif.github.io --runs 7 --out ../out/speed.md ;;
-            verify) node verify.js --site ../self --out ../out ;;
-            verify-main) node verify.js --site ../base --out ../out || true ;;
+            verify-*) W="${{ matrix.what }}"; node verify.js --site ../self --out ../out --width "${W#verify-}" ;;
+            main-*) W="${{ matrix.what }}"; node verify.js --site ../base --out ../out --width "${W#main-}" || true ;;
           esac
       - name: 결과
         if: always()

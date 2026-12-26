@@ -1385,7 +1385,14 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   async function goTo(target, opts = {}) {
     if (ROOM_KEYS.indexOf(target) === -1) return;
     if (busy) {
-      if (!opts.fromPop && target === (queuedTarget || heading)) return;   /* 같은 방을 거듭 누름 — 기록 칸을 또 쌓지 않음 */
+      /* 같은 방을 거듭 누름 — 기록 칸을 또 쌓지 않음 */
+      if (!opts.fromPop && target === (queuedTarget || heading)) return;
+      if (!opts.fromPop && target === heading && !queuedFromPop) {   /* 마음을 바꿔 가던 방으로 — 이어 가려던 칸을 지움 */
+        queuedTarget = null;
+        layerSync.ignore++; history.back();
+        previewChrome(target);
+        return;
+      }
       if (!opts.fromPop) {
         if (queuedTarget && !queuedFromPop) {
           try { history.replaceState({ sol: 1, room: target, layers: 0 }, '', roomUrl(target)); } catch (e) {}
@@ -1825,12 +1832,12 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   ROOM_KEYS.forEach((k) => attachGestures(scenes[k]));
 
   /* ────────────────────────── Chrome events ────────────────────────── */
-  /* v50 · 전환 중에 누른 것도 버리지 않습니다(goTo 가 이어 갑니다). 뒤로는 '지금 가고 있는 방' 기준으로 한 칸 앞입니다. */
   backBtn.addEventListener('click', () => {
-    const here = queuedTarget || heading || room;
-    if (here === 'archive') goTo('salon');
-    else if (isCab(here)) goTo('archive');
+    if (busy) return;
+    if (room === 'archive') goTo('salon');
+    else if (isCab(room)) goTo('archive');
   });
+  /* v50 · 방 메뉴는 전환 중에 눌러도 버리지 않습니다(goTo 가 이어 갑니다). */
   $$('.navbtn', navbar).forEach((b) => {
     b.addEventListener('click', () => goTo(b.dataset.nav));
   });
