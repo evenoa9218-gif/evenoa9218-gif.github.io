@@ -1,0 +1,54 @@
+name: 속도 점검
+
+# tools/perfprobe — 다섯 앱의 첫 화면이 다 뜨기까지 몇 초 걸리는지 실제 브라우저로 재고, budget.json 의 목표를 넘기면 알린다.
+# 작업 가지(claude/**)에 이 도구를 올리면 같은 이름의 가지가 있는 앱은 그 가지의 글로 꾸며 main 과 나란히 잰다.
+on:
+  schedule:
+    - cron: '0 22 * * 0'       # 매주 월요일 아침 7시(한국 시각)
+  push:
+    branches: ['claude/**']
+    paths: ['tools/perfprobe/**', '.github/workflows/perfprobe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - name: 사이트 두 벌 꾸미기(지금 가지 · main)
+        env:
+          BR: ${{ github.ref_name }}
+        run: |
+          set -e
+          U=https://github.com/evenoa9218-gif
+          put() {   # $1 저장소 $2 자리 $3 가지 — 그 가지가 없으면 main
+            git clone -q --depth 1 --branch "$3" "$U/$1.git" "$2" 2>/dev/null || git clone -q --depth 1 "$U/$1.git" "$2"
+            echo "$2 ← $1 $(git -C "$2" log -1 --format='%h %s' | cut -c1-80)"; rm -rf "$2/.git"
+          }
+          put evenoa9218-gif.github.io base main
+          cp -r self site && rm -rf site/.git
+          for a in MCQ Core_Notes CASE_Practice RECORD_Practice; do put "$a" "base/$a" main; put "$a" "site/$a" "$BR"; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 브라우저
+        run: |
+          set -e
+          mkdir probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources || true
+          npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
+          cp ../self/tools/perfprobe/* .
+      - name: 재기
+        run: |
+          cd probe
+          if [ "$GITHUB_REF_NAME" = main ]; then node perfprobe.js --site ../site --runs 5 --out ../perf.md
+          else node perfprobe.js --base ../base --site ../site --runs 5 --out ../perf.md; fi
+      - name: 결과 요약
+        if: always()
+        run: test -f perf.md && cat perf.md >> "$GITHUB_STEP_SUMMARY" || true
