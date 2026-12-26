@@ -4,7 +4,7 @@ on:
     branches: ['claude/claude-code-tips']
     paths: ['tools/verify/**', '.github/workflows/tmp-verify.yml']
 permissions:
-  contents: write
+  contents: read
 jobs:
   v:
     runs-on: ubuntu-latest
@@ -12,30 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: self }
-      - env: { BR: '${{ github.ref_name }}' }
-        run: |
+      - run: |
           set -e
-          U=https://github.com/evenoa9218-gif
-          put() { git clone -q --depth 1 --branch "$3" "$U/$1.git" "$2" 2>/dev/null || git clone -q --depth 1 "$U/$1.git" "$2"; rm -rf "$2/.git"; }
-          put evenoa9218-gif.github.io base main & cp -r self site; rm -rf site/.git; wait
-          for a in MCQ Core_Notes; do put $a base/$a main & put $a site/$a "$BR" & done; wait
+          U=https://github.com/evenoa9218-gif; BR=claude/claude-code-tips
+          cp -r self site; rm -rf site/.git
+          for a in MCQ Core_Notes CASE_Practice RECORD_Practice; do git clone -q --depth 1 --branch "$BR" "$U/$a.git" site/$a & done; wait
           mkdir probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* || true
           npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
-          cp ../self/tools/verify/* .
-      - run: |
-          cd probe
-          node _frames.js &
-          node drive.js --site ../site --url /MCQ/criminal.html --click "형법총론" --click "시작" --reload --back --shot shots/d1 || true
-          for v in base site; do echo "== 되돌아보기 $v"; node drive.js --site ../$v --url /MCQ/ --width 390 --seed _seed.json --slow "data/민법총칙.json=4000" --wait 500 --click "css:.module-name >> text=민법총칙" --back --wait 300 --expect "복습 3" --shot shots/bug-$v || true; done
-          node drive.js --site ../site --url /Core_Notes/ --width 390 --click "css:.q-home-bname" --reload --shot shots/d2 || true
-          node drive.js --site ../site --url /MCQ/criminal.html --width 390 --expect "없는글자입니다" --shot shots/d3 && echo "XX 실패해야 하는데 통과" || echo "OK 기대 실패를 잡음"
-          wait
-      - run: |
-          cd probe/shots
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
-          ffmpeg -loglevel error -y -framerate 15 -i f/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart ex.mp4
-          mkdir out && cp ex.mp4 page-*.png out/ && cp f/0020.jpg f/0110.jpg f/0170.jpg f/0190.jpg f/0230.jpg f/0300.jpg f/0330.jpg f/0355.jpg out/
-          for d in d1 d2 bug-base bug-site; do for f in $d/390-*.png; do cp "$f" "out/$d-$(basename "$f" | cut -c5-6).png"; done; done
-          cd out && git init -q && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm "임시 그림"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/claude-code-tips-tmp
+          mkdir pk && cd pk && npm pack -q react@18.2.0 react-dom@18.2.0 react@18.3.1 react-dom@18.3.1 @babel/standalone@7.23.2 >/dev/null
+          for f in *.tgz; do d="${f%.tgz}"; mkdir -p "$d"; tar xzf "$f" -C "$d"; done; cd ..
+          cp ../self/tools/uiprobe/* ../self/tools/verify/* .
+      - run: cd probe && node uiprobe.js --site ../site --pk pk --out ../u.md; cat ../u.md
