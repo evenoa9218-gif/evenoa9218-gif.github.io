@@ -3,13 +3,14 @@
  * 솔의 방(la-chambre-de-sol) 확인 — 실제 브라우저로 폰(390·360)과 PC(1280)에 띄워 직접 누르며 잰다 (2026-12-27).
  * .claude/skills/verify-sol 이 쓴다. 변호사시험 앱은 tools/verify·tools/uiprobe 가 따로 본다.
  *
- *   node tools/sol/verify.js [--site DIR] [--out DIR] [--width 390,360,1280] [--only files,shelf,detail,back,memo,health]
+ *   node tools/sol/verify.js [--site DIR] [--out DIR] [--width 390,360,1280] [--only files,shelf,detail,back,memo,add,health]
  *
  *  files   북커버 사진 파일이 규격(spec.json)대로인가: 캔버스·본체 크기·자리, 배경이 투명한가(네모 잔해), 책 안쪽이 뚫리지 않았나(누끼가 안감·끈까지 지운 것)
  *  shelf   선반의 책이 모두 같은 크기인가, 밑단이 선반에 닿는가, 화면 밖으로 잘리지 않는가
  *  detail  책마다 눌러 열고 사진을 끝까지 넘기며: 사진이 아치 밖으로 잘리는가, 화살표·아래 표시와 겹치는가
  *  back    뒤로가기 한 번에 겹창 하나, 그다음 앞 방. 전환 중에 누른 방이 버려지지 않는가
  *  memo    적던 메모·고치던 칸이 다른 단추를 눌러도 남는가
+ *  add     사진을 넣어 새 북커버를 만들고(보정 모듈 포함) 새로 고친 뒤에도 남는가
  *  health  화면 오류, 없는 파일(404), 가로 넘침, 깨진 태그
  * 결과는 --out 에 report.md·report.json 과 그림으로 남긴다. 어긋난 것이 하나라도 있으면 1로 끝난다.
  * 서비스워커는 끄고 띄운다. 저장은 띄운 브라우저 안에만 남아 SOL 의 기록을 건드리지 않는다.
@@ -20,7 +21,7 @@ const serve = require('./serve.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const SITE = path.resolve(arg('site', path.resolve(__dirname, '..', '..'))), OUT = path.resolve(arg('out', 'sol-verify'));
 const WIDTHS = arg('width', '390,360,1280').split(',').map(Number), HEIGHT = { 390: 844, 360: 740, 1280: 800 };
-const ONLY = (arg('only', 'files,shelf,detail,back,memo,health')).split(',');
+const ONLY = (arg('only', 'files,shelf,detail,back,memo,add,health')).split(',');
 const SPEC = JSON.parse(fs.readFileSync(path.join(__dirname, 'spec.json'), 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 const bad = [], good = [], note = [];
@@ -192,6 +193,20 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       await p.locator('#f-volume').fill('77ml'); await p.evaluate(() => document.querySelector('[data-act="pf-del"]').click()); await p.waitForTimeout(400);
       check(await p.locator('#f-volume').inputValue() === '77ml', at, '삭제를 한 번만 눌렀을 때 고치던 칸이 남음'); await shot(p, 'form');
       check((await p.locator('[data-act="pf-del"]').innerText()).includes('정말'), at, '삭제는 한 번 더 물음');
+      await p.close();
+    });
+
+    /* ── 새 물건 넣기 ── */
+    await part('add', async () => {
+      const at = W + ' 새 물건', p = await open('#bookcovers'), n0 = await p.locator('.bc-book').count();
+      await press(p, '#subAction', phone); await p.waitForTimeout(700);
+      await p.locator('#solFile').setInputFiles(path.join(SITE, 'la-chambre-de-sol/assets/atelier/choco-laptopcase-front.webp'));
+      const ok = await p.waitForFunction(() => { const s = document.querySelector('#solStudioStatus'); return window.SolStudio && s && !s.classList.contains('is-busy') && /px/.test(s.textContent); }, null, { timeout: 40000 }).then(() => true, () => false);
+      check(ok, at, '사진을 넣으면 보정까지 끝남 (' + await p.evaluate(() => (document.querySelector('#solStudioStatus') || {}).textContent || '표시 없음') + ')'); await shot(p, 'studio');
+      await p.locator('#f-name').fill('점검용 북커버'); await p.evaluate(() => document.querySelector('[data-act="at-save"]').click()); await p.waitForTimeout(600);
+      await p.reload({ waitUntil: 'load' }); await settle(p); await p.waitForTimeout(600);
+      check(await p.locator('.bc-book').count() === n0 + 1, at, `새로 고친 뒤에도 선반에 있음 (${n0}→${await p.locator('.bc-book').count()}권)`);
+      await p.evaluate(() => Object.keys(localStorage).filter(k => /^at\.item\./.test(k)).forEach(k => localStorage.removeItem(k)));
       await p.close();
     });
 
