@@ -1,5 +1,7 @@
 # 이 저장소에서 일할 때
 
+> 허브 저장소에만 있는 줄: `la-chambre-de-sol/`(솔의 방, 개인 사이트)은 이 글의 대상이 아니다. 거기서 일할 때는 `la-chambre-de-sol/CLAUDE.md` 를 따르고 `/verify-sol` 로 확인한다.
+
 변호사시험 공부 앱 묶음(허브 evenoa9218-gif.github.io + MCQ·Core_Notes·CASE_Practice·RECORD_Practice, 윤리)의 한 저장소다. 아래 규칙은 여섯 저장소에 같은 글로 들어 있다 — 고칠 때는 여섯 곳을 같이 고친다.
 
 ## 원칙과 확인 (윤리 저장소에는 아래 글이 없다 — 허브 저장소의 것을 본다)

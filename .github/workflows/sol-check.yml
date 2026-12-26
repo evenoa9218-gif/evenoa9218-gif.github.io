@@ -1,0 +1,64 @@
+name: 솔의 방 점검
+
+# tools/sol — la-chambre-de-sol 만 본다(변호사시험 앱은 uiprobe·perfprobe 가 본다).
+# 폰·PC 폭으로 띄워 북커버 크기·잘림·뒤로가기를 확인하고(verify.js), 첫 화면 속도를 main 과 나란히 잰다(speed.js).
+# 결과는 실행 화면의 요약과 Artifacts 에 남는다. 고치거나 배포하지는 않는다.
+# 묶음을 내려받을 수 없는 곳(클라우드 세션)은 로그의 「@@이름 …」 줄에서 모음 그림을 꺼내 본다(tools/sol/pics-from-log.js).
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['la-chambre-de-sol/**', 'tools/sol/**', '.github/workflows/sol-check.yml']
+  pull_request:
+    paths: ['la-chambre-de-sol/**', 'tools/sol/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 폭마다 나눠 한꺼번에 돈다. main-* 은 고치기 전 글도 같은 자로 재서 견주는 것이라, 어긋나도 실패로 치지 않는다
+        what: [speed, verify-390, verify-360, verify-1280, main-390, main-1280]
+    name: ${{ matrix.what }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 브라우저
+        run: |
+          set -e
+          mkdir out probe && cd probe && npm init -y >/dev/null && npm i --no-audit --no-fund playwright >/dev/null
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources || true
+          npx playwright install --with-deps chromium >/dev/null || npx playwright install chromium >/dev/null
+          cp ../self/tools/sol/* .
+      - name: 재기
+        run: |
+          cd probe
+          case "${{ matrix.what }}" in
+            speed) node speed.js --base ../base --site ../self --live https://evenoa9218-gif.github.io --runs 7 --out ../out/speed.md ;;
+            verify-*) W="${{ matrix.what }}"; node verify.js --site ../self --out ../out --width "${W#verify-}" ;;
+            main-*) W="${{ matrix.what }}"; node verify.js --site ../base --out ../out --width "${W#main-}" || true ;;
+          esac
+      - name: 결과
+        if: always()
+        run: |
+          cat out/*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          for f in out/*.jpg; do test -f "$f" && base64 -w 6000 "$f" | sed "s|^|@@${{ matrix.what }}-$(basename "$f") |" || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sol-${{ matrix.what }}
+          path: out
+          retention-days: 14
