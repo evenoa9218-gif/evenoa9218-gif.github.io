@@ -4,7 +4,7 @@ on:
     branches: ['claude/claude-code-tips']
     paths: ['tools/verify/**', '.github/workflows/tmp-verify.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   v:
     runs-on: ubuntu-latest
@@ -31,6 +31,11 @@ jobs:
           node drive.js --site ../site --url /Core_Notes/ --width 390 --click "css:.q-home-bname" --reload --shot shots/d2 || true
           node drive.js --site ../site --url /MCQ/criminal.html --width 390 --expect "없는글자입니다" --shot shots/d3 && echo "XX 실패해야 하는데 통과" || echo "OK 기대 실패를 잡음"
           wait
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: probe/shots }
+      - run: |
+          cd probe/shots
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ffmpeg -loglevel error -y -framerate 15 -i f/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart ex.mp4
+          mkdir out && cp ex.mp4 page-*.png out/ && cp f/0020.jpg f/0110.jpg f/0170.jpg f/0190.jpg f/0230.jpg f/0300.jpg f/0330.jpg f/0355.jpg out/
+          for d in d1 d2 bug-base bug-site; do for f in $d/390-*.png; do cp "$f" "out/$d-$(basename "$f" | cut -c5-6).png"; done; done
+          cd out && git init -q && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm "임시 그림"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/claude-code-tips-tmp
