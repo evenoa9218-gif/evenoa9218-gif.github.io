@@ -1,3 +1,4 @@
+/* v45 · 전 북커버 12종(at05·at06·at08~at17) 선반 누끼·상세 4컷 크기 통일 — 가름끈 제외 '책 본체' 기준으로 재정규화: 선반 누끼 12장 400×640 RGBA WebP(본체 높이 468px·y 12~480·가운데 정렬, 가름끈은 480~640에), 상세 50컷 720×960 WebP q86(front/back/side 본체 높이 450px, open min(400/h,580/w), unfolded 본체 가로 640px, 본체 중심 (360,480)·블러 배경 확장), cabinet.css .bc-book img 새 캔버스에 맞춤, SW v45 */
 /* v44 · at16 사슴 퍼 북커버 펼친 컷 2장 교체 — '펼친 모습'을 아이보리 스웨이드 안감 주름을 편 open-v3, '뒷날개 펼친 모습'을 unfolded-v3로 각각 720×960 WebP q82 재생성(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장, 기존 파일 덮어쓰기), cutout·front·back은 v43 유지, SW v44 */
 /* v43 · 북커버 2종 추가 — 사슴 퍼 북커버(at16, slot 10) + 핑크 애니멀 뜨왈 북커버(at17, slot 11), 스튜디오 제품컷 8장 720×960 WebP q82(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장), 대표 누끼 WebP 2장(새 파일 10장), 북커버 선반 12권, SW v43 */
 /* v42 · 북커버 2종 추가 — 화이트 로즈 자카드 북커버(at14, slot 8) + 브라운 타탄 체크 북커버(at15, slot 9), 스튜디오 제품컷 8장 720×960 WebP q82(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장), 대표 누끼 WebP 2장(새 파일 10장), 북커버 선반 10권, SW v42 */
@@ -19,7 +20,7 @@
    v26 · 공방에 실제 작품「밤비 도트 플리스 북커버」 등록 — 스튜디오 제품컷 3장(정면·측면·펼친 안감) WebP, 상세 화면 작품 사진 3장 갤러리 + 라이트박스
    v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
    v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v44)
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v45)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -30,7 +31,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v44';
+const CACHE = PREFIX + 'v45';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
