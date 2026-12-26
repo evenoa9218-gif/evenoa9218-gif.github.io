@@ -287,8 +287,8 @@
 
 - **새 북커버 `at16` 사슴 퍼 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 10`(셋째 줄 세 번째 칸), `createdAt: 1798212600000`. 한 줄 설명 `보송한 사슴 무늬 페이크 퍼 겉감에 크림 스웨이드 안감과 브레이드 끈을 더한 수제 북커버`. 대표 누끼 `assets/atelier/furdeer-bookcover-cutout.webp`(477×710 RGBA WebP q82, `downloads/furdeer-bookcover-cutout.png`).
 - **새 북커버 `at17` 핑크 애니멀 뜨왈 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 11`(셋째 줄 네 번째 칸), `createdAt: 1798216200000`. 한 줄 설명 `파스텔 핑크 애니멀 뜨왈 겉감에 핑크 스트라이프 안감과 크리스탈 참을 단 수제 북커버`. 대표 누끼 `assets/atelier/pinktoile-bookcover-cutout.webp`(404×649 RGBA WebP q82, `downloads/pinktoile-bookcover-cutout.png`).
-- **상세 갤러리 각 4장** — `furdeer-bookcover-{front,back,open,unfolded}.webp` · `pinktoile-bookcover-{front,back,open,unfolded}.webp`, `photoLabels: ["정면","뒷면","펼친 모습","뒷날개 펼친 모습"]`. 사슴 퍼의 펼친 모습·뒷날개 펼친 모습은 왼쪽 주머니 세로 털 경계를 다듬은 `open-v2`·`unfolded-v2`, 핑크 뜨왈의 뒷날개 펼친 모습은 안감 주름을 편 `unfolded-v2` 최종 컷을 사용했습니다.
+- **상세 갤러리 각 4장** — `furdeer-bookcover-{front,back,open,unfolded}.webp` · `pinktoile-bookcover-{front,back,open,unfolded}.webp`, `photoLabels: ["정면","뒷면","펼친 모습","뒷날개 펼친 모습"]`. 사슴 퍼의 펼친 모습·뒷날개 펼친 모습은 왼쪽 주머니 세로 털 경계를 다듬고 아이보리 스웨이드 안감 주름을 편 `open-v3`·`unfolded-v3` 최종 컷, 핑크 뜨왈의 뒷날개 펼친 모습은 안감 주름을 편 `unfolded-v2` 최종 컷을 사용했습니다.
 - **물체 크기·여백 정규화** — 스튜디오 컷 8장 모두 **720×960 WebP q82**, 정중앙 배치, 경계 없는 블러 배경 확장. `scale = min(460/obj_h, 640/obj_w)` 규칙으로 높이 최대 460px·가로 최대 640px을 지켰습니다(`work/normalize_v43.py`). 사슴 퍼: 정면 369×460 · 뒷면 352×460 · 펼친 모습 640×432 · 뒷날개 펼친 모습 640×354. 핑크 뜨왈: 정면 342×460 · 뒷면 337×460 · 펼친 모습 640×441 · 뒷날개 펼친 모습 640×323.
 - **북커버 책 선반** — `slot 10`·`slot 11`에 앉아 밤비(`at05` 0)·세이지(`at06` 1)·아이스블루(`at08` 2)·실버(`at09` 3)·로즈(`at10` 4)·하트 퀼팅 도트(`at11` 5)·보타니컬 뜨왈(`at12` 6)·화이트 부클(`at13` 7)·화이트 로즈(`at14` 8)·브라운 타탄(`at15` 9)·사슴 퍼(`at16` 10)·핑크 애니멀 뜨왈(`at17` 11) **열두 권**(1줄 4권 + 2줄 4권 + 3줄 4권)이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다. 배지는 `북커버 전체 보기 12`.
 - **새 파일 10장** — `assets/atelier/{furdeer,pinktoile}-bookcover-{cutout,front,back,open,unfolded}.webp`.
-- `sw.js` 캐시 버전 `v42` → `v43`.
+- `sw.js` 캐시 버전 `v42` → `v43` → `v44`(v44에서 사슴 퍼 펼친 컷 2장을 `open-v3`·`unfolded-v3`로 덮어쓰기 교체, `room-data.js` 변경 없음).
