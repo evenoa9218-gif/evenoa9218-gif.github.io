@@ -399,6 +399,56 @@ window.SOL_ROOM_DATA = {
   "balletCoords": [],
   "atelierItems": [
     {
+      "id": "at14",
+      "name": "화이트 로즈 자카드 북커버",
+      "mood": "입체 장미 자카드 원단에 아이보리 새틴 안감·스캘럽 레이스와 은구슬 가름끈을 더한 수제 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "화이트 로즈 자카드 · 아이보리 새틴 안감 · 스캘럽 레이스 · 은구슬 가름끈",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 은구슬 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "입체 장미 자카드 원단에 아이보리 새틴 안감과 스캘럽 레이스를 더한 접이식 북커버. 정면에는 은은한 장미 자카드 결이 살아 있고, 펼치면 아이보리 새틴 안감과 스캘럽 레이스 트림, 은구슬 가름끈, 안쪽 날개 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/whiterose-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/whiterose-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/whiterose-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/whiterose-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/whiterose-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 8,
+      "createdAt": 1798205400000
+    },
+    {
+      "id": "at15",
+      "name": "브라운 타탄 체크 북커버",
+      "mood": "베이지·브라운 타탄 체크 원단에 다크 브라운 스웨이드 안감과 화이트 파이핑을 두른 수제 북커버",
+      "minimal": true,
+      "cat": "북커버",
+      "fabric": "베이지·브라운 타탄 체크 · 다크 브라운 스웨이드 안감 · 화이트 파이핑",
+      "pattern": "접이식 북커버 · 양쪽 날개 포켓 · 브레이드 가름끈",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "베이지·브라운 타탄 체크 원단에 다크 브라운 스웨이드 안감을 댄 접이식 북커버. 가장자리를 화이트 파이핑으로 두르고 화이트 브레이드 가름끈이 달려 있으며, 펼치면 다크 브라운 스웨이드 안감과 안쪽 날개 포켓이 보인다. 스튜디오 제품컷은 정면·뒷면·펼친 모습·뒷날개 펼친 모습 4장.",
+      "url": "",
+      "photo": "assets/atelier/tartan-bookcover-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/tartan-bookcover-front.webp", "label": "정면" },
+        { "src": "assets/atelier/tartan-bookcover-back.webp", "label": "뒷면" },
+        { "src": "assets/atelier/tartan-bookcover-open.webp", "label": "펼친 모습" },
+        { "src": "assets/atelier/tartan-bookcover-unfolded.webp", "label": "뒷날개 펼친 모습" }
+      ],
+      "photoLabels": ["정면", "뒷면", "펼친 모습", "뒷날개 펼친 모습"],
+      "spinFrames": [],
+      "slot": 9,
+      "createdAt": 1798209000000
+    },
+    {
       "id": "at13",
       "name": "화이트 부클 하트 퀼팅 북커버",
       "mood": "포근한 화이트 부클 하트 퀼팅에 실버 실크 안감을 더한 북커버",

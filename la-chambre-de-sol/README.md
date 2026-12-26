@@ -272,3 +272,13 @@
 - **물체 크기·여백 정규화** — 두 장 모두 **720×960 WebP q82**, 정중앙 배치, 경계 없는 블러 배경 확장. `scale = min(460/obj_h, 640/obj_w)` 규칙 그대로입니다(`work/normalize_v41.py`). 펼친 모습은 물체 경계 `(94,329,777,827)`(밑단이 v3보다 약 4px 내려간 만큼 하한 보정) → 631×460, 뒷날개 펼친 모습은 `(222,98,1242,612)` → 640×323입니다.
 - **파일 수 변화 없음** — 기존 `assets/atelier/boucle-bookcover-open.webp`·`boucle-bookcover-unfolded.webp` 덮어쓰기(총 111개 유지). `room-data.js` 변경 없음.
 - `sw.js` 캐시 버전 `v40` → `v41`.
+
+## 화이트 로즈 자카드 · 브라운 타탄 체크 북커버 등록 (v42)
+
+- **새 북커버 `at14` 화이트 로즈 자카드 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 8`(셋째 줄 첫 번째 칸), `createdAt: 1798205400000`. 한 줄 설명 `입체 장미 자카드 원단에 아이보리 새틴 안감·스캘럽 레이스와 은구슬 가름끈을 더한 수제 북커버`. 대표 누끼 `assets/atelier/whiterose-bookcover-cutout.webp`(486×713 RGBA WebP q82, `downloads/whiterose-bookcover-cutout.png`).
+- **새 북커버 `at15` 브라운 타탄 체크 북커버** — `cat: "북커버"`, `minimal: true`, `slot: 9`(셋째 줄 두 번째 칸), `createdAt: 1798209000000`. 한 줄 설명 `베이지·브라운 타탄 체크 원단에 다크 브라운 스웨이드 안감과 화이트 파이핑을 두른 수제 북커버`. 대표 누끼 `assets/atelier/tartan-bookcover-cutout.webp`(540×878 RGBA WebP q82, `downloads/tartan-bookcover-cutout-v2.png` 최종 보정 누끼).
+- **상세 갤러리 각 4장** — `whiterose-bookcover-{front,back,open,unfolded}.webp` · `tartan-bookcover-{front,back,open,unfolded}.webp`, `photoLabels: ["정면","뒷면","펼친 모습","뒷날개 펼친 모습"]`. 타탄은 v2 정면·뒷면, v3 펼친 모습·뒷날개 펼친 모습 최종 컷을 사용했습니다.
+- **물체 크기·여백 정규화** — 스튜디오 컷 8장 모두 **720×960 WebP q82**, 정중앙 배치, 경계 없는 블러 배경 확장. `scale = min(460/obj_h, 640/obj_w)` 규칙으로 높이 최대 460px·가로 최대 640px을 지켰습니다(`work/normalize_v42.py`). 화이트 로즈: 정면 314×460 · 뒷면 321×460 · 펼친 모습 624×460 · 뒷날개 펼친 모습 640×356. 타탄: 정면 327×460 · 뒷면 320×460 · 펼친 모습 640×458 · 뒷날개 펼친 모습 640×335.
+- **북커버 책 선반** — `slot 8`·`slot 9`에 앉아 밤비(`at05` 0)·세이지(`at06` 1)·아이스블루(`at08` 2)·실버(`at09` 3)·로즈(`at10` 4)·하트 퀼팅 도트(`at11` 5)·보타니컬 뜨왈(`at12` 6)·화이트 부클(`at13` 7)·화이트 로즈(`at14` 8)·브라운 타탄(`at15` 9) **열 권**(1줄 4권 + 2줄 4권 + 3줄 2권)이 모두 같은 크기(세로 390×844에서 35×56px)로 놓입니다. 배지는 `북커버 전체 보기 10`.
+- **새 파일 10장** — `assets/atelier/{whiterose,tartan}-bookcover-{cutout,front,back,open,unfolded}.webp`.
+- `sw.js` 캐시 버전 `v41` → `v42`.

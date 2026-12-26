@@ -1,3 +1,4 @@
+/* v42 · 북커버 2종 추가 — 화이트 로즈 자카드 북커버(at14, slot 8) + 브라운 타탄 체크 북커버(at15, slot 9), 스튜디오 제품컷 8장 720×960 WebP q82(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장), 대표 누끼 WebP 2장(새 파일 10장), 북커버 선반 10권, SW v42 */
 /* v41 · at13 화이트 부클 하트 퀼팅 북커버 상세 3·4번 슬라이드 교체 — '펼친 모습'을 스튜디오 open-v5(밑단 정돈), '뒷날개 펼친 모습'을 unfolded-v4(안감 주름 정돈)로 각각 720×960 WebP q82 재생성(scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장, 기존 파일 덮어쓰기), cutout·front·back은 v40 유지, SW v41 */
 /* v40 · 화이트 부클 하트 퀼팅 북커버(at13, slot 7) 추가 — 스튜디오 제품컷 4장 720×960 WebP q82 (scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장), 대표 누끼 WebP 1장(새 파일 5장), 북커버 선반 8권, SW v40 */
 /* v39 · 보타니컬 애니멀 뜨왈 북커버(at12, slot 6) 추가 + 하트 퀼팅 도트(at11) 수정본 교체·뒷날개 펼침 2장 추가(6장) + 기존 북커버 5종(at05·at06·at08·at09·at10)에 '뒷날개 펼친 모습' 슬라이드 추가 — 스튜디오 컷 14장 720×960 WebP q82 (scale = min(460/obj_h, 640/obj_w), 중앙 정렬·블러 배경 확장), 대표 누끼 WebP 1장(새 파일 11장)
@@ -16,7 +17,7 @@
    v26 · 공방에 실제 작품「밤비 도트 플리스 북커버」 등록 — 스튜디오 제품컷 3장(정면·측면·펼친 안감) WebP, 상세 화면 작품 사진 3장 갤러리 + 라이트박스
    v25 · 360° 턴테이블 뷰어 — 상세 히어로 spinFrames/turntable 프레임을 마우스 드래그·터치 스와이프·화살표 키로 회전, 자동 회전 토글
    v24 · 애플 리뷰 1·4·5·11·14번 — 향수 칸 첫 탭 확대, 방·겹창 기록(뒤로가기), 그림 속 가짜 메뉴 지움, 아틀리에 오타, 전환 0.36초
-   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v41)
+   La Chambre de Sol — 솔의 방 · lightweight Service Worker (v42)
    - install: only the tiny core shell is precached (fast first load, no network contention)
    - HTML / JS / CSS / manifest: network-first (always fresh when online, cached shell offline)
    - images: cache-first + quiet background refresh, matched by FULL URL (query included)
@@ -27,7 +28,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v41';
+const CACHE = PREFIX + 'v42';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
