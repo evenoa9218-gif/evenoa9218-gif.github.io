@@ -42,7 +42,7 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
   await one('1 밀기', async () => {
     const p = await shelf(2), f = await finger(p), m0 = await assign(p), c0 = await cam(p), a = await slotAt(p, 6);
     await snap(p, 'shelf'); await f.down(a); await wait(p, 40);
-    for (let i = 1; i <= 9; i++) { await f.to({ x: a.x - 13 * i, y: a.y - 8 * i }); await wait(p, 12); if (i % 2) await snap(p, 'shelf'); }
+    for (let i = 1; i <= 9; i++) { await f.to({ x: a.x - 13 * i, y: a.y - 8 * i }); await wait(p, 12); await snap(p, 'shelf'); }
     await wait(p, 160); await f.up(); await wait(p, 60); await snap(p, 'shelf'); await wait(p, 500); await snap(p, 'shelf');
     const c1 = await cam(p), m1 = await assign(p);
     check(m1 === m0, at, '1 확대한 선반을 책 위에서 밀어도 책 자리가 그대로');
@@ -59,7 +59,7 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
   await one('1·7 옮기기', async () => {
     const p = await shelf(), f = await finger(p), a = await slotAt(p, 5), b = await slotAt(p, 14), id = await p.evaluate(() => window.__solCabinet.bcAssign()[5].id);
     await f.down(a); await wait(p, 460); await snap(p, 'move'); check(await p.locator('.bc-drag-ghost').count() === 1, at, '1 길게 누르면 책이 들림');
-    for (let i = 1; i <= 8; i++) { await f.to({ x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y - 20) * i / 8 }); await wait(p, 16); if (i % 3 === 0) await snap(p, 'move'); }
+    for (let i = 1; i <= 8; i++) { await f.to({ x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y - 20) * i / 8 }); await wait(p, 16); await snap(p, 'move'); }
     /* 놓은 뒤 들린 책이 사라지기까지: 새 자리로 다가가는 동안 보이는가 */
     const trace = p.evaluate(() => new Promise(res => { const o = [], t0 = performance.now(); addEventListener('pointerup', () => { const u = performance.now(); (function k() { const g = document.querySelector('.bc-drag-ghost'); if (g) o.push([Math.round(performance.now() - u), Math.round(g.getBoundingClientRect().top)]); if (performance.now() - u < 700) requestAnimationFrame(k); else res(o); })(); }, { once: true, capture: true }); setTimeout(() => res(o), 5000); }));
     await wait(p, 60); await f.up(); await wait(p, 70); await snap(p, 'move'); const o = await trace; await snap(p, 'move');
@@ -91,6 +91,7 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
     await f.down(r); await f.by(-40, 0, 2, 0); await wait(p, 450); await f.up(); await wait(p, 450); check(await idx() === 0, at, '3 상세 사진을 밀다 멈췄다 놓으면 안 넘어감');
     await f.flick(r, [-10, 0], [-20, 0], [-30, 0], [-40, 0]); await wait(p, 600); check(await idx() === 1, at, '3 짧고 빠르게 튕기면 넘어감');
     await f.flick(r, ...[1, 2, 3, 4, 5, 6].map(i => [-20 * i, 0, 14]), [-105, 0], [-90, 0], [-75, 0], [-60, 0]); await wait(p, 600); check(await idx() === 1, at, '3 밀다가 되돌려 튕기면 제자리');
+    for (let i = 0; i < 6 && await idx() !== 1; i++) { await press(p, '.vt-gnav.next', true); await wait(p, 450); }   /* 고치기 전후를 같은 사진으로 견주게 */
     await snap(p, 'photo'); await f.down(r);
     for (let i = 1; i <= 6; i++) { await f.to({ x: r.x - 26 * i, y: r.y }); await wait(p, 14); await snap(p, 'photo'); }
     const v = await p.evaluate(() => { const q = s => document.querySelector('.vt-gslide' + s), a = q('.is-active').getBoundingClientRect(), n = q('.is-next'), b = n.getBoundingClientRect(), i = n.querySelector('img'); return { op: +getComputedStyle(n).opacity, gap: Math.round(b.left - a.right), ready: i.complete && i.naturalWidth > 0 }; });
