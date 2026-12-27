@@ -125,6 +125,31 @@
   .bc-book img, .bc-book svg{ filter:none; }
 }
 
+/* ─────────── L'Atelier · 빈 캐비넷 선반 위 실제 제품 누끼 (v56) ───────────
+   .at-item = 제품 '본체' 박스(가름끈 같은 하단 돌출부 제외). 그 안의 img는 누끼 캔버스 전체를 본체에 맞춰 확대·정렬한다. */
+.at-display{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+.at-item{ position:absolute; display:block; pointer-events:none; }
+.at-item-shadow{
+  position:absolute; z-index:0; left:50%; bottom:-1.5px; width:84%; height:6px;
+  transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(52,38,20,.50) 0%, rgba(52,38,20,.24) 46%, rgba(52,38,20,0) 78%);
+  filter:blur(.5px);
+}
+.at-item img{
+  position:absolute; z-index:1; display:block; max-width:none;
+  pointer-events:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none;
+  filter:drop-shadow(0 1.5px 2px rgba(48,34,16,.32));
+}
+.at-item.is-auto img{ left:0; top:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.hotspot.at-item{ z-index:4; border-radius:6px; }
+.hotspot.at-item .spot-glow{
+  border-radius:8px;
+  background:radial-gradient(70% 70% at 50% 58%, rgba(255,248,224,.30) 0%, rgba(255,244,208,.08) 60%, rgba(255,244,208,0) 84%);
+}
+@media (prefers-reduced-motion: reduce){
+  .at-item img{ filter:none; }
+}
+
 /* ─────────── French relief carved arch frame (perfume cards & detail hero) ─────────── */
 .pf-arch{
   position:relative; display:block;

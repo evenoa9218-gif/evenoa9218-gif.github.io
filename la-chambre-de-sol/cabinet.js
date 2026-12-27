@@ -845,6 +845,8 @@
       if (oldDisp && oldDisp.parentNode) oldDisp.parentNode.removeChild(oldDisp);
       var oldBc = $('#bcDisplay');
       if (oldBc && oldBc.parentNode) oldBc.parentNode.removeChild(oldBc);
+      var oldAt = $('#atDisplay');
+      if (oldAt && oldAt.parentNode) oldAt.parentNode.removeChild(oldAt);
     } else if (world.querySelector('.hotspot.pf-niche')) return; // already built
 
     // perfume · 24 domed niches (소장) + left shelf (시향) + right shelf (위시)
@@ -874,7 +876,13 @@
       addHotspot('armoire', 'ar-zone', z.rect, { action: 'ar-zone', cat: z.cat, zone: z.key || '' }, z.label || (z.cat + ' 보기'));
     });
 
-    // atelier zones
+    // atelier zones + v56 실제 제품 누끼 레이어(atDisplay)
+    var atWorld = $('.scene[data-room="atelier"] .world');
+    if (atWorld && !atWorld.querySelector('#atDisplay')) {
+      var atDisp = document.createElement('div');
+      atDisp.id = 'atDisplay'; atDisp.className = 'at-display'; atDisp.setAttribute('aria-hidden', 'true');
+      atWorld.appendChild(atDisp);
+    }
     zoneGeo('atelier').forEach(function (z) {
       addHotspot('atelier', 'at-zone', z.rect, { action: 'at-zone', cat: z.cat }, z.label || (z.cat + ' 보기'));
     });
@@ -1084,6 +1092,172 @@
     });
   }
 
+  /* ────────────── v56 · L'Atelier 실제 제품 선반 배치 ──────────────
+     빈 캐비넷 판(SOL_GEO.atelier.*.zones[].shelf)의 6칸 선반 위에 AT.items의 실제 제품 투명 누끼(photo)만 올린다.
+     · 북커버 칸: 대표 4종(밤비·세이지·하트 도트·핑크 뜨왈), 모자라면 오래된 순으로 채움
+     · 노트북파우치 칸: 실제 노트북 케이스 최대 2종
+     · 강아지옷·휴지케이스·기타 칸: 그 카테고리 실제 제품이 생기면 자동으로 선반에 올라감
+     · 보관 상자('전체') 칸: 실제 제품이 없어 비워 둠
+     제품 누끼를 누르면 그 작품 상세(at-item), 빈 여백을 누르면 해당 카테고리 목록(at-zone)이 열린다. */
+  var AT_SHELF_CFG = {
+    '북커버': { max: 4, featured: ['at05', 'at06', 'at11', 'at17'], gap: 2, padX: 2, padTop: 3 },
+    '노트북파우치': { max: 2, gap: 4, padX: 2, padTop: 3 },
+    '강아지옷': { max: 4, gap: 3, padX: 4, padTop: 4 },
+    '휴지케이스': { max: 4, gap: 3, padX: 4, padTop: 4 },
+    '기타': { max: 4, gap: 3, padX: 4, padTop: 4 }
+  };
+  /* 누끼 사진의 '본체' 영역(가름끈 같은 하단 돌출부 제외) — 사진 alpha 로 잰다. 측정 전·실패 시 카테고리 기본 규격. */
+  var AT_CUT_META = {};
+  var AT_CUT_FALLBACK = {
+    '북커버': { nw: 400, nh: 640, bx0: 33, by0: 10, bw: 335, bh: 472 },
+    '노트북파우치': { nw: 800, nh: 524, bx0: 10, by0: 10, bw: 780, bh: 504 }
+  };
+  function measureAtCutout(img) {
+    try {
+      var W = img.naturalWidth, H = img.naturalHeight;
+      if (!W || !H) return null;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0);
+      var d = x.getImageData(0, 0, W, H).data;
+      var row = new Array(H);
+      var y0 = H, y1 = 0, x0 = W, x1 = 0;
+      for (var j = 0; j < H; j++) {
+        var cnt = 0, base = j * W * 4;
+        for (var i = 0; i < W; i++) {
+          if (d[base + i * 4 + 3] > 20) {
+            cnt++;
+            if (i < x0) x0 = i;
+            if (i + 1 > x1) x1 = i + 1;
+          }
+        }
+        row[j] = cnt;
+        if (cnt) { if (j < y0) y0 = j; if (j + 1 > y1) y1 = j + 1; }
+      }
+      if (!(x1 > x0) || !(y1 > y0)) return null;
+      var maxRow = 0;
+      for (var j2 = y0; j2 < y1; j2++) if (row[j2] > maxRow) maxRow = row[j2];
+      var bodyBottom = y1 - 1;
+      for (var j3 = y1 - 1; j3 >= y0; j3--) if (row[j3] > maxRow * 0.5) { bodyBottom = j3; break; }
+      var bh = bodyBottom + 1 - y0, bw = x1 - x0;
+      if (!(bw > 0) || !(bh > 0)) return null;
+      return { nw: W, nh: H, bx0: x0, by0: y0, bw: bw, bh: bh };
+    } catch (e) { return null; }
+  }
+  function atCutMeta(item) {
+    var src = (item && item.photo) || '';
+    if (src && AT_CUT_META[src]) return AT_CUT_META[src];
+    var fb = AT_CUT_FALLBACK[item && item.cat];
+    return fb || null;
+  }
+  function atRealItems(cat) {
+    return AT.items.filter(function (a) {
+      return a && a.cat === cat && !a.sample && a.photo;
+    }).sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+  }
+  function atShelfItems(cat) {
+    var cfg = AT_SHELF_CFG[cat]; if (!cfg) return [];
+    var all = atRealItems(cat);
+    if (!all.length) return [];
+    if (cfg.featured && cfg.featured.length) {
+      var picked = [], used = {};
+      cfg.featured.forEach(function (id) {
+        for (var i = 0; i < all.length; i++) {
+          if (!used[i] && String(all[i].id) === String(id)) { picked.push(all[i]); used[i] = true; break; }
+        }
+      });
+      for (var k = 0; k < all.length && picked.length < cfg.max; k++) {
+        if (!used[k]) { picked.push(all[k]); used[k] = true; }
+      }
+      return picked.slice(0, cfg.max);
+    }
+    return all.slice(0, cfg.max);
+  }
+  function atZoneShelf(cat) {
+    var zs = zoneGeo('atelier');
+    for (var i = 0; i < zs.length; i++) if (zs[i].cat === cat) return zs[i].shelf || null;
+    return null;
+  }
+  function atPlacements() {
+    var out = [];
+    AT_CATS.forEach(function (cat) {
+      var cfg = AT_SHELF_CFG[cat]; if (!cfg) return;
+      var sh = atZoneShelf(cat); if (!sh) return;
+      var items = atShelfItems(cat); if (!items.length) return;
+      var n = items.length;
+      var availW = sh.w - cfg.padX * 2;
+      var gap = n > 1 ? cfg.gap : 0;
+      var slotW = (availW - gap * (n - 1)) / n;
+      var maxH = Math.max(8, (sh.floor - sh.top) - (cfg.padTop || 0));
+      for (var i = 0; i < n; i++) {
+        var it = items[i];
+        var meta = atCutMeta(it);
+        var ratio = meta ? (meta.bw / meta.bh) : 1;
+        var w = slotW, h = w / ratio;
+        if (h > maxH) { h = maxH; w = h * ratio; }
+        var slotX = sh.x + cfg.padX + i * (slotW + gap);
+        out.push({
+          item: it, cat: cat, meta: meta,
+          x: slotX + (slotW - w) / 2, y: sh.floor - h, w: w, h: h,
+          slotX: slotX, slotW: slotW, floor: sh.floor
+        });
+      }
+    });
+    return out;
+  }
+  var atRefreshQueued = false;
+  function atQueueRefresh() {
+    if (atRefreshQueued) return;
+    atRefreshQueued = true;
+    requestAnimationFrame(function () { atRefreshQueued = false; refreshAtelierMarks(); });
+  }
+  function renderAtelierDisplay(placements) {
+    var layer = $('#atDisplay'); if (!layer) return;
+    var html = '';
+    placements.forEach(function (pl) {
+      var it = pl.item, m = pl.meta, imgStyle = '';
+      if (m) {
+        var s = pl.h / m.bh;
+        imgStyle = ' style="left:' + (-m.bx0 * s).toFixed(2) + 'px;top:' + (-m.by0 * s).toFixed(2) + 'px;width:' + (m.nw * s).toFixed(2) + 'px;height:' + (m.nh * s).toFixed(2) + 'px"';
+      }
+      html += '<span class="at-item' + (m ? '' : ' is-auto') + '" data-id="' + esc(it.id) + '" data-cat="' + esc(pl.cat) + '" style="left:' + pl.x.toFixed(2) + 'px;top:' + pl.y.toFixed(2) + 'px;width:' + pl.w.toFixed(2) + 'px;height:' + pl.h.toFixed(2) + 'px">' +
+        '<span class="at-item-shadow"></span>' +
+        '<img src="' + esc(it.photo) + '" alt="" draggable="false"' + imgStyle + '>' +
+        '</span>';
+    });
+    layer.innerHTML = html;
+    /* 처음 보는 누끼 사진은 alpha 로 본체 영역을 재어 한 번 더 정렬한다(측정값은 캐시). */
+    $$('img', layer).forEach(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || AT_CUT_META[src]) return;
+      var soak = function () {
+        if (AT_CUT_META[src]) return;
+        var mm = measureAtCutout(img);
+        if (mm) { AT_CUT_META[src] = mm; atQueueRefresh(); }
+      };
+      if (img.complete && img.naturalWidth) soak(); else img.addEventListener('load', soak, { once: true });
+    });
+  }
+  function syncAtelierHotspots(placements) {
+    var world = $('.scene[data-room="atelier"] .world'); if (!world) return;
+    $$('.hotspot.at-item', world).forEach(function (h) { h.parentNode.removeChild(h); });
+    placements.forEach(function (pl) {
+      var sideRoom = pl.slotW / 2 - pl.w / 2;
+      var padX = Math.min(3, Math.max(0.5, sideRoom));
+      var padTop = Math.max(6, Math.min(pl.h * 0.55, 18));
+      var x = Math.max(pl.slotX, pl.x - padX);
+      var w = Math.min(pl.slotW, pl.w + padX * 2);
+      addHotspot('atelier', 'at-item', { x: x, y: pl.y - padTop, w: w, h: pl.h + padTop + 2 },
+        { action: 'at-item', id: String(pl.item.id) },
+        (pl.item.name || '작품') + ' — 상세 보기');
+    });
+  }
+  function refreshAtelierMarks() {
+    var placements = atPlacements();
+    if ($('#atDisplay')) renderAtelierDisplay(placements);
+    syncAtelierHotspots(placements);
+  }
+
   /* ────────────── v46 · 북커버 선반 탭=상세 바로 열기, 드래그/길게 누름=자리 바꾸기 ──────────────
      - 포인터가 10px 미만으로만 움직인 짧은 탭은 상세를 즉시 연다(뷰포트 팬 제스처보다 먼저 잡아 8~10px 잡음에도 끊기지 않음).
      - 10px 넘게 움직이거나 360ms 이상 누르고 있으면 들린 미리보기(고스트)를 띄우고, 다른 칸(빈 칸 포함 0~15)에 놓으면 두 칸을 맞바꾼다. */
@@ -1281,10 +1455,12 @@
     refreshPerfumeMarks();
     /* v50 · 책 누끼 12장(약 700KB)은 책 선반과 그 앞 방인 공방에서만 받는다. */
     if (room === 'bookcovers' || room === 'atelier') refreshBookcoverMarks();
+    /* v56 · 공방에 들어오면 실제 제품 누끼를 빈 캐비넷 선반 위에 올린다. */
+    if (room === 'atelier') refreshAtelierMarks();
   }
   function handleHotspot(el, pointerType) {
     if (!el || !el.dataset) return false;
-    if (el.dataset.action === 'pf-slot' || el.dataset.action === 'pf-shelf' || el.dataset.action === 'bc-slot' || el.dataset.action === 'ar-zone' || el.dataset.action === 'at-zone') solTapHintHide();
+    if (el.dataset.action === 'pf-slot' || el.dataset.action === 'pf-shelf' || el.dataset.action === 'bc-slot' || el.dataset.action === 'ar-zone' || el.dataset.action === 'at-zone' || el.dataset.action === 'at-item') solTapHintHide();
     var a = el.dataset.action;
     /* A finger/pen tap opens the sheet on pointerup (before the browser's trailing
        compatibility click). Guard that one ghost click so it can't land on the newly
@@ -1310,6 +1486,13 @@
     }
     if (a === 'ar-zone') { openSheet('armoire', { view: 'list', tab: 'closet', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
     if (a === 'at-zone') { openSheet('atelier', { view: 'list', filter: el.dataset.cat || '전체', guardClick: guard }); return true; }
+    if (a === 'at-item') {
+      /* v56 · 선반 위 실제 제품 누끼를 누르면 그 작품 상세로 (touch ghost click guard 포함) */
+      var atId = el.dataset.id || '';
+      var atIt = AT.items.filter(function (x) { return String(x.id) === String(atId); })[0];
+      if (atIt) openSheet('atelier', { view: 'detail', param: String(atIt.id), guardClick: guard });
+      return true;
+    }
     if (a === 'bc-slot') {
       var bSlot = Number(el.dataset.slot);
       var bPlaced = bcAssign();
@@ -4584,7 +4767,7 @@
     window.__solCabinet = {
       handleHotspot: handleHotspot,
       onRoomChange: onRoomChange,
-      applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); refreshBookcoverMarks(); },
+      applyLayout: function () { buildHotspots(true); refreshPerfumeMarks(); refreshBookcoverMarks(); refreshAtelierMarks(); },
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
       bcAssign: bcAssign,
       bcSwapSlots: bcSwapSlots,

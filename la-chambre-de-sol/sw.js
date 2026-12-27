@@ -1,3 +1,4 @@
+/* v56 · 공방 캐비넷 비우기 + 실제 제품 배치 — ① #atelier 캐비넷 판을 가상 소품을 비운 빈 캐비넷(atelier.webp 1344×756·atelier-portrait.webp 756×1344, WebP q94)으로 교체하고 ?v=3 으로 무효화 ② cabinet.js·cabinet.css: SOL_GEO.atelier.*.zones[].shelf(6칸 선반 바닥·폭) 위에 AT.items의 실제 제품 투명 누끼만 동적 배치 — 북커버 칸 대표 4종(at05 밤비·at06 세이지·at11 하트 도트·at17 핑크 뜨왈), 노트북파우치 칸 실제 케이스 2종(at07 초콜릿·at18 아이보리), 강아지옷·휴지케이스·기타 칸은 해당 카테고리 실제 제품이 생기면 자동 배치, 보관 상자 칸은 빈 채로 ③ 누끼 알파로 본체(가름끈 제외) 영역을 재어 선반 바닥에 접지·drop-shadow, 제품 누끼 누르면 상세(at-item, 터치 고스트 클릭 가드), 빈 여백은 카테고리 목록(at-zone), SW v56 */
 /* v55 · '뒷날개 펼침(unfolded)' 4컷 교체 — 도트 at11 초코 브라운(dot-bookcover-unfolded-brown ← 스튜디오 unfolded-brown-v4) · 도트 at11 아이보리(dot-bookcover-unfolded-ivory ← unfolded-ivory-v2) · 로즈 at10(rose-bookcover-unfolded ← unfolded-v2) · 세이지 at06(sage-bookcover-unfolded ← unfolded-v2) — 모두 오른쪽 끈 2개를 안쪽으로 당기고 오른쪽 둥근 날개를 넓힌 보정본, 720×960 투명 RGBA WebP q88(본체 가로 670·x25..695·가운데 360,480·좌우 여백 25px — 높이 353/328/331/335, 가름끈 일자 46px, 네 모서리 alpha 0) — #808080 배경 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, 로즈 원본의 진한 드롭섀도(무채색 회색)는 배경 연결분만 제거, 나머지 컷 유지, SW v55 */
 /* v54 · 하트 퀼팅 도트 북커버(at11) 상세 4/6 '초코 브라운 뒷날개 펼침'만 교체 — 스튜디오 unfolded-brown-v3(오른쪽 위·아래 모서리를 접혔을 때처럼 둥글게 다듬은 보정본)로 720×960 투명 RGBA WebP q88 재생성(본체 670×352·가운데 360,480·좌우 여백 25px, 가름끈 46px, alpha bbox 672×403, 네 모서리 alpha 0) — #808080 배경 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, v53의 선반 누끼·정면·나머지 4컷 유지, SW v54 */
 /* v53 · 하트 퀼팅 도트 북커버(at11) 3컷 교체 — 선반 누끼 dot-bookcover-cutout(400×640, 본체 332×468 @34,12)과 상세 정면 dot-bookcover-front(720×960, 본체 높이 620·가운데 360,480)을 스튜디오 front-v4로, 상세 초코 브라운 뒷날개 펼침 dot-bookcover-unfolded-brown(720×960, 본체 가로 670·가운데 360,480)을 스튜디오 unfolded-brown-v2로 교체 — #808080 배경 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, 가름끈은 본체 아래로 일자(누끼 52px·정면 69px·펼침 46px), 네 모서리 alpha 0, back·open-brown·open-ivory·unfolded-ivory·room-data.js 유지, SW v53 */
@@ -41,7 +42,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v55';
+const CACHE = PREFIX + 'v56';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
