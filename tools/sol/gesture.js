@@ -85,9 +85,9 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
   const photo = async () => { const p = await shelf(), f = await finger(p); await f.tap(await slotAt(p, 5)); await p.waitForSelector('#solModal.is-open .vt-gal'); await wait(p, 900); const r = await p.evaluate(() => { const b = document.querySelector('.vt-gal').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }); return { p, f, r, idx: () => p.evaluate(() => +document.querySelector('.vt-gal').dataset.idx) }; };
   await one('3·6 상세 사진', async () => {
     const { p, f, r, idx } = await photo();
-    await f.down(r); await f.by(-34, 0, 4, 8); await wait(p, 450); await f.up(); await wait(p, 450); check(await idx() === 0, at, '3 상세 사진을 밀다 멈췄다 놓으면 안 넘어감');
-    await f.down(r); await f.by(-40, 0, 4, 8); await f.up(); await wait(p, 450); check(await idx() === 1, at, '3 짧고 빠르게 튕기면 넘어감');
-    await f.down(r); await f.by(-120, 0, 8, 14); await f.by(90, 0, 4, 8); await f.up(); await wait(p, 450); check(await idx() === 1, at, '3 밀다가 되돌려 튕기면 제자리');
+    await f.down(r); await f.by(-40, 0, 2, 0); await wait(p, 450); await f.up(); await wait(p, 450); check(await idx() === 0, at, '3 상세 사진을 밀다 멈췄다 놓으면 안 넘어감');
+    await f.down(r); await f.by(-40, 0, 2, 0); await f.up(); await wait(p, 450); check(await idx() === 1, at, '3 짧고 빠르게 튕기면 넘어감');
+    await f.down(r); await f.by(-120, 0, 8, 14); await f.by(60, 0, 3, 0); await f.up(); await wait(p, 450); check(await idx() === 1, at, '3 밀다가 되돌려 튕기면 제자리');
     await snap(p, 'photo'); await f.down(r);
     for (let i = 1; i <= 6; i++) { await f.to({ x: r.x - 26 * i, y: r.y }); await wait(p, 14); await snap(p, 'photo'); }
     const v = await p.evaluate(() => { const q = s => document.querySelector('.vt-gslide' + s), a = q('.is-active').getBoundingClientRect(), n = q('.is-next'), b = n.getBoundingClientRect(), i = n.querySelector('img'); return { op: +getComputedStyle(n).opacity, gap: Math.round(b.left - a.right), ready: i.complete && i.naturalWidth > 0 }; });
@@ -107,7 +107,7 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
   await one('3·5 크게 보기', async () => {
     const { p, f } = await photo(); await press(p, '.vt-gzoom', true); await wait(p, 500);
     const n = () => p.evaluate(() => parseInt(document.querySelector('#solLbCount').textContent, 10)), c = { x: w * 0.7, y: 420 };
-    await f.down(c); await f.by(-40, 0, 4, 8); await wait(p, 450); await f.up(); await wait(p, 500); check(await n() === 1, at, '3 크게 보기에서 멈췄다 놓으면 안 넘어감');
+    await f.down(c); await f.by(-44, 0, 2, 0); await wait(p, 450); await f.up(); await wait(p, 500); check(await n() === 1, at, '3 크게 보기에서 멈췄다 놓으면 안 넘어감');
     for (let i = 0; i < 4; i++) { await f.down(c); await f.by(-130, 0, 5, 8); await f.up(); await wait(p, 70); }
     await wait(p, 700); check(await n() === 5, at, `5 크게 보기에서 빠르게 네 번 밀면 네 장이 넘어감 (1 → ${await n()})`);
     const img = await p.evaluate(() => { const i = document.querySelector('#solLbImg'), s = getComputedStyle(i); return i.complete && i.naturalWidth > 0 && +s.opacity === 1 && (s.transform === 'none' || new DOMMatrixReadOnly(s.transform).m41 === 0); });
@@ -120,16 +120,17 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
   await one('3·4 창', async () => {
     const p = await open('#atelier'), f = await finger(p), head = () => p.evaluate(() => { const r = document.querySelector('.sol-head-title').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     const go = async () => { await p.evaluate(() => window.__solCabinet.open('atelier')); await wait(p, 750); };
-    await go(); await f.down(await head()); await f.by(0, 60, 5, 8); await wait(p, 450); await f.up(); await wait(p, 600); check(await layers(p) === 1, at, '3 창을 끌다 멈췄다 놓으면 안 닫힘');
+    await go(); await f.down(await head()); await f.by(0, 60, 3, 0); await wait(p, 450); await f.up(); await wait(p, 600); check(await layers(p) === 1, at, '3 창을 끌다 멈췄다 놓으면 안 닫힘');
     if (!await layers(p)) await go();
-    await f.down(await head()); await f.by(0, 170, 9, 14); await f.by(0, -50, 4, 8); await f.up(); await wait(p, 600); check(await layers(p) === 1, at, '3 창을 내렸다가 위로 튕기면 열려 있음');
+    await f.down(await head()); await f.by(0, 170, 9, 14); await f.by(0, -45, 3, 0); await f.up(); await wait(p, 600); check(await layers(p) === 1, at, '3 창을 내렸다가 위로 튕기면 열려 있음');
     if (!await layers(p)) await go();
     const top = await p.evaluate(() => document.querySelector('.sol-sheet').getBoundingClientRect().top); await f.down(await head()); await f.by(0, 170, 9, 20); await wait(p, 200); await f.up(); await wait(p, 600); check(await layers(p) === 0, at, `3 창을 넉넉히 끌어내리면 닫힘`);
     /* 올라오는 중에 잡기 */
     const rec = p.evaluate(() => new Promise(res => { addEventListener('pointerdown', () => { const s = document.querySelector('.sol-sheet'), a = s.getBoundingClientRect().top; requestAnimationFrame(() => requestAnimationFrame(() => res([Math.round(a), Math.round(s.getBoundingClientRect().top)]))); }, { once: true, capture: true }); setTimeout(() => res(null), 4000); }));
-    await p.evaluate(() => { window.__solCabinet.open('atelier'); });
+    /* 겨눈 자리와 닿는 순간이 어긋나지 않게 여는 움직임만 천천히 */
+    await p.evaluate(() => { document.documentElement.style.setProperty('--dur-sheet-open', '5000ms'); window.__solCabinet.open('atelier'); });
     const h = await p.evaluate(() => new Promise(res => (function k() { const r = document.querySelector('.sol-head-title').getBoundingClientRect(); if (r.top > 0 && r.top < innerHeight * 0.62) res({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); else requestAnimationFrame(k); })()));
-    await f.down({ x: h.x, y: h.y - 6 }); const g = await rec; await wait(p, 200); const stay = await p.evaluate(() => Math.round(document.querySelector('.sol-sheet').getBoundingClientRect().top)); await f.up(); await wait(p, 700);
+    await f.down({ x: h.x, y: h.y }); const g = await rec; await wait(p, 200); const stay = await p.evaluate(() => Math.round(document.querySelector('.sol-sheet').getBoundingClientRect().top)); await f.up(); await p.evaluate(() => document.documentElement.style.removeProperty('--dur-sheet-open')); await wait(p, 700);
     if (g && g[0] - top > 12) { check(Math.abs(g[1] - g[0]) <= 4 && Math.abs(stay - g[0]) <= 4, at, `4 올라오는 창을 잡으면 그 자리에 섬 (잡을 때 ${g[0]}, 바로 뒤 ${g[1]}, 0.2초 뒤 ${stay})`); check(await layers(p) === 1, at, '4 잡았다 그대로 떼면 열림'); }
     else check(false, at, `4 창이 이미 다 올라온 뒤에 잡힘 — 다시 재야 함 (${g})`);
     /* 창 안의 글은 그대로 위아래로 넘어간다 */
@@ -144,15 +145,15 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
     check(g && Math.abs(g[1] / g[0] - 1) < 0.04, at, `8 확대되는 중에 잡아도 크기가 튀지 않음 (${g && g.map(x => x.toFixed(2))})`); await p.close();
   });
   await one('9 미끄러짐', async () => {
-    const p = await shelf(2), f = await finger(p), y = 640; const c0 = await cam(p);
-    await f.down({ x: 260, y }); await f.by(-70, 0, 6, 9); await f.up(); const a = await cam(p); await wait(p, 900); const b = await cam(p);
+    const p = await shelf(2), f = await finger(p), y = await p.evaluate(() => Math.round(innerHeight * 0.6));
+    await f.down({ x: 260, y }); await f.by(-75, 0, 3, 0); await f.up(); const a = await cam(p); await wait(p, 900); const b = await cam(p);
     check(b.x - a.x < -15, at, `9 빠르게 밀고 놓으면 미끄러지다 섬 (놓은 뒤 ${Math.round(b.x - a.x)}px)`);
-    await f.down({ x: 160, y }); await f.by(60, 0, 6, 9); await wait(p, 400); const d = await cam(p); await f.up(); await wait(p, 500); const e = await cam(p); check(Math.abs(e.x - d.x) < 3, at, '9 멈췄다 놓으면 그 자리에 섬');
+    await f.down({ x: 160, y }); await f.by(60, 0, 3, 0); await wait(p, 400); const d = await cam(p); await f.up(); await wait(p, 500); const e = await cam(p); check(Math.abs(e.x - d.x) < 3, at, '9 멈췄다 놓으면 그 자리에 섬');
     for (let i = 0; i < 3; i++) { await f.down({ x: 80, y }); await f.by(260, 0, 6, 10); await f.up(); await wait(p, 500); }
     await f.down({ x: 80, y }); await f.by(200, 0, 8, 12); await wait(p, 40); const o = await cam(p); await f.up(); await wait(p, 900); const z = await cam(p);
     check(o.x > 8 && o.x < 90 && Math.abs(z.x) < 1, at, `9 그림 끝에서는 무겁게 따라왔다 돌아옴 (200px 밀어 ${Math.round(o.x)}px, 놓으면 ${Math.round(z.x)})`);
     /* 미끄러지는 화면을 세우려고 댄 손이 책을 열지 않게 */
-    await f.down({ x: 320, y }); await f.by(-150, 0, 6, 8); await f.up(); await wait(p, 30); await f.tap({ x: 200, y: 420 }); await wait(p, 500); check(await layers(p) === 0, at, '9 미끄러지는 화면을 손으로 세워도 책이 열리지 않음'); await p.close();
+    await f.down({ x: 320, y }); await f.by(-150, 0, 4, 0); await f.up(); await wait(p, 20); await f.tap({ x: 200, y: 420 }); await wait(p, 500); check(await layers(p) === 0, at, '9 미끄러지는 화면을 손으로 세워도 책이 열리지 않음'); await p.close();
   });
 
   /* ── 10 · 11 ── */

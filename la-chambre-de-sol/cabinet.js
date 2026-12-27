@@ -132,23 +132,7 @@
     }
   };
 
-  /* v56 · 손가락 속도(px/ms) — 놓기 직전 0.1초만 본다. 밀다가 멈춘 채 놓으면 0. */
-  function velTrail() {
-    var pts = [];
-    return {
-      add: function (v) {
-        var t = performance.now();
-        pts.push({ t: t, v: v });
-        while (pts.length > 2 && t - pts[0].t > 100) pts.shift();
-      },
-      get: function () {
-        var now = performance.now();
-        var p = pts.filter(function (x) { return now - x.t <= 100; });
-        if (p.length < 2) return 0;
-        return (p[p.length - 1].v - p[0].v) / Math.max(8, p[p.length - 1].t - p[0].t);
-      }
-    };
-  }
+  var velTrail = window.__sol.velTrail;   /* 놓는 순간의 손가락 속도 — index.html */
   /* 좌우로 민 손짓이 어느 쪽으로 넘기려는 것인지: -1(왼쪽으로) · 1(오른쪽으로) · 0(제자리).
      빠르면 속도의 방향을 따르되, 밀던 쪽과 반대로 튕기면 되돌리려는 것으로 본다. */
   function swipeDir(dx, v, dist, vmin) {

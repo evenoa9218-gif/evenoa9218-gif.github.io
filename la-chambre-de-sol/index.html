@@ -794,6 +794,33 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
   }
 
+  /* v56 · 놓는 순간의 손가락 속도(px/ms) — 직전 0.1초만 보고, 밀다가 멈춘 채 놓으면 0.
+     그 사이에 방향을 바꿨으면 바꾼 뒤만 잰다(3px 안의 떨림은 방향 바꿈으로 치지 않음). cabinet.js 도 같이 쓴다. */
+  function velTrail() {
+    const pts = [];
+    return {
+      add(v) {
+        const t = performance.now();
+        pts.push({ t, v });
+        while (pts.length > 2 && t - pts[0].t > 100) pts.shift();
+      },
+      get() {
+        const now = performance.now();
+        const p = pts.filter((x) => now - x.t <= 100);
+        const end = p[p.length - 1];
+        let from = null;
+        for (let i = p.length - 2; i >= 0; i--) {
+          const gap = end.v - p[i].v;
+          if (!from) { if (Math.abs(gap) > 3) from = p[i]; continue; }
+          const more = (from.v - p[i].v) * Math.sign(end.v - from.v);
+          if (more >= 0) from = p[i];
+          else if (more < -3) break;
+        }
+        return from ? (end.v - from.v) / Math.max(8, end.t - from.t) : 0;
+      }
+    };
+  }
+
   /* ────────────────────────── Camera (zoom / pan) ────────────────────────── */
   class Camera {
     constructor(sceneEl) {
@@ -1749,7 +1776,8 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     let pinchStart = null;
     let moved = 0;
     let downHotspot = null, slop = 7;
-    let trail = [];                    // 손가락이 지나온 자리(놓는 순간의 속도 재기)
+    let trail = null;                  // 놓는 순간의 속도(가로·세로)
+    const newTrail = () => ({ x: velTrail(), y: velTrail() });
     let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 
     /* 책을 길게 눌러 들면(cabinet.js) 이 손가락은 책을 옮기는 데 쓰이므로 방 화면은 손을 뗀다 */
@@ -1771,7 +1799,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
         mode = 'drag';
         moved = 0;
         dragStart = { x: e.clientX, y: e.clientY, cam: null };
-        trail = [];
+        trail = newTrail();
         downHotspot = (e.target && e.target.closest) ? e.target.closest('.hotspot') : null;
         slop = 7;
         if (window.__solCabinet && window.__solCabinet.shelfBookAt) {
@@ -1811,8 +1839,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
             dragStart = { x: e.clientX, y: e.clientY, cam: sc.cam.grab() };
             vp.classList.add('is-dragging');
           }
-          trail.push({ t: performance.now(), x: e.clientX, y: e.clientY });
-          while (trail.length > 2 && trail[trail.length - 1].t - trail[0].t > 100) trail.shift();
+          trail.x.add(e.clientX); trail.y.add(e.clientY);
           sc.cam.setDrag({
             s: dragStart.cam.s,
             tx: dragStart.cam.tx + e.clientX - dragStart.x,
@@ -1844,7 +1871,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
           const only = pointers.values().next().value;
           mode = 'drag';
           dragStart = { x: only.x, y: only.y, cam: sc.cam.grab() };
-          trail = [];
+          trail = newTrail();
           moved = 99;
           downHotspot = null;
           suppressUntil = performance.now() + 350;
@@ -1864,12 +1891,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
         vp.classList.remove('is-dragging');
         const isUp = e.type === 'pointerup';
         if (moved > slop) {
-          const now = performance.now();
-          const recent = isUp ? trail.filter((p) => now - p.t <= 100) : [];   /* 멈췄다 놓으면 비어 있음 → 그 자리에 섬 */
-          const a = recent[0], b = recent[recent.length - 1];
-          const ms = a ? Math.max(8, b.t - a.t) : 1;
-          const cap = (v) => clamp(v, -3, 3);
-          sc.cam.glide(a ? cap((b.x - a.x) / ms) : 0, a ? cap((b.y - a.y) / ms) : 0);
+          sc.cam.glide(isUp ? clamp(trail.x.get(), -3, 3) : 0, isUp ? clamp(trail.y.get(), -3, 3) : 0);
         }
         if (isUp && moved <= slop) {
           const now = performance.now();
@@ -2041,6 +2063,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     get lastArchOrigin() { return { ...lastArchOrigin }; },
     get tapHint() { return !!(tapHintEl && tapHintEl.classList.contains('show')); },
     archOriginFor,
+    velTrail,
     letGo() { if (scenes[room].letGo) scenes[room].letGo(); },
     goTo
   };
