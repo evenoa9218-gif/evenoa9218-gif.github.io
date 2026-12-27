@@ -1,3 +1,4 @@
+/* v52 · 아이보리 스웨이드 노트북 케이스(at18) 상세 2·3번 슬라이드 교체 — flap(플랩 연 안감)을 스튜디오 flap-v3(오른쪽 단추 아래 스웨이드 선 제거), pocket(뒷면 슬립 포켓)을 스튜디오 pocket-v4(파이핑·주머니 선 일직선)로 각각 720×960 투명 RGBA WebP q86 재생성(내용 700×460 박스·가운데 360,480, alpha bbox flap 457×460·pocket 669×460 유지, 네 모서리 alpha 0) — #808080 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, front·cutout·room-data.js 유지, SW v52 */
 /* v51 · 아이보리 스웨이드 노트북 케이스(at18) 추가 — 아이보리 스웨이드 노트북 케이스(at18, 노트북파우치, minimal) 등록: 대표 누끼 cutout 800×524 RGBA WebP(내용 765×504, 여백 10px) + 스튜디오 제품컷 3장 720×960 투명 RGBA WebP(정면·플랩 연 안감·뒷면 슬립 포켓, 내용 최대 700×460 안 비율 유지·가운데 (360,480), flap은 v2·pocket은 180° 회전 v3) — #808080 배경 플러드필 제거 + 경계 블렌드 소프트 알파·디컨태미네이션(회색 테두리 0), SW v51 */
 /* v50 · 첫 화면 속도 + 코드 리뷰 고침 — ① room-data.js·cabinet.css 에 글자로 들어 있던 사진 7장과 뜨왈 무늬를 assets/ 파일로 떼어 냄(그림 바이트 그대로) ② 글꼴·자료·캐비넷 코드가 첫 그림을 막지 않게 뒤로, 처음에는 열린 방의 그림 한 장만, 사진 보정 모듈은 sol-studio.js 로 나눠 추가·수정 화면에서만 ③ v49 누끼에서 안쪽이 뚫린 사진 2장(도트 '초코 브라운 안감'의 오른쪽 안감, 화이트 부클 '뒷날개 펼친 모습'의 흰 끈 2줄)을 v46 의 원래 스튜디오 컷에서 그 자리만 되살림 ④ 고침: 북커버 상세 '크게 보기' 단추의 깨진 태그, 별점·착향을 누르면 저장 전 메모가 사라지던 것, 수정 화면에서 삭제를 한 번 누르면 고치던 칸이 되돌아가던 것, 전환 중에 누른 방이 버려지던 것, 공방 목록에서 책 선반으로 간 뒤 뒤로가기 헛걸음, 위시를 옷장으로 옮기다 저장 공간이 모자라면 사라지던 것, SW v50 */
 /* v49 · 북커버 상세 50컷 전수 재누끼·복구(studio 원본 기반, v47/v48의 행·열 스팬 채우기·비율 강제·LAB 주름 평활화 폐기) — ① 50컷 전부 downloads/*-studio-*.png 원본에서 rembg isnet 마스크 + 내부 불투명 보강·닫힌 구멍만 유지·경계 소프트 알파·배경색 디컨태미네이션으로 다시 추출 → 색감·질감·안감·라벨 디테일 원본 그대로, 둥근 모서리·기울어진 측면 뒤 크림 네모 잔해 0 ② 본체 배치는 등비율 contain(찌그러짐 제거): front/back/side 높이 620, open 640×440·unfolded 670×410 박스 안에 원본 비율 유지 ③ at12 보타니컬 뜨왈 open·unfolded 투시 보정으로 직각 직사각형 정면화 + 안감 구조·레이스·라벨 복원, at16 사슴 퍼 4컷 털결 소프트 매팅 복원, at13/at14/at09 실크·새틴 안감 회색빛·얼룩 제거, dot-open-ivory 안감·밤비 측면 속지 복원, iceblue-back 왼쪽 로프 정리 ④ 가름끈은 일자·평균 길이 유지(front/back/side 69px·open 49px·unfolded 46px·선반 누끼 52px), 선반 누끼 12장 332×468 규격 통일 유지 ⑤ at08 아이스블루 뒷날개 펼친 모습 슬라이드 제거 → 정면·뒷면·펼친 모습 3장, SW v49 */
@@ -37,7 +38,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v51';
+const CACHE = PREFIX + 'v52';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
