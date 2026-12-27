@@ -4,7 +4,7 @@
 */
 window.SOL_ROOM_DATA = {
   "version": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "perfumes": [
     {
       "id": 1,
@@ -398,6 +398,29 @@ window.SOL_ROOM_DATA = {
   ],
   "balletCoords": [],
   "atelierItems": [
+    {
+      "id": "at18",
+      "name": "아이보리 스웨이드 노트북 케이스",
+      "mood": "실버 새틴 안감과 섬세한 레이스 브레이드 트림이 어우러진 스웨이드 파우치",
+      "minimal": true,
+      "cat": "노트북파우치",
+      "fabric": "아이보리 스웨이드 · 실버 새틴 안감 · 실버 스냅 버튼 · 레이스 브레이드 트림",
+      "pattern": "플랩 여밈 · 뒷면 슬립 포켓",
+      "size": "",
+      "date": "",
+      "status": "완성",
+      "memo": "은은한 아이보리 스웨이드로 만든 노트북 케이스. 둥근 플랩 가장자리와 뒷면 슬립 포켓에 레이스 브레이드 트림을 둘렀고, 플랩을 열면 실버 새틴 안감과 실버 스냅 버튼이 드러난다. 스튜디오 제품컷은 정면·플랩 연 안감·뒷면 슬립 포켓 3장.",
+      "url": "",
+      "photo": "assets/atelier/ivory-laptopcase-cutout.webp",
+      "photos": [
+        { "src": "assets/atelier/ivory-laptopcase-front.webp", "label": "정면" },
+        { "src": "assets/atelier/ivory-laptopcase-flap.webp", "label": "플랩 연 안감" },
+        { "src": "assets/atelier/ivory-laptopcase-pocket.webp", "label": "뒷면 슬립 포켓" }
+      ],
+      "photoLabels": ["정면", "플랩 연 안감", "뒷면 슬립 포켓"],
+      "spinFrames": [],
+      "createdAt": 1798360837398
+    },
     {
       "id": "at16",
       "name": "사슴 퍼 북커버",
