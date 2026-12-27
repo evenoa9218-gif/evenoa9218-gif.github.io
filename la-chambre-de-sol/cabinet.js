@@ -173,7 +173,7 @@
       if (!el.classList.contains('is-on')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       toastDrag = { id: e.pointerId, y: e.clientY, dy: 0, vel: velTrail() };
-      toastDrag.vel.add(e.clientY);
+      toastDrag.vel.add(e.clientY, e);
       clearTimeout(toastTimer);   /* 잡고 있는 동안에는 저절로 사라지지 않게 */
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
       el.classList.add('is-dragging');
@@ -184,7 +184,7 @@
       var dy = e.clientY - toastDrag.y;
       if (dy > 0) dy = dy * 0.2;
       toastDrag.dy = dy;
-      toastDrag.vel.add(e.clientY);
+      toastDrag.vel.add(e.clientY, e);
       el.style.transform = 'translate(-50%, ' + dy.toFixed(1) + 'px)';
       el.style.opacity = String(Math.max(0, 1 - Math.max(0, -dy) / 48));
     });
@@ -194,7 +194,7 @@
       try { el.releasePointerCapture(e.pointerId); } catch (err) {}
       el.classList.remove('is-dragging');
       var up = -d.dy;
-      if (up >= 18 || d.vel.get() < -0.35) {
+      if (up >= 18 || d.vel.get(e) < -0.35) {
         /* 위로 밀어 바로 닫힘 — 들어온 길로 나갑니다 */
         clearTimeout(toastTimer);
         el.classList.remove('is-on');
@@ -4156,12 +4156,12 @@
       if (v.urls.length < 2) return;
       if (v.down && v.down.axis) return;
       v.down = { id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, base: 0, dx: 0, vel: velTrail(), axis: '' };
-      v.down.vel.add(e.clientX);
+      v.down.vel.add(e.clientX, e);
     });
     el.addEventListener('pointermove', function (e) {
       var d = v.down; if (!d || e.pointerId !== d.id) return;
       var dx = e.clientX - d.x, dy = e.clientY - d.y;
-      d.vel.add(e.clientX);
+      d.vel.add(e.clientX, e);
       if (!d.axis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         d.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
@@ -4184,7 +4184,7 @@
       el.classList.remove('is-dragging');
       if (d.axis !== 'x') return;
       heroGalSuppressClickUntil = performance.now() + 380;
-      var dir = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(), 44, 0.42);
+      var dir = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(e), 44, 0.42);
       if (dir) heroGalleryGo(v, -dir);
       else if (v.urls.length === 2) { v.dir = d.dx > 0 ? 1 : -1; heroGalleryPaint(v); }
       void el.offsetWidth;
@@ -4348,12 +4348,12 @@
       if (!lb || !lb.urls || lb.urls.length < 2) return;
       lbFlush();
       lbDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, vel: velTrail(), axis: '' };
-      lbDrag.vel.add(e.clientX);
+      lbDrag.vel.add(e.clientX, e);
     });
     lbEl.addEventListener('pointermove', function (e) {
       if (!lbDrag || e.pointerId !== lbDrag.id) return;
       var dx = e.clientX - lbDrag.x, dy = e.clientY - lbDrag.y;
-      lbDrag.vel.add(e.clientX);
+      lbDrag.vel.add(e.clientX, e);
       if (!lbDrag.axis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         lbDrag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
@@ -4382,7 +4382,7 @@
       lbSuppressClickUntil = performance.now() + 400;   /* 스와이프 뒤 따라오는 click이 배경 닫기로 처리되지 않게 */
       var W = lbEl.clientWidth || window.innerWidth;
       var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.urls.length - 1;
-      var way = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(), 50, 0.45);
+      var way = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(e), 50, 0.45);
       var goNext = way < 0 && !atEnd;
       var goPrev = way > 0 && !atStart;
       var dist = d.dx;
@@ -4468,7 +4468,7 @@
       var h = sheetEl.getBoundingClientRect().height || 1;
       clearTimeout(tidyTimer);
       sheetDrag = { id: e.pointerId, startY: e.clientY, baseY: baseY, y: baseY, dy: 0, h: h, vel: velTrail() };
-      sheetDrag.vel.add(e.clientY);
+      sheetDrag.vel.add(e.clientY, e);
       try { sheetEl.setPointerCapture(e.pointerId); } catch (err) {}
       modal.classList.add('is-dragging');
       sheetEl.classList.add('is-dragging');
@@ -4483,7 +4483,7 @@
     function onMove(e) {
       if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
       var dy = e.clientY - sheetDrag.startY;
-      sheetDrag.vel.add(e.clientY);
+      sheetDrag.vel.add(e.clientY, e);
       sheetDrag.dy = dy;
       var y = sheetDrag.baseY + dy;
       if (y < 0) y = y * 0.22;                       /* 위로는 살짝 탄성 저항 */
@@ -4502,7 +4502,7 @@
       modal.classList.remove('is-dragging');
       sheetEl.classList.remove('is-dragging');
       /* 빠르게 놓으면 그 방향을 따르고(위로 튕기면 열어 둠), 아니면 손가락이 끌어내린 거리로 정한다 */
-      var vel = d.vel.get();
+      var vel = d.vel.get(e);
       var cancel = e.type === 'pointercancel', reduce = prefersReduce();
       var shouldClose = !cancel && (vel > SHEET_DRAG_VEL || (vel > -SHEET_DRAG_VEL / 2 && d.dy >= SHEET_DRAG_CLOSE));
       var snapBackMs = prefersReduce() ? 160 : 420;

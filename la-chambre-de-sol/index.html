@@ -795,17 +795,18 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
   }
 
   /* v56 · 놓는 순간의 손가락 속도(px/ms) — 직전 0.1초만 보고, 밀다가 멈춘 채 놓으면 0.
-     그 사이에 방향을 바꿨으면 바꾼 뒤만 잰다(3px 안의 떨림은 방향 바꿈으로 치지 않음). cabinet.js 도 같이 쓴다. */
+     그 사이에 방향을 바꿨으면 바꾼 뒤만 잰다(3px 안의 떨림은 방향 바꿈으로 치지 않음). 시각은 손가락이 닿은 때(e.timeStamp)라
+     화면이 잠깐 밀려도 속도가 틀리지 않는다. cabinet.js 도 같이 쓴다. */
   function velTrail() {
     const pts = [];
     return {
-      add(v) {
-        const t = performance.now();
+      add(v, e) {
+        const t = e.timeStamp;
         pts.push({ t, v });
         while (pts.length > 2 && t - pts[0].t > 100) pts.shift();
       },
-      get() {
-        const now = performance.now();
+      get(e) {
+        const now = e.timeStamp;
         const p = pts.filter((x) => now - x.t <= 100);
         const end = p[p.length - 1];
         let from = null;
@@ -1839,7 +1840,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
             dragStart = { x: e.clientX, y: e.clientY, cam: sc.cam.grab() };
             vp.classList.add('is-dragging');
           }
-          trail.x.add(e.clientX); trail.y.add(e.clientY);
+          trail.x.add(e.clientX, e); trail.y.add(e.clientY, e);
           sc.cam.setDrag({
             s: dragStart.cam.s,
             tx: dragStart.cam.tx + e.clientX - dragStart.x,
@@ -1891,7 +1892,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
         vp.classList.remove('is-dragging');
         const isUp = e.type === 'pointerup';
         if (moved > slop) {
-          sc.cam.glide(isUp ? clamp(trail.x.get(), -3, 3) : 0, isUp ? clamp(trail.y.get(), -3, 3) : 0);
+          sc.cam.glide(isUp ? clamp(trail.x.get(e), -3, 3) : 0, isUp ? clamp(trail.y.get(e), -3, 3) : 0);
         }
         if (isUp && moved <= slop) {
           const now = performance.now();
