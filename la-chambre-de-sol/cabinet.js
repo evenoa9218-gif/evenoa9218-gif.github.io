@@ -132,6 +132,30 @@
     }
   };
 
+  /* v56 · 손가락 속도(px/ms) — 놓기 직전 0.1초만 본다. 밀다가 멈춘 채 놓으면 0. */
+  function velTrail() {
+    var pts = [];
+    return {
+      add: function (v) {
+        var t = performance.now();
+        pts.push({ t: t, v: v });
+        while (pts.length > 2 && t - pts[0].t > 100) pts.shift();
+      },
+      get: function () {
+        var now = performance.now();
+        var p = pts.filter(function (x) { return now - x.t <= 100; });
+        if (p.length < 2) return 0;
+        return (p[p.length - 1].v - p[0].v) / Math.max(8, p[p.length - 1].t - p[0].t);
+      }
+    };
+  }
+  /* 좌우로 민 손짓이 어느 쪽으로 넘기려는 것인지: -1(왼쪽으로) · 1(오른쪽으로) · 0(제자리).
+     빠르면 속도의 방향을 따르되, 밀던 쪽과 반대로 튕기면 되돌리려는 것으로 본다. */
+  function swipeDir(dx, v, dist, vmin) {
+    if (Math.abs(v) > vmin) return v * dx > 0 ? (v > 0 ? 1 : -1) : 0;
+    return Math.abs(dx) > dist ? (dx > 0 ? 1 : -1) : 0;
+  }
+
   /* ────────────────────────── toast (v20 · 프렌치 토스트) ──────────────────────────
      상단 안전영역 아래에서 크림 아이보리 + 브라스 헤어라인 + 명조체로 내려왔다가,
      들어온 길(위)로 사라집니다. 위로 살짝 밀면 바로 닫힙니다. */
@@ -164,7 +188,9 @@
     el.addEventListener('pointerdown', function (e) {
       if (!el.classList.contains('is-on')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      toastDrag = { id: e.pointerId, y: e.clientY, ldy: e.clientY, lt: performance.now(), dy: 0, vy: 0 };
+      toastDrag = { id: e.pointerId, y: e.clientY, dy: 0, vel: velTrail() };
+      toastDrag.vel.add(e.clientY);
+      clearTimeout(toastTimer);   /* 잡고 있는 동안에는 저절로 사라지지 않게 */
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
       el.classList.add('is-dragging');
       e.preventDefault();
@@ -174,9 +200,7 @@
       var dy = e.clientY - toastDrag.y;
       if (dy > 0) dy = dy * 0.2;
       toastDrag.dy = dy;
-      var now = performance.now(), dt = now - toastDrag.lt;
-      if (dt > 0) toastDrag.vy = toastDrag.vy * 0.6 + ((e.clientY - toastDrag.ldy) / dt) * 0.4;
-      toastDrag.ldy = e.clientY; toastDrag.lt = now;
+      toastDrag.vel.add(e.clientY);
       el.style.transform = 'translate(-50%, ' + dy.toFixed(1) + 'px)';
       el.style.opacity = String(Math.max(0, 1 - Math.max(0, -dy) / 48));
     });
@@ -186,7 +210,7 @@
       try { el.releasePointerCapture(e.pointerId); } catch (err) {}
       el.classList.remove('is-dragging');
       var up = -d.dy;
-      if (up >= 18 || d.vy < -0.35) {
+      if (up >= 18 || d.vel.get() < -0.35) {
         /* 위로 밀어 바로 닫힘 — 들어온 길로 나갑니다 */
         clearTimeout(toastTimer);
         el.classList.remove('is-on');
@@ -200,6 +224,7 @@
         el.style.transition = 'opacity 220ms ease, transform 300ms var(--ease-expo)';
         el.style.transform = ''; el.style.opacity = '';
         setTimeout(function () { if (!toastDrag) el.style.transition = ''; }, 320);
+        toastTimer = setTimeout(toastHide, 1600);
       }
     }
     el.addEventListener('pointerup', end);
@@ -1084,11 +1109,15 @@
     });
   }
 
-  /* ────────────── v46 · 북커버 선반 탭=상세 바로 열기, 드래그/길게 누름=자리 바꾸기 ──────────────
-     - 포인터가 10px 미만으로만 움직인 짧은 탭은 상세를 즉시 연다(뷰포트 팬 제스처보다 먼저 잡아 8~10px 잡음에도 끊기지 않음).
-     - 10px 넘게 움직이거나 360ms 이상 누르고 있으면 들린 미리보기(고스트)를 띄우고, 다른 칸(빈 칸 포함 0~15)에 놓으면 두 칸을 맞바꾼다. */
+  /* ────────────── v56 · 북커버 선반 — 탭=상세, 길게 눌러 들기=자리 바꾸기, 밀기·두 손가락=방 화면 ──────────────
+     - 책 위에서 시작한 손가락도 먼저 방 화면(index.html attachGestures)이 받는다. 그래서 확대한 선반을 밀거나 벌릴 수 있다.
+       짧은 탭은 거기서 handleHotspot 으로 상세를 연다(책은 가름끈 포함, 10px 까지 탭 — shelfBookAt).
+     - 360ms 동안 거의 움직이지 않으면 책이 들린다. 그때부터 이 손가락은 책 것이고(방 화면은 letGo), 다른 칸(빈 칸 포함 0~15)에 놓으면 두 칸을 맞바꾼다.
+     - 들었다가 그 자리에서 놓으면 탭으로 보고 상세를 연다. 칸 밖에 놓으면 제자리로 돌아간다. */
   var BC_TAP_MAX = 10;
   var BC_HOLD_MS = 360;
+  var BC_SETTLE_MS = 260;
+  var BC_LIFT = 'scale(1.08) rotate(-2deg)';   /* cabinet.css .bc-drag-ghost 와 같은 값 */
   var bcDrag = null;
 
   function bcSlotAtPoint(x, y) {
@@ -1119,12 +1148,42 @@
       if (el) el.classList.add('is-drop');
     }
   }
+  /* 들고 있던 책(고스트)을 slot 칸의 책 자리로 미끄러뜨려 앉힌다. 그동안 그 칸의 진짜 책은 숨겨 두 권으로 보이지 않게 한다. */
+  function bcSettle(d, slot) {
+    var ghost = d.ghost; d.ghost = null;
+    if (!ghost) return;
+    var drop = function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); };
+    var book = $('#bcDisplay .bc-book[data-slot="' + slot + '"]');
+    var face = book ? (book.querySelector('img, svg') || book) : null;
+    var to = face ? face.getBoundingClientRect() : null;
+    if (!to || !to.width || prefersReduce() || !ghost.animate) { drop(); return; }
+    var dx = to.left - parseFloat(ghost.style.left), dy = to.top - parseFloat(ghost.style.top);
+    book.style.visibility = 'hidden';
+    var a = ghost.animate([
+      { transform: BC_LIFT },
+      { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(1) rotate(0deg)' }
+    ], { duration: BC_SETTLE_MS, easing: EASE_OUT_JS, fill: 'both' });
+    var done = function () { book.style.visibility = ''; drop(); };
+    a.onfinish = done; a.oncancel = done;
+  }
+  /* 자리를 내준 책은 원래 있던 칸에서 새 칸으로 걸어간다 */
+  function bcWalk(slot, fromRect) {
+    var book = $('#bcDisplay .bc-book[data-slot="' + slot + '"]');
+    if (!book || !fromRect || prefersReduce() || !book.animate) return;
+    var r = book.getBoundingClientRect();
+    var k = book.offsetWidth ? r.width / book.offsetWidth : 1;   /* 방 화면이 확대된 만큼 나눠 줌 */
+    if (!k) return;
+    book.animate([
+      { transform: 'translate(' + ((fromRect.left - r.left) / k).toFixed(1) + 'px,' + ((fromRect.top - r.top) / k).toFixed(1) + 'px)' },
+      { transform: 'none' }
+    ], { duration: BC_SETTLE_MS, easing: EASE_OUT_JS });
+  }
   function bcDragClear() {
     var d = bcDrag; if (!d) return;
     bcDrag = null;
     clearTimeout(d.holdTimer);
-    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
     if (d.bookEl) d.bookEl.classList.remove('is-lifted');
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
     $$('.hotspot.bc-slot.is-drop').forEach(function (el) { el.classList.remove('is-drop'); });
     var sc = $('.scene[data-room="bookcovers"]'); if (sc) sc.classList.remove('is-bc-dragging');
     try { if (d.el && d.el.hasPointerCapture && d.el.hasPointerCapture(d.id)) d.el.releasePointerCapture(d.id); } catch (e) {}
@@ -1142,40 +1201,51 @@
     else if (d.bookEl) g.innerHTML = d.bookEl.innerHTML;
     document.body.appendChild(g);
     d.ghost = g;
+    d.liftX = d.lastX; d.liftY = d.lastY; d.far = 0;
     bcDragGhostMove(d, d.lastX, d.lastY);
+    if (g.animate && !prefersReduce()) g.animate([{ transform: 'scale(1) rotate(0deg)' }, { transform: BC_LIFT }], { duration: 140, easing: EASE_OUT_JS });
+    /* 이제 이 손가락은 책 것 — 방 화면이 같이 움직이지 않게 놓게 하고, 책이 손가락을 붙잡는다 */
+    if (window.__sol && window.__sol.letGo) window.__sol.letGo();
+    try { if (d.el.setPointerCapture) d.el.setPointerCapture(d.id); } catch (err) {}
     bcDragHover(d, d.lastX, d.lastY);
+  }
+  /* 누른 자리에 있는 책의 칸 번호(가름끈 포함). 빈 칸이나 책이 아니면 -1 */
+  function bcFilledSlotAt(t) {
+    var el = (t && t.closest) ? (t.closest('.hotspot.bc-slot') || t.closest('#bcDisplay .bc-book')) : null;
+    var slot = el ? Number(el.dataset.slot) : -1;
+    return (slot >= 0 && slot < 16 && bcAssign()[slot]) ? slot : -1;
+  }
+  function shelfBookAt(t) {
+    var slot = bcFilledSlotAt(t);
+    return slot < 0 ? null : $('.hotspot.bc-slot[data-slot="' + slot + '"]');
   }
   function bcShelfPointerDown(e) {
     if (!window.__sol || window.__sol.room !== 'bookcovers' || window.__sol.busy) return;
-    if (bcDrag) { if (e.pointerId !== bcDrag.id) bcDragClear(); return; }
+    if (bcDrag) {
+      if (e.pointerId === bcDrag.id) return;
+      if (bcDrag.dragging) { e.stopPropagation(); e.preventDefault(); }   /* 책을 든 채 닿은 다른 손가락은 무시 */
+      else bcDragClear();                                                  /* 두 손가락 = 확대. 방 화면이 받는다 */
+      return;
+    }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var t = e.target;
-    var slotEl = (t && t.closest) ? t.closest('.hotspot.bc-slot') : null;
-    var bookEl = (t && t.closest) ? t.closest('#bcDisplay .bc-book') : null;
-    var slot = -1;
-    if (slotEl) slot = Number(slotEl.dataset.slot);
-    else if (bookEl) slot = Number(bookEl.dataset.slot);
-    if (!(slot >= 0 && slot < 16)) return;
-    var placed = bcAssign();
-    if (!placed[slot]) return;   /* 빈 칸은 기존 핫스팟(새 북커버 놓기)이 그대로 받는다 */
-    /* 본체(버튼)를 누르든 가름끈(이미지)을 누르든 같은 책의 .bc-book을 찾아 미리보기에 쓴다 */
-    if (!bookEl) bookEl = $('#bcDisplay .bc-book[data-slot="' + slot + '"]');
-    e.stopPropagation();
-    e.preventDefault();
-    var img = bookEl ? bookEl.querySelector('img') : null;
-    var el = slotEl || bookEl;
-    var ir = img ? img.getBoundingClientRect() : el.getBoundingClientRect();
+    var slot = bcFilledSlotAt(e.target);
+    if (slot < 0) return;   /* 빈 칸은 기존 핫스팟(새 북커버 놓기)이 그대로 받는다 */
+    var slotEl = $('.hotspot.bc-slot[data-slot="' + slot + '"]');
+    var bookEl = $('#bcDisplay .bc-book[data-slot="' + slot + '"]');
     var d = bcDrag = {
-      id: e.pointerId, el: el, slot: slot, slotEl: slotEl, bookEl: bookEl, img: img,
+      id: e.pointerId, el: slotEl || bookEl, slot: slot, slotEl: slotEl, bookEl: bookEl,
       startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
-      pointerType: e.pointerType || '', t0: performance.now(),
-      grabDX: e.clientX - ir.left, grabDY: e.clientY - ir.top,
-      w: ir.width, h: ir.height, src: img ? (img.getAttribute('src') || '') : '',
+      pointerType: e.pointerType || '', far: 0,
       dragging: false, target: null, ghost: null, holdTimer: 0
     };
-    try { if (el.setPointerCapture) el.setPointerCapture(e.pointerId); } catch (err) {}
     d.holdTimer = setTimeout(function () {
       if (bcDrag !== d || d.dragging) return;
+      if (window.__sol.room !== 'bookcovers' || window.__sol.busy || openLayerCount()) { bcDragClear(); return; }
+      var img = d.bookEl ? d.bookEl.querySelector('img') : null;
+      var ir = (img || d.el).getBoundingClientRect();   /* 드는 순간의 자리 — 확대가 진행 중이었어도 맞게 */
+      d.src = img ? (img.getAttribute('src') || '') : '';
+      d.w = ir.width; d.h = ir.height;
+      d.grabDX = d.lastX - ir.left; d.grabDY = d.lastY - ir.top;
       bcDragBegin(d);
     }, BC_HOLD_MS);
   }
@@ -1183,46 +1253,47 @@
     var d = bcDrag; if (!d || e.pointerId !== d.id) return;
     d.lastX = e.clientX; d.lastY = e.clientY;
     if (!d.dragging) {
-      var dist = Math.hypot(d.lastX - d.startX, d.lastY - d.startY);
-      if (dist <= BC_TAP_MAX) return;
-      bcDragBegin(d);
+      /* 들리기 전에 움직이면 방 화면을 미는 손짓 — 책은 그대로 둔다 */
+      if (Math.hypot(d.lastX - d.startX, d.lastY - d.startY) > BC_TAP_MAX) bcDragClear();
       return;
     }
+    d.far = Math.max(d.far, Math.hypot(d.lastX - d.liftX, d.lastY - d.liftY));
     bcDragGhostMove(d, d.lastX, d.lastY);
     bcDragHover(d, d.lastX, d.lastY);
   }
   function bcShelfPointerUp(e) {
     var d = bcDrag; if (!d || e.pointerId !== d.id) return;
-    var wasDragging = d.dragging;
-    var toSlot = (wasDragging && d.target) ? Number(d.target.dataset.slot) : -1;
-    var dist = Math.hypot(d.lastX - d.startX, d.lastY - d.startY);
-    var dt = performance.now() - d.t0;
-    var slotEl = d.slotEl;
-    var pointerType = d.pointerType;
-    var fromSlot = d.slot;
-    bcDragClear();
-    if (wasDragging) {
-      if (toSlot >= 0 && toSlot !== fromSlot) {
-        if (bcSwapSlots(fromSlot, toSlot)) {
-          refreshBookcoverMarks();
-          toast('북커버 자리를 바꿨어요');
-        }
-      }
+    if (!d.dragging) { bcDragClear(); return; }   /* 짧은 탭 — 방 화면이 handleHotspot 을 부른다 */
+    var fromSlot = d.slot, toSlot = d.target ? Number(d.target.dataset.slot) : -1;
+    if (d.far <= BC_TAP_MAX) {                     /* 꾹 눌렀다 제자리에서 뗌 → 상세 */
+      bcDragClear();
+      handleHotspot(d.slotEl, d.pointerType);
       return;
     }
-    if (dist <= BC_TAP_MAX && dt < 700) {
-      if (!slotEl) slotEl = $('.hotspot.bc-slot[data-slot="' + fromSlot + '"]');
-      handleHotspot(slotEl, pointerType);
+    if (toSlot >= 0 && toSlot !== fromSlot) {
+      var other = $('#bcDisplay .bc-book[data-slot="' + toSlot + '"]');
+      var otherRect = other ? other.getBoundingClientRect() : null;
+      if (bcSwapSlots(fromSlot, toSlot)) {
+        refreshBookcoverMarks();
+        bcSettle(d, toSlot);
+        if (otherRect) bcWalk(fromSlot, otherRect);
+        bcDragClear();
+        toast('북커버 자리를 바꿨어요');
+        return;
+      }
     }
+    bcSettle(d, fromSlot);                         /* 제자리로 돌아감 */
+    bcDragClear();
   }
   function bcShelfPointerCancel(e) {
     var d = bcDrag; if (!d || e.pointerId !== d.id) return;
+    if (d.dragging) bcSettle(d, d.slot);
     bcDragClear();
   }
   function bindBookcoverShelfGestures() {
     var vp = $('.scene[data-room="bookcovers"] .viewport');
     if (!vp) return;
-    /* 캡처 단계에서 먼저 받아, 북커버 위에서 시작한 포인터는 뷰포트 팬·핀치로 넘어가지 않게 한다. */
+    /* 캡처 단계에서 먼저 보지만 가로막지 않는다 — 책이 들리기 전까지는 방 화면의 손짓이다. */
     vp.addEventListener('pointerdown', bcShelfPointerDown, true);
     window.addEventListener('pointermove', bcShelfPointerMove, true);
     window.addEventListener('pointerup', bcShelfPointerUp, true);
@@ -3590,6 +3661,20 @@
   var spotEl = null, zoomEl = null;
   var spotState = null, zoomState = null;
   var spotCloseTimer = 0, zoomCloseTimer = 0;
+  /* v56 · 크게 보기를 닫을 때, 아직 커지는 중이면 지금 보이는 크기·자리에서 그대로 옅어진다(다 커진 크기로 뛰지 않게) */
+  function fadeArtOut(art, openAnim) {
+    if (!art) return;
+    var cs = getComputedStyle(art), at = cs.transform, op = cs.opacity;
+    if (openAnim) { try { openAnim.cancel(); } catch (err) {} }
+    if (!at || at === 'none') at = '';
+    var a = art.animate([
+      { opacity: op, transform: at || 'none' },
+      { opacity: 0, transform: (at + ' scale(.94)').trim() }
+    ], { duration: 220, easing: EASE_OUT_JS, fill: 'both' });
+    art.__fade = a;
+    a.onfinish = function () { try { a.cancel(); } catch (err) {} if (art.__fade === a) art.__fade = null; };
+  }
+  function stopArtFade(art) { if (art && art.__fade) { try { art.__fade.cancel(); } catch (err) {} art.__fade = null; } }
 
   /* 일러스트 SVG(발레복 등)는 viewBox 안에 여백이 커서 작게 보인다 —
      스포트라이트·줌에서만 실제 그림 영역(getBBox)에 맞게 viewBox를 조여 '아주 크게' 채운다. */
@@ -3657,6 +3742,7 @@
     if (opts.guardClick) ghostGuardUntil = performance.now() + 700;
     var q = function (sel) { return el.querySelector(sel); };
     var art = q('.sol-spot-art');
+    stopArtFade(art);
     art.innerHTML = opts.artHTML || '';
     art.classList.toggle('is-photo', !!opts.photo);
     art.setAttribute('aria-label', (opts.name || '물건') + ' — 상세 명세 보기');
@@ -3706,17 +3792,11 @@
     if (!spotEl || spotEl.hidden) return;
     var el = spotEl;
     var st = spotState; spotState = null;
+    var art = el.querySelector('.sol-spot-art');
+    if (!instant && !prefersReduce()) fadeArtOut(art, st && st.anim);
+    else if (st && st.anim) { try { st.anim.cancel(); } catch (err) {} }
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
-    if (st && st.anim) { try { st.anim.cancel(); } catch (err) {} }
-    var art = el.querySelector('.sol-spot-art');
-    if (art && !instant && !prefersReduce()) {
-      var a = art.animate([
-        { opacity: 1, transform: 'none' },
-        { opacity: 0, transform: 'scale(.94)' }
-      ], { duration: 220, easing: EASE_OUT_JS, fill: 'both' });
-      a.onfinish = function () { try { a.cancel(); } catch (err) {} };
-    }
     clearTimeout(spotCloseTimer);
     spotCloseTimer = setTimeout(function () {
       if (spotEl && !spotEl.classList.contains('is-open')) {
@@ -4043,11 +4123,14 @@
       if (i === idx) cls += ' is-active';
       else {
         var d = (i - idx + n) % n;
-        if (d === 1) cls += ' is-next';
+        if (n === 2) cls += (v.dir || -1) > 0 ? ' is-prev' : ' is-next';   /* 두 장뿐이면 방금 나간 쪽에 */
+        else if (d === 1) cls += ' is-next';
         else if (d === n - 1) cls += ' is-prev';
         else cls += ' is-far';
       }
       sl.className = cls;
+      /* 옆 사진은 밀자마자 보여야 하니 미리 받아 둔다(창 밖에 있어 lazy 로는 늦게 온다) */
+      if (!/is-far/.test(cls)) { var im = sl.querySelector('img'); if (im && im.loading === 'lazy') im.loading = 'eager'; }
     });
     v.dots.forEach(function (dt, i) { dt.classList.toggle('is-on', i === idx); });
     if (v.countEl) v.countEl.innerHTML = (v.labels[idx] ? '<span class="vt-glbl">' + esc(v.labels[idx]) + '</span>' : '') + '<b>' + (idx + 1) + '</b> / ' + n;
@@ -4058,39 +4141,56 @@
   function heroGalleryGo(v, dir) {
     if (!v || !v.urls || v.urls.length < 2) return;
     var n = v.urls.length;
+    var to = v.slides[(v.idx + dir + n) % n];
+    if (n === 2 && !to.style.transform) {   /* 들어올 쪽에 먼저 세워 둔다 */
+      to.style.transition = 'none'; to.style.transform = 'translateX(' + (dir * 100) + '%)';
+      void to.offsetWidth;
+      to.style.transition = ''; to.style.transform = '';
+    }
     v.idx = (v.idx + dir + n) % n;
+    v.dir = dir;
     heroGalleryPaint(v);
   }
   function bindHeroGallery(v) {
     var el = v.el;
+    /* v56 · 지금 사진과 양옆 사진이 한 줄로 이어져 손가락을 따라온다. 넘어가는 도중에 다시 잡으면 그 자리에서 이어진다. */
+    function neighbours() {
+      var n = v.urls.length, cur = v.slides[v.idx], nx = v.slides[(v.idx + 1) % n], pv = v.slides[(v.idx - 1 + n) % n];
+      return { cur: cur, next: nx, prev: pv };
+    }
+    function place(out) {
+      var s = neighbours(), W = s.cur.offsetWidth || el.clientWidth || 320;
+      out = Math.max(-W, Math.min(W, out));
+      var set = function (sl, x) { sl.style.transition = 'none'; sl.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; sl.style.opacity = '1'; };
+      if (s.next === s.prev) set(s.next, out > 0 ? out - W : out + W);
+      else { set(s.next, out + W); set(s.prev, out - W); }
+      set(s.cur, out);
+    }
     el.addEventListener('pointerdown', function (e) {
       if (e.target && e.target.closest && e.target.closest('button')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (v.urls.length < 2) return;
-      v.down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: '' };
+      if (v.down && v.down.axis) return;
+      v.down = { id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, base: 0, dx: 0, vel: velTrail(), axis: '' };
+      v.down.vel.add(e.clientX);
     });
     el.addEventListener('pointermove', function (e) {
       var d = v.down; if (!d || e.pointerId !== d.id) return;
       var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      d.vel.add(e.clientX);
       if (!d.axis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         d.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
         if (d.axis === 'x') {
           try { el.setPointerCapture(e.pointerId); } catch (err) {}
           el.classList.add('is-dragging');
-          var cur0 = v.slides[v.idx];
-          cur0.style.transition = 'none';
+          d.base = curTranslateX(v.slides[v.idx]);
+          d.from = e.clientX;
         }
       }
       if (d.axis !== 'x') return;
-      var now = performance.now(), dt = now - d.lt;
-      if (dt > 0) { d.vx = d.vx * 0.6 + ((e.clientX - d.lx) / dt) * 0.4; d.lx = e.clientX; d.lt = now; }
       d.dx = dx;
-      var W = el.clientWidth || 320;
-      var out = Math.max(-W * 0.42, Math.min(W * 0.42, dx));
-      var cur = v.slides[v.idx];
-      cur.style.transform = 'translateX(' + out.toFixed(1) + 'px)';
-      cur.style.opacity = String(Math.max(0.15, 1 - Math.abs(out) / (W * 0.62)));
+      place(d.base + e.clientX - d.from);
       e.preventDefault();
     });
     function galEnd(e) {
@@ -4098,13 +4198,13 @@
       v.down = null;
       try { if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch (err) {}
       el.classList.remove('is-dragging');
-      var cur = v.slides[v.idx];
-      cur.style.transition = ''; cur.style.opacity = ''; cur.style.transform = '';
       if (d.axis !== 'x') return;
       heroGalSuppressClickUntil = performance.now() + 380;
-      var goNext = (d.dx < -44 || d.vx < -0.42);
-      var goPrev = (d.dx > 44 || d.vx > 0.42);
-      if (goNext || goPrev) heroGalleryGo(v, goNext ? 1 : -1);
+      var dir = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(), 44, 0.42);
+      if (dir) heroGalleryGo(v, -dir);
+      else if (v.urls.length === 2) { v.dir = d.dx > 0 ? 1 : -1; heroGalleryPaint(v); }
+      void el.offsetWidth;
+      v.slides.forEach(function (sl) { sl.style.transition = ''; sl.style.opacity = ''; sl.style.transform = ''; });
     }
     el.addEventListener('pointerup', galEnd);
     el.addEventListener('pointercancel', galEnd);
@@ -4151,6 +4251,7 @@
     clearTimeout(zoomCloseTimer);
     if (zoomState && zoomState.anim) { try { zoomState.anim.cancel(); } catch (e) {} }
     var art = el.querySelector('.sol-spot-art');
+    stopArtFade(art);
     art.innerHTML = stage.innerHTML;
     var tagEl = hero.querySelector('.tag');
     var brandEl = document.querySelector('#solBody .sol-brandline');
@@ -4186,17 +4287,11 @@
     if (!zoomEl || zoomEl.hidden) return;
     var el = zoomEl;
     var z = zoomState; zoomState = null;
+    var art = el.querySelector('.sol-spot-art');
+    if (!instant && !prefersReduce()) fadeArtOut(art, z && z.anim);
+    else if (z && z.anim) { try { z.anim.cancel(); } catch (e) {} }
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
-    if (z && z.anim) { try { z.anim.cancel(); } catch (e) {} }
-    var art = el.querySelector('.sol-spot-art');
-    if (art && !instant && !prefersReduce()) {
-      var a = art.animate([
-        { opacity: 1, transform: 'none' },
-        { opacity: 0, transform: 'scale(.94)' }
-      ], { duration: 220, easing: EASE_OUT_JS, fill: 'both' });
-      a.onfinish = function () { try { a.cancel(); } catch (e) {} };
-    }
     clearTimeout(zoomCloseTimer);
     zoomCloseTimer = setTimeout(function () {
       if (zoomEl && !zoomEl.classList.contains('is-open')) {
@@ -4215,9 +4310,10 @@
     if (!list.length) return;
     var i = Number(idx) || 0;
     if (i < 0 || i >= list.length) i = 0;
+    lbFlush();
     lb = { urls: list, idx: i };
     if (!lbEl) return;
-    lbDrag = null; lbBusy = false;
+    lbDrag = null;
     lbEl.hidden = false;
     paintLightbox();
     layersChanged();
@@ -4237,10 +4333,12 @@
     var prev = $('[data-lb="prev"]', lbEl), next = $('[data-lb="next"]', lbEl);
     if (prev) prev.hidden = lb.idx <= 0;
     if (next) next.hidden = lb.idx >= lb.urls.length - 1;
+    /* 빠르게 넘겨도 비지 않게 양옆 사진을 미리 받는다 */
+    [lb.idx - 1, lb.idx + 1].forEach(function (k) { if (lb.urls[k]) new Image().src = lb.urls[k]; });
   }
   function closeLightbox() {
     if (!lbEl) return;
-    lbDrag = null; lbBusy = false;
+    lbDrag = null; lbFlush();
     lbEl.hidden = true;
     var img = $('#solLbImg');
     if (img) { img.style.transform = ''; img.removeAttribute('src'); }
@@ -4249,7 +4347,10 @@
 
   /* v20 · 라이트박스 좌우 스와이프 — 1:1 추적, 50px 또는 빠른 플릭으로 이전/다음,
      양 끝에서는 탄성 저항(러버밴딩). */
-  var lbDrag = null, lbBusy = false, lbSuppressClickUntil = 0;
+  var lbDrag = null, lbSuppressClickUntil = 0;
+  /* v56 · 넘어가는 움직임이 남아 있으면 바로 끝낸다 — 다음 손짓·단추가 기다리지 않게 */
+  var lbFinish = null;
+  function lbFlush() { var f = lbFinish; lbFinish = null; if (f) f(); }
   function lbRubber(o, dim, c) {
     c = c == null ? 0.55 : c;
     return (o * dim * c) / (dim + c * Math.abs(o));
@@ -4257,15 +4358,18 @@
   function initLightboxSwipe() {
     if (!lbEl) return;
     lbEl.addEventListener('pointerdown', function (e) {
-      if (lbBusy) return;
+      if (lbDrag && lbDrag.axis) return;
       if (e.target && e.target.closest && e.target.closest('button')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (!lb || !lb.urls || lb.urls.length < 2) return;
-      lbDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: '' };
+      lbFlush();
+      lbDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, vel: velTrail(), axis: '' };
+      lbDrag.vel.add(e.clientX);
     });
     lbEl.addEventListener('pointermove', function (e) {
       if (!lbDrag || e.pointerId !== lbDrag.id) return;
       var dx = e.clientX - lbDrag.x, dy = e.clientY - lbDrag.y;
+      lbDrag.vel.add(e.clientX);
       if (!lbDrag.axis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         lbDrag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
@@ -4273,11 +4377,6 @@
         if (lbDrag.axis === 'x') { try { lbEl.setPointerCapture(e.pointerId); } catch (err) {} }
       }
       if (lbDrag.axis !== 'x') return;
-      var now = performance.now(), dt = now - lbDrag.lt;
-      if (dt > 0) {
-        lbDrag.vx = lbDrag.vx * 0.6 + ((e.clientX - lbDrag.lx) / dt) * 0.4;
-        lbDrag.lx = e.clientX; lbDrag.lt = now;
-      }
       lbDrag.dx = dx;
       var img = $('#solLbImg');
       if (!img) return;
@@ -4299,8 +4398,9 @@
       lbSuppressClickUntil = performance.now() + 400;   /* 스와이프 뒤 따라오는 click이 배경 닫기로 처리되지 않게 */
       var W = lbEl.clientWidth || window.innerWidth;
       var atStart = lb.idx <= 0, atEnd = lb.idx >= lb.urls.length - 1;
-      var goNext = (d.dx < -50 || d.vx < -0.45) && !atEnd;
-      var goPrev = (d.dx > 50 || d.vx > 0.45) && !atStart;
+      var way = e.type === 'pointercancel' ? 0 : swipeDir(d.dx, d.vel.get(), 50, 0.45);
+      var goNext = way < 0 && !atEnd;
+      var goPrev = way > 0 && !atStart;
       var dist = d.dx;
       if ((d.dx > 0 && atStart) || (d.dx < 0 && atEnd)) dist = lbRubber(d.dx, W, 0.55);
       if (prefersReduce()) {
@@ -4308,34 +4408,30 @@
         return;
       }
       if (goNext || goPrev) {
-        lbBusy = true;
-        var dir = goNext ? -1 : 1;
+        var dir = goNext ? -1 : 1, b = null, swapped = false;
+        var stop = function (an) { if (an) { try { an.cancel(); } catch (err) {} } };
         var a = img.animate([
           { transform: 'translateX(' + dist.toFixed(1) + 'px)', opacity: 1 },
           { transform: 'translateX(' + (dir * W * 0.32) + 'px)', opacity: 0.25 }
         ], { duration: 150, easing: EASE_OUT_JS, fill: 'both' });
-        var settle = function () {
-          try { a.cancel(); } catch (err) {}
-          if (goNext) lb.idx++; else lb.idx--;
-          paintLightbox();
-          var im2 = $('#solLbImg');
-          if (im2) {
-            var b = im2.animate([
-              { transform: 'translateX(' + (-dir * W * 0.32) + 'px)', opacity: 0.25 },
-              { transform: 'translateX(0)', opacity: 1 }
-            ], { duration: 200, easing: EASE_OUT_JS, fill: 'both' });
-            b.finished.catch(function () {}).then(function () { try { b.cancel(); } catch (err) {} lbBusy = false; });
-          } else lbBusy = false;
-          setTimeout(function () { lbBusy = false; }, 340);
-        };
-        a.finished.then(settle, settle);
-        setTimeout(function () { lbBusy = false; }, 650);
+        var swap = function () { if (!swapped) { swapped = true; lb.idx -= dir; paintLightbox(); } };
+        var finish = lbFinish = function () { swap(); stop(a); stop(b); };
+        a.finished.then(function () {
+          if (lbFinish !== finish) return;   /* 이미 다음 손짓이 끝내 버림 */
+          swap(); stop(a);
+          b = img.animate([
+            { transform: 'translateX(' + (-dir * W * 0.32) + 'px)', opacity: 0.25 },
+            { transform: 'translateX(0)', opacity: 1 }
+          ], { duration: 200, easing: EASE_OUT_JS, fill: 'both' });
+          b.finished.then(function () { if (lbFinish === finish) lbFlush(); }, function () {});
+        }, function () {});
       } else {
         var back = img.animate([
           { transform: 'translateX(' + dist.toFixed(1) + 'px)' },
           { transform: 'translateX(0)' }
         ], { duration: 340, easing: EASE_EXPO_JS, fill: 'both' });
-        back.finished.catch(function () {}).then(function () { try { back.cancel(); } catch (err) {} });
+        var undo = lbFinish = function () { try { back.cancel(); } catch (err) {} };
+        back.finished.then(function () { if (lbFinish === undo) lbFlush(); }, function () {});
       }
     }
     lbEl.addEventListener('pointerup', end);
@@ -4344,8 +4440,8 @@
 
   /* ────────────────────────── v20 · SHEET DRAG-DISMISS ──────────────────────────
      모바일 바텀시트 상단(손잡이·헤더)을 아래로 끌면 손가락에 1:1로 따라오고
-     배경 .sol-veil 투명도도 드래그 비율만큼 옅어집니다. 110px 이상 또는
-     빠른 아래 플릭(vy > 0.55px/ms)이면 닫히고, 그 미만이면 --ease-expo로 제자리 복귀.
+     배경 .sol-veil 투명도도 드래그 비율만큼 옅어집니다. 110px 이상 끌어내리거나
+     빠른 아래 플릭(0.55px/ms 넘게)이면 닫히고, 그 미만이면 --ease-expo로 제자리 복귀.
      드래그 도중 다시 잡으면 지금의 translateY에서 시작합니다(인터럽션). */
   var SHEET_DRAG_CLOSE = 110;      // px
   var SHEET_DRAG_VEL = 0.55;       // px/ms
@@ -4363,10 +4459,14 @@
     if (m3) { var p3 = m3[1].split(','); return parseFloat(p3[13]) || 0; }
     return 0;
   }
+  function curTranslateX(el) {
+    try { return new DOMMatrixReadOnly(getComputedStyle(el).transform).m41 || 0; } catch (e) { return 0; }
+  }
   function initSheetDrag() {
     if (!sheetEl || !modal) return;
     var head = $('.sol-head', sheetEl);
     var veil = $('.sol-veil', modal);
+    var tidyTimer = 0;
 
     sheetEl.addEventListener('pointerdown', function (e) {
       if (sheetDrag) return;
@@ -4380,32 +4480,30 @@
       var onGrip = (t === sheetEl) && (e.clientY - sheetEl.getBoundingClientRect().top <= 28);
       if (!inHead && !onGrip) return;
       var baseY = Math.max(0, curTranslateY(sheetEl));
+      var veilNow = veil ? getComputedStyle(veil).opacity : '1';
       var h = sheetEl.getBoundingClientRect().height || 1;
-      sheetDrag = {
-        id: e.pointerId, startY: e.clientY, baseY: baseY, y: baseY, h: h,
-        vy: 0, lastY: e.clientY, lastT: performance.now(), moved: false, node: sheetEl
-      };
+      clearTimeout(tidyTimer);
+      sheetDrag = { id: e.pointerId, startY: e.clientY, baseY: baseY, y: baseY, dy: 0, h: h, vel: velTrail() };
+      sheetDrag.vel.add(e.clientY);
       try { sheetEl.setPointerCapture(e.pointerId); } catch (err) {}
       modal.classList.add('is-dragging');
       sheetEl.classList.add('is-dragging');
       sheetEl.style.transition = 'none';
       if (veil) veil.style.transition = 'none';
+      /* v56 · 올라오는 중에 잡아도 지금 보이는 자리에 그대로 선다 */
+      sheetEl.style.transform = 'translateY(' + baseY.toFixed(1) + 'px)';
+      if (veil) veil.style.opacity = veilNow;
       e.preventDefault();
     });
 
     function onMove(e) {
       if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
       var dy = e.clientY - sheetDrag.startY;
-      var now = performance.now(), dt = now - sheetDrag.lastT;
-      if (dt > 0) {
-        var inst = (e.clientY - sheetDrag.lastY) / dt;
-        sheetDrag.vy = sheetDrag.vy * 0.65 + inst * 0.35;
-        sheetDrag.lastY = e.clientY; sheetDrag.lastT = now;
-      }
+      sheetDrag.vel.add(e.clientY);
+      sheetDrag.dy = dy;
       var y = sheetDrag.baseY + dy;
       if (y < 0) y = y * 0.22;                       /* 위로는 살짝 탄성 저항 */
       sheetDrag.y = y;
-      if (Math.abs(dy) > 3) sheetDrag.moved = true;
       sheetEl.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
       if (veil) {
         var ratio = clamp(y / sheetDrag.h, 0, 1);
@@ -4419,15 +4517,16 @@
       try { if (sheetEl.hasPointerCapture && sheetEl.hasPointerCapture(e.pointerId)) sheetEl.releasePointerCapture(e.pointerId); } catch (err) {}
       modal.classList.remove('is-dragging');
       sheetEl.classList.remove('is-dragging');
-      var vel = Math.max(0, d.vy);
-      var cancel = e.type === 'pointercancel';
-      var shouldClose = !cancel && (d.y >= SHEET_DRAG_CLOSE || vel > SHEET_DRAG_VEL);
+      /* 빠르게 놓으면 그 방향을 따르고(위로 튕기면 열어 둠), 아니면 손가락이 끌어내린 거리로 정한다 */
+      var vel = d.vel.get();
+      var cancel = e.type === 'pointercancel', reduce = prefersReduce();
+      var shouldClose = !cancel && (vel > SHEET_DRAG_VEL || (vel > -SHEET_DRAG_VEL / 2 && d.dy >= SHEET_DRAG_CLOSE));
       var snapBackMs = prefersReduce() ? 160 : 420;
       var snapEase = prefersReduce() ? 'ease' : 'var(--ease-expo)';
       if (shouldClose) {
         /* 지금 위치에서 그대로 관성대로 닫힘 — .sol-sheet 닫힘 곡선 300ms ease-out */
-        sheetEl.style.transition = 'transform 300ms var(--ease-out)';
-        sheetEl.style.transform = 'translateY(103%)';
+        sheetEl.style.transition = reduce ? '' : 'transform 300ms var(--ease-out)';
+        if (!reduce) sheetEl.style.transform = 'translateY(103%)';   /* 움직임 줄이기에서는 그 자리에서 흐려지기만 */
         if (veil) { veil.style.transition = 'opacity 300ms var(--ease-out)'; veil.style.opacity = '0'; }
         closeSheet();
       } else {
@@ -4435,7 +4534,7 @@
         sheetEl.style.transform = 'translateY(0px)';
         if (veil) { veil.style.transition = 'opacity ' + snapBackMs + 'ms ' + snapEase; veil.style.opacity = '1'; }
       }
-      setTimeout(function () {
+      tidyTimer = setTimeout(function () {
         if (sheetDrag) return;
         if (shouldClose) {
           if (!sheet.kind) resetSheetDragInline();
@@ -4482,6 +4581,8 @@
     var veil = $('.sol-veil', modal);
     if (veil) veil.addEventListener('click', closeSheet);
 
+    /* 새로 누르기 시작했으면 앞선 탭의 뒤늦은 click 은 이미 지나갔다 — 이번 탭을 삼키지 않게 */
+    document.addEventListener('pointerdown', function () { ghostGuardUntil = 0; }, true);
     document.addEventListener('click', function (e) {
       if (e.detail === 0) return; // keyboard / assistive activation
       if (ghostGuardUntil && performance.now() < ghostGuardUntil) {
@@ -4548,9 +4649,10 @@
 
     if (lbEl) {
       lbEl.addEventListener('click', function (e) {
-        if (performance.now() < lbSuppressClickUntil) return;
         var btn = e.target.closest ? e.target.closest('[data-lb]') : null;
+        if (!btn && performance.now() < lbSuppressClickUntil) return;
         if (btn) {
+          lbFlush();
           var k = btn.getAttribute('data-lb');
           if (k === 'close') { closeLightbox(); return; }
           if (k === 'prev' && lb.idx > 0) { lb.idx--; paintLightbox(); return; }
@@ -4588,6 +4690,7 @@
       open: function (kind) { openSheet(kind || 'perfume', { view: 'list' }); },
       bcAssign: bcAssign,
       bcSwapSlots: bcSwapSlots,
+      shelfBookAt: shelfBookAt,
       openLightbox: openLightbox,
       openCount: openLayerCount,
       closeTop: closeTopLayer

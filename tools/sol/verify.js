@@ -3,7 +3,7 @@
  * 솔의 방(la-chambre-de-sol) 확인 — 실제 브라우저로 폰(390·360)과 PC(1280)에 띄워 직접 누르며 잰다 (2026-12-27).
  * .claude/skills/verify-sol 이 쓴다. 변호사시험 앱은 tools/verify·tools/uiprobe 가 따로 본다.
  *
- *   node tools/sol/verify.js [--site DIR] [--out DIR] [--width 390,360,1280] [--only files,shelf,detail,back,memo,add,health]
+ *   node tools/sol/verify.js [--site DIR] [--out DIR] [--width 390,360,1280] [--only files,shelf,detail,back,memo,add,health,gesture]
  *
  *  files   북커버 사진 파일이 규격(spec.json)대로인가: 캔버스·본체 크기·자리, 배경이 투명한가(네모 잔해), 책 안쪽이 뚫리지 않았나(누끼가 안감·끈까지 지운 것)
  *  shelf   선반의 책이 모두 같은 크기인가, 밑단이 선반에 닿는가, 화면 밖으로 잘리지 않는가
@@ -11,6 +11,7 @@
  *  back    뒤로가기 한 번에 겹창 하나, 그다음 앞 방. 전환 중에 누른 방이 버려지지 않는가
  *  memo    적던 메모·고치던 칸이 다른 단추를 눌러도 남는가
  *  add     사진을 넣어 새 북커버를 만들고(보정 모듈 포함) 새로 고친 뒤에도 남는가
+ *  gesture 손가락 움직임(gesture.js): 밀기·벌리기·길게 누르기·튕기기·중간에 잡기·움직임 줄이기
  *  health  화면 오류, 없는 파일(404), 가로 넘침, 깨진 태그
  * 결과는 --out 에 report.md·report.json 과 그림으로 남긴다. 어긋난 것이 하나라도 있으면 1로 끝난다.
  * 서비스워커는 끄고 띄운다. 저장은 띄운 브라우저 안에만 남아 SOL 의 기록을 건드리지 않는다.
@@ -21,7 +22,7 @@ const serve = require('./serve.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const SITE = path.resolve(arg('site', path.resolve(__dirname, '..', '..'))), OUT = path.resolve(arg('out', 'sol-verify'));
 const WIDTHS = arg('width', '390,360,1280').split(',').map(Number), HEIGHT = { 390: 844, 360: 740, 1280: 800 };
-const ONLY = (arg('only', 'files,shelf,detail,back,memo,add,health')).split(',');
+const ONLY = (arg('only', 'files,shelf,detail,back,memo,add,health,gesture')).split(',');
 const SPEC = JSON.parse(fs.readFileSync(path.join(__dirname, 'spec.json'), 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 const bad = [], good = [], note = [];
@@ -234,6 +235,8 @@ const press = async (p, sel, phone) => { const l = p.locator(sel).filter({ visib
       await p.close();
       const u = [...new Set(log)]; check(!u.length, W, '화면 오류·없는 파일 없음' + (u.length ? ' — ' + u.join(' / ') : ''));
     });
+    /* ── 손가락 움직임 ── */
+    await part('gesture', () => require('./gesture.js')({ ctx, browser, open, check, W, w, phone, OUT, URL0, press, settle, room, layers }));
     await ctx.close();
   }
   /* 폭마다 한 장으로 줄인 모음(jpg) — 그림을 따로 못 내려받는 곳에서 로그로 옮겨 보려고 */

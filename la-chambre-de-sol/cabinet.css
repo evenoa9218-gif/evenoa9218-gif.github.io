@@ -71,7 +71,7 @@
 
 /* ─────────── 북커버 책 선반 La Bibliothèque de Couvertures ─────────── */
 .bc-display{ position:absolute; inset:0; pointer-events:none; z-index:1; }
-/* v46 · 북커버 칸과 책(가름끈 포함)이 탭·드래그를 받도록 touch-action 차단 */
+/* v46 · 북커버 칸과 책(가름끈 포함)이 손가락을 직접 받도록 touch-action 차단 */
 .hotspot.bc-slot{ border-radius:6px; touch-action:none; }
 .bc-book{
   position:absolute; display:flex; align-items:flex-end; justify-content:center;
@@ -1750,8 +1750,10 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 
 /* ─────────── prefers-reduced-motion 전수 지원 ─────────── */
 @media (prefers-reduced-motion: reduce){
-  .sol-sheet, .sol-modal.is-open .sol-sheet,
   .sol-veil, .sol-modal.is-open .sol-veil{ transition-duration:160ms !important; }
+  /* v56 · 시트는 밀려 올라오지 않고 제자리에서 떠오르고 옅어지기만 */
+  .sol-sheet{ transform:none; opacity:0; transition:opacity 160ms ease !important; }
+  .sol-modal.is-open .sol-sheet{ transform:none; opacity:1; }
   .sol-body.is-enter > *, .sol-grid.is-stagger > .sol-card{
     animation-name:solFade !important; animation-duration:160ms !important; animation-delay:0ms !important;
   }
@@ -2123,13 +2125,14 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 .vt-gslide{
   position:absolute; inset:0; z-index:1;
   display:flex; align-items:center; justify-content:center; padding:0;
-  opacity:0; transform:translateX(26%);
+  opacity:0; transform:translateX(100%);
   transition:transform 320ms var(--ease-out), opacity 220ms var(--ease-out);
   pointer-events:none; will-change:transform, opacity;
 }
 .vt-gslide.is-active{ opacity:1; transform:translateX(0); }
-.vt-gslide.is-next{ opacity:0; transform:translateX(26%); }
-.vt-gslide.is-prev{ opacity:0; transform:translateX(-26%); }
+/* v56 · 옆 사진은 한 칸 옆에 이어 서 있다 — 밀면 함께 들어온다(cabinet.js place) */
+.vt-gslide.is-next{ opacity:0; transform:translateX(100%); }
+.vt-gslide.is-prev{ opacity:0; transform:translateX(-100%); }
 .vt-gslide.is-far{ opacity:0; transform:translateX(26%); transition:none; }
 /* v47 · 크림 네모 배경(#F3EFE6)·흰 카드 테두리·그림자 제거 — 투명 누끼가 뜨왈 위에 그대로 떠 보이게 */
 /* v48 · 720×960 캔버스의 여백을 줄인 새 누끼에 맞춰 제품을 확대(115%)하고 translateY(-20px)로 아치 안에 정렬 */

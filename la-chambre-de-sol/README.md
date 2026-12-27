@@ -372,3 +372,12 @@
 - **선반 누끼 12장**은 v48 그대로(본체 332×468 · alpha≥210 규격 통일) — 변경 없음.
 - **`room-data.js`**: `at08` 아이스블루 실크 레이스 북커버 `photos`·`photoLabels`에서 4번 `뒷날개 펼친 모습`(`iceblue-bookcover-unfolded.webp`) 제거 → **정면·뒷면·펼친 모습 3장**(`1 / 3`), `memo` 4장→3장. 파일 자체는 남겨 둠(미참조).
 - `sw.js` 캐시 `v48` → `v49`. 검증: `work/test_v49_live.py` · `downloads/sol-v49/` (하늘색 뜨왈 합성 컷은 `downloads/sol-v49/cuts/`).
+
+## 손가락 움직임 12가지 (v56)
+
+SOL 요청(2026-12-27): "솔의 방 모션 점검해 줘" → "12개 다 고쳐 줘". 기준은 WWDC 「Designing Fluid Interfaces」. 확인은 `node tools/sol/verify.js --only gesture`.
+
+- **책 선반** (`cabinet.js` `bcShelfPointer*`·`bcSettle`·`shelfBookAt`): v46 의 「10px 넘게 움직이면 자리 바꾸기」를 없애고 길게 눌러 들었을 때만 옮긴다. 저장 키와 모양(`sol_bookcover_slots_v1`)은 그대로.
+- **놓는 순간의 속도** (`velTrail`·`swipeDir`): 상세 사진·전체 화면 사진·시트·알림이 같이 쓴다.
+- **방 화면** (`index.html` `Camera.setDrag`·`grab`·`glide`·`catchGlide`): 관성 260ms, 끝 저항 0.35.
+- **움직임 줄이기**: 시트는 제자리에서 흐려지기만, 확대는 도착한 모습이 떠오르기만.
