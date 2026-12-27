@@ -78,6 +78,18 @@
     } catch (e) { return false; }
   }
 
+  // 로그인 표(/auth.js 의 law_auth) — 답장을 물을 때 붙인다. 서버는 표가 맞으면 그 계정으로 보낸 의견의 답장을
+  // 어느 기기에서든 준다(2026-12-24). 전에는 의견을 보낸 브라우저(표식 cid)에서만 받아서, PC·폰·폰 홈 화면 앱(사파리와 저장소가 따로)을
+  // 바꾸면 답장이 안 떴다. 표는 이 서버(case-grader)에만 보낸다.
+  function authHeaders(h) {
+    h = h || {};
+    try {
+      var s = JSON.parse(localStorage.getItem('law_auth') || 'null');
+      if (s && /^[0-9a-f]{64}$/.test(s.token || '')) h.Authorization = 'Bearer ' + s.token;
+    } catch (e) {}
+    return h;
+  }
+
   // 의견을 보낸 브라우저의 표식 — 관리자 답장을 이 브라우저에 띄울 때 쓴다.
   // 통합사이트 앱 다섯 곳이 한 출처라 어느 앱에서 보내도, 어느 앱에 들어와도 같은 표식이다.
   // 이름·기기 정보가 아니라 무작위 글자다. 의견을 처음 보낼 때 만든다.
@@ -141,7 +153,7 @@
       } catch (e) {}
     }
     replyBusy = true;
-    fetch(ENDPOINT + '/inbox?cid=' + encodeURIComponent(cid) + '&uid=' + encodeURIComponent(uid), { cache: 'no-store' })
+    fetch(ENDPOINT + '/inbox?cid=' + encodeURIComponent(cid) + '&uid=' + encodeURIComponent(uid), { cache: 'no-store', headers: authHeaders() })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
         try { localStorage.setItem(REPLY_CHECK_KEY, who + '@' + Date.now()); } catch (e) {}   // 성공했을 때만 적는다
@@ -209,11 +221,12 @@
   }
   function tellBell(sub) {
     var who = cidOf(true) + '|' + userId();
-    return fetch(ENDPOINT + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    return fetch(ENDPOINT + '/push', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ role: 'reply', sub: sub.toJSON(), cid: cidOf(true), uid: userId() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) throw new Error(j.error || ('알림을 켜지 못했습니다 (' + r.status + ')'));
-        try { localStorage.setItem(BELL_KEY, who); } catch (e) {}
+        // |2: 서버가 계정까지 적어 둔 판(다른 기기에서 보낸 의견의 답장도 알림). 서버가 아직 옛 판이면 안 붙여, 새 판이 되면 다시 알린다
+        try { localStorage.setItem(BELL_KEY, who + (j.acct ? '|2' : '')); } catch (e) {}
         return j;
       }); });
   }
@@ -234,7 +247,7 @@
   // 이미 켠 기기는 로그인 ID 가 바뀌었을 때만 조용히 다시 알린다(권한을 새로 묻지 않는다).
   function refreshBell() {
     try {
-      if (!bellOn() || localStorage.getItem(BELL_KEY) === cidOf(false) + '|' + userId()) return;
+      if (!bellOn() || localStorage.getItem(BELL_KEY) === cidOf(false) + '|' + userId() + '|2') return;
       hubReg().then(function (reg) { return reg.pushManager.getSubscription(); })
         .then(function (s) { if (s) return tellBell(s); }).catch(function () {});
     } catch (e) {}
@@ -308,7 +321,7 @@
     function empty(text) { box.textContent = ''; box.appendChild(mk('empty', text)); }
     document.body.appendChild(h);
     if (!cid && !uid) { empty('아직 보낸 의견이 없습니다. 의견을 보내면 관리자 답장이 여기에 모입니다.'); return; }
-    fetch(ENDPOINT + '/inbox?all=1&cid=' + encodeURIComponent(cid) + '&uid=' + encodeURIComponent(uid), { cache: 'no-store' })
+    fetch(ENDPOINT + '/inbox?all=1&cid=' + encodeURIComponent(cid) + '&uid=' + encodeURIComponent(uid), { cache: 'no-store', headers: authHeaders() })
       .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
       .then(function (j) {
         var list = j.replies || [];
@@ -325,7 +338,7 @@
           card.appendChild(mk('lab', '답장' + (it.reply_ts ? ' · ' + String(it.reply_ts).slice(0, 10) : '')));
           card.appendChild(mk('rep', it.reply || ''));
           box.appendChild(card);
-          if (isNew) fetch(ENDPOINT + '/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' },   // 봤으니 확인 처리
+          if (isNew) fetch(ENDPOINT + '/inbox', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),   // 봤으니 확인 처리
             body: JSON.stringify({ id: it.id, cid: cid, uid: uid }) }).catch(function () {});
         });
         var card0 = document.getElementById('law-feedback-reply'); if (card0) card0.remove();
@@ -386,7 +399,7 @@
     });
     q('.ok').addEventListener('click', function () {
       var it = list[i];
-      fetch(ENDPOINT + '/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      fetch(ENDPOINT + '/inbox', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ id: it.id, cid: cid, uid: uid }) }).catch(function () {});
       i++;
       if (i < list.length) draw(); else h.remove();
