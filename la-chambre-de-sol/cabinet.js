@@ -1229,8 +1229,8 @@
         var s = pl.h / m.bh;
         imgStyle = ' style="left:' + (-m.bx0 * s).toFixed(2) + 'px;top:' + (-m.by0 * s).toFixed(2) + 'px;width:' + (m.nw * s).toFixed(2) + 'px;height:' + (m.nh * s).toFixed(2) + 'px"';
       }
-      html += '<span class="at-item' + (m ? '' : ' is-auto') + '" data-id="' + esc(it.id) + '" data-cat="' + esc(pl.cat) + '" style="left:' + pl.x.toFixed(2) + 'px;top:' + pl.y.toFixed(2) + 'px;width:' + pl.w.toFixed(2) + 'px;height:' + pl.h.toFixed(2) + 'px">' +
-        '<span class="at-item-shadow"></span>' +
+      html += '<span class="at-prod' + (m ? '' : ' is-auto') + '" data-id="' + esc(it.id) + '" data-cat="' + esc(pl.cat) + '" style="left:' + pl.x.toFixed(2) + 'px;top:' + pl.y.toFixed(2) + 'px;width:' + pl.w.toFixed(2) + 'px;height:' + pl.h.toFixed(2) + 'px">' +
+        '<span class="at-prod-shadow"></span>' +
         '<img src="' + esc(it.photo) + '" alt="" draggable="false"' + imgStyle + '>' +
         '</span>';
     });
