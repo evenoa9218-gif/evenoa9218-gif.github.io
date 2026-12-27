@@ -1,3 +1,4 @@
+/* v54 · 하트 퀼팅 도트 북커버(at11) 상세 4/6 '초코 브라운 뒷날개 펼침'만 교체 — 스튜디오 unfolded-brown-v3(오른쪽 위·아래 모서리를 접혔을 때처럼 둥글게 다듬은 보정본)로 720×960 투명 RGBA WebP q88 재생성(본체 670×352·가운데 360,480·좌우 여백 25px, 가름끈 46px, alpha bbox 672×403, 네 모서리 alpha 0) — #808080 배경 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, v53의 선반 누끼·정면·나머지 4컷 유지, SW v54 */
 /* v53 · 하트 퀼팅 도트 북커버(at11) 3컷 교체 — 선반 누끼 dot-bookcover-cutout(400×640, 본체 332×468 @34,12)과 상세 정면 dot-bookcover-front(720×960, 본체 높이 620·가운데 360,480)을 스튜디오 front-v4로, 상세 초코 브라운 뒷날개 펼침 dot-bookcover-unfolded-brown(720×960, 본체 가로 670·가운데 360,480)을 스튜디오 unfolded-brown-v2로 교체 — #808080 배경 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, 가름끈은 본체 아래로 일자(누끼 52px·정면 69px·펼침 46px), 네 모서리 alpha 0, back·open-brown·open-ivory·unfolded-ivory·room-data.js 유지, SW v53 */
 /* v52 · 아이보리 스웨이드 노트북 케이스(at18) 상세 2·3번 슬라이드 교체 — flap(플랩 연 안감)을 스튜디오 flap-v3(오른쪽 단추 아래 스웨이드 선 제거), pocket(뒷면 슬립 포켓)을 스튜디오 pocket-v4(파이핑·주머니 선 일직선)로 각각 720×960 투명 RGBA WebP q86 재생성(내용 700×460 박스·가운데 360,480, alpha bbox flap 457×460·pocket 669×460 유지, 네 모서리 alpha 0) — #808080 플러드필 + 경계 블렌드 소프트 알파·디컨태미네이션, front·cutout·room-data.js 유지, SW v52 */
 /* v51 · 아이보리 스웨이드 노트북 케이스(at18) 추가 — 아이보리 스웨이드 노트북 케이스(at18, 노트북파우치, minimal) 등록: 대표 누끼 cutout 800×524 RGBA WebP(내용 765×504, 여백 10px) + 스튜디오 제품컷 3장 720×960 투명 RGBA WebP(정면·플랩 연 안감·뒷면 슬립 포켓, 내용 최대 700×460 안 비율 유지·가운데 (360,480), flap은 v2·pocket은 180° 회전 v3) — #808080 배경 플러드필 제거 + 경계 블렌드 소프트 알파·디컨태미네이션(회색 테두리 0), SW v51 */
@@ -39,7 +40,7 @@
    All paths are relative so the app works at the site root and under /la-chambre-de-sol/. */
 
 const PREFIX = 'la-chambre-de-sol-';
-const CACHE = PREFIX + 'v53';
+const CACHE = PREFIX + 'v54';
 
 /* Core shell only — keep install tiny so the first paint is instant. Everything else is
    cached lazily on its first real fetch below. */
