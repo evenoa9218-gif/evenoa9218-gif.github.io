@@ -94,9 +94,11 @@
   transform:translateX(-50%);
   object-fit:fill; object-position:center bottom;
   filter:drop-shadow(0 2px 2px rgba(48,34,16,.28));
-  /* v46 · 선반 밖으로 내려온 가름끈까지 북커버 탭·드래그 대상에 포함 */
-  pointer-events:auto; touch-action:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none;
+  /* v46 · 선반 밖으로 내려온 가름끈까지 북커버 탭·드래그 대상에 포함.
+     v56 · 숨은 방(다른 방에 있을 때)의 책 그림이 화면 위에서 포인터를 가로채지 않도록, 책 선반 방이 열려 있을 때만 pointer-events:auto. */
+  pointer-events:none; touch-action:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none;
 }
+.scene[data-room="bookcovers"].is-active .bc-book img{ pointer-events:auto; }
 /* v46 · 드래그 중 들린 미리보기(고스트)와 드롭 대상 칸 하이라이트 */
 .bc-drag-ghost{
   position:fixed; z-index:96; pointer-events:none; opacity:.94;
