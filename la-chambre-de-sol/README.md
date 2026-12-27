@@ -373,7 +373,7 @@
 - **`room-data.js`**: `at08` 아이스블루 실크 레이스 북커버 `photos`·`photoLabels`에서 4번 `뒷날개 펼친 모습`(`iceblue-bookcover-unfolded.webp`) 제거 → **정면·뒷면·펼친 모습 3장**(`1 / 3`), `memo` 4장→3장. 파일 자체는 남겨 둠(미참조).
 - `sw.js` 캐시 `v48` → `v49`. 검증: `work/test_v49_live.py` · `downloads/sol-v49/` (하늘색 뜨왈 합성 컷은 `downloads/sol-v49/cuts/`).
 
-## 손가락 움직임 12가지 (v56)
+## 손가락 움직임 12가지 (v57)
 
 SOL 요청(2026-12-27): "솔의 방 모션 점검해 줘" → "12개 다 고쳐 줘". 기준은 WWDC 「Designing Fluid Interfaces」. 확인은 `node tools/sol/verify.js --only gesture`.
 

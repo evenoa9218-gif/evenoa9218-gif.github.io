@@ -84,6 +84,25 @@ module.exports = async ({ ctx, browser, open, check, W, w, phone, OUT, URL0, pre
     const q = await shelf(2), g = await finger(q), b = await slotAt(q, 6); await g.tap(b); await wait(q, 600); check(await layers(q) === 1, at, '2 확대한 선반에서도 탭하면 상세가 열림'); await q.close();
   });
 
+  /* ── 공방 캐비닛: 선반 위 제품도 같은 규칙 ── */
+  await one('공방', async () => {
+    const p = await open('#atelier'), f = await finger(p); await wait(p, 900);
+    const items = () => p.evaluate(() => [...document.querySelectorAll('.hotspot.at-item')].map(h => { const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.round(r.width), name: h.getAttribute('aria-label').split(' — ')[0] }; }));
+    const L = await items(), title = () => p.evaluate(() => document.querySelector('#solTitle').textContent); await snap(p, 'atelier');
+    check(L.length > 0, at, `공방 선반에 제품 ${L.length}개 (누르는 폭 ${L.map(i => i.w)}px)`);
+    for (const it of L) { await f.tap(it); await wait(p, 600); const t = await layers(p) ? await title() : '안 열림'; check(t === it.name, at, `공방 선반에서 누르면 그 작품이 열림 (${it.name} → ${t})`); if (await layers(p)) { await p.evaluate(() => window.__solCabinet.closeTop()); await wait(p, 450); } }
+    const e = await p.evaluate(() => { const r = [...document.querySelectorAll('.hotspot.at-zone')].find(h => h.dataset.cat === '기타').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await f.tap(e); await wait(p, 600); check(await layers(p) === 1 && await p.evaluate(() => !!document.querySelector('#solListBox')), at, '공방 빈 칸을 누르면 목록이 열림'); await p.evaluate(() => window.__solCabinet.closeTop()); await wait(p, 450);
+    for (let i = 0; i < 2; i++) await p.evaluate(() => document.querySelector('#zoomIn').click()); await wait(p, 1100);
+    const M = (await items()).filter(i => i.x > 60 && i.x < w - 60 && i.y > 130 && i.y < 560), a = M[M.length - 1], c0 = await cam(p);
+    await f.down(a); await f.by(-70, -60, 8, 12); await wait(p, 150); await f.up(); await wait(p, 400); const c1 = await cam(p);
+    check(await layers(p) === 0 && Math.hypot(c1.x - c0.x, c1.y - c0.y) > 40, at, `공방을 확대해 제품 위에서 밀면 화면만 움직임 (${Math.round(c1.x - c0.x)}, ${Math.round(c1.y - c0.y)}px)`); await snap(p, 'atelier');
+    const N = (await items()).filter(i => i.x > 60 && i.x < w - 60 && i.y > 130 && i.y < 560)[0]; if (N) { await f.tap(N); await wait(p, 600); check(await layers(p) === 1 && await title() === N.name, at, '공방을 확대한 채 눌러도 그 작품이 열림'); await p.evaluate(() => window.__solCabinet.closeTop()); await wait(p, 450); }
+    await p.evaluate(() => document.querySelector('#zoomReset').click()); await wait(p, 1100);
+    const [u, v] = await items(); await f.down(u); await wait(p, 30); await f.down(u, v); for (let i = 1; i <= 10; i++) { await f.to({ x: u.x - 5 * i, y: u.y }, { x: v.x + 5 * i, y: v.y }); await wait(p, 14); } await f.up(); await wait(p, 500);
+    const z = await p.evaluate(() => window.__sol.zoom); check(z > 1.5 && await layers(p) === 0, at, `공방 제품 위에서 두 손가락을 벌리면 확대됨 (${z.toFixed(2)}배)`); await p.close();
+  });
+
   /* ── 3 · 5 · 6 사진 ── */
   const photo = async () => { const p = await shelf(), f = await finger(p); await f.tap(await slotAt(p, 5)); await p.waitForSelector('#solModal.is-open .vt-gal'); await wait(p, 900); const r = await p.evaluate(() => { const b = document.querySelector('.vt-gal').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }); return { p, f, r, idx: () => p.evaluate(() => +document.querySelector('.vt-gal').dataset.idx) }; };
   await one('3·6 상세 사진', async () => {

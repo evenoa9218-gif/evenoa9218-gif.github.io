@@ -125,6 +125,31 @@
   .bc-book img, .bc-book svg{ filter:none; }
 }
 
+/* ─────────── L'Atelier · 빈 캐비넷 선반 위 실제 제품 누끼 (v56) ───────────
+   .at-item = 제품 '본체' 박스(가름끈 같은 하단 돌출부 제외). 그 안의 img는 누끼 캔버스 전체를 본체에 맞춰 확대·정렬한다. */
+.at-display{ position:absolute; inset:0; pointer-events:none; z-index:1; }
+.at-item{ position:absolute; display:block; pointer-events:none; }
+.at-item-shadow{
+  position:absolute; z-index:0; left:50%; bottom:-1.5px; width:84%; height:6px;
+  transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(52,38,20,.50) 0%, rgba(52,38,20,.24) 46%, rgba(52,38,20,0) 78%);
+  filter:blur(.5px);
+}
+.at-item img{
+  position:absolute; z-index:1; display:block; max-width:none;
+  pointer-events:none; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none;
+  filter:drop-shadow(0 1.5px 2px rgba(48,34,16,.32));
+}
+.at-item.is-auto img{ left:0; top:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.hotspot.at-item{ z-index:4; border-radius:6px; }
+.hotspot.at-item .spot-glow{
+  border-radius:8px;
+  background:radial-gradient(70% 70% at 50% 58%, rgba(255,248,224,.30) 0%, rgba(255,244,208,.08) 60%, rgba(255,244,208,0) 84%);
+}
+@media (prefers-reduced-motion: reduce){
+  .at-item img{ filter:none; }
+}
+
 /* ─────────── French relief carved arch frame (perfume cards & detail hero) ─────────── */
 .pf-arch{
   position:relative; display:block;
@@ -1751,7 +1776,7 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 /* ─────────── prefers-reduced-motion 전수 지원 ─────────── */
 @media (prefers-reduced-motion: reduce){
   .sol-veil, .sol-modal.is-open .sol-veil{ transition-duration:160ms !important; }
-  /* v56 · 시트는 밀려 올라오지 않고 제자리에서 떠오르고 옅어지기만 */
+  /* v57 · 시트는 밀려 올라오지 않고 제자리에서 떠오르고 옅어지기만 */
   .sol-sheet{ transform:none; opacity:0; transition:opacity 160ms ease !important; }
   .sol-modal.is-open .sol-sheet{ transform:none; opacity:1; }
   .sol-body.is-enter > *, .sol-grid.is-stagger > .sol-card{
@@ -2120,7 +2145,7 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
 }
 .sol-detail-hero.vitrine.vt-gal:active{ transform:none; }
 .sol-detail-hero.vitrine.vt-gal.is-dragging{ cursor:grabbing; }
-/* v56 · 아치(.vt-mat)와 같은 모양으로 오려, 밀려 나가는 사진이 액자 테두리 위로 올라오지 않게 */
+/* v57 · 아치(.vt-mat)와 같은 모양으로 오려, 밀려 나가는 사진이 액자 테두리 위로 올라오지 않게 */
 .vt-gal .vt-gal-stage{ overflow:hidden; border-radius:52% 52% 9px 9px / 34% 34% 9px 9px; isolation:isolate; }
 .sol-detail-hero.vitrine.vt-gal .shelf-line{ display:none; }
 .vt-gslide{
@@ -2131,7 +2156,7 @@ html[data-layout="portrait"] .plate{ border-radius:0; box-shadow:0 14px 34px rgb
   pointer-events:none; will-change:transform, opacity;
 }
 .vt-gslide.is-active{ opacity:1; transform:translateX(0); }
-/* v56 · 옆 사진은 한 칸 옆에 이어 서 있다 — 밀면 함께 들어온다(cabinet.js place) */
+/* v57 · 옆 사진은 한 칸 옆에 이어 서 있다 — 밀면 함께 들어온다(cabinet.js place) */
 .vt-gslide.is-next{ opacity:0; transform:translateX(100%); }
 .vt-gslide.is-prev{ opacity:0; transform:translateX(-100%); }
 .vt-gslide.is-far{ opacity:0; transform:translateX(26%); transition:none; }

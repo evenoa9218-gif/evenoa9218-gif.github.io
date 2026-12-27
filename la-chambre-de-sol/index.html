@@ -26,7 +26,7 @@
     var P = {
       salon: ['salon.webp?v=2', 'salon-portrait.webp?v=2'], archive: ['archive.webp?v=2', 'archive-portrait.webp?v=2'],
       cabinet: ['perfume.webp?v=2', 'perfume-portrait.webp?v=2'], armoire: ['armoire.webp?v=2', 'armoire-portrait.webp'],
-      atelier: ['atelier.webp?v=2', 'atelier-portrait.webp?v=2'], bookcovers: ['bookcovers.webp', 'bookcovers-portrait.webp']
+      atelier: ['atelier.webp?v=3', 'atelier-portrait.webp?v=3'], bookcovers: ['bookcovers.webp', 'bookcovers-portrait.webp']
     };
     var k = location.hash.slice(1);
     if (!P.hasOwnProperty(k)) { try { k = sessionStorage.getItem('sol.room'); } catch (e) { k = ''; } }
@@ -534,8 +534,8 @@
   <div class="vignette"></div>
   <div class="viewport">
     <div class="world">
-      <img class="plate" data-wide="assets/atelier.webp?v=2" data-tall="assets/atelier-portrait.webp?v=2" width="1344" height="756" draggable="false"
-           alt="L'Atelier — 원단과 리본, 미싱 도구, 작업 상자가 담긴 공방 캐비닛">
+      <img class="plate" data-wide="assets/atelier.webp?v=3" data-tall="assets/atelier-portrait.webp?v=3" width="1344" height="756" draggable="false"
+           alt="L'Atelier — 유리 장식장의 선반에 실제 작품만 놓인 미싱 공방 캐비닛">
     </div>
   </div>
 </section>
@@ -725,24 +725,26 @@ window.SOL_GEO = {
     focus: { x: 672, y: 430, scale: 0.86 }
   },
   atelier: {
+    /* shelf: 빈 캐비넷 판(atelier.webp 1344×756 / atelier-portrait.webp 756×1344)에서 잰 유리칸 안쪽 선반면 —
+       x·w = 선반 널빤지 좌우 폭, floor = 널빤지 윗면(제품이 서는 바닥 y), top = 그 칸 유리창이 시작되는 y. */
     wide: {
       zones: [
-        { cat: '북커버', rect: { x: 545, y: 288, w: 120, h: 76 }, label: '북커버 보기' },
-        { cat: '노트북파우치', rect: { x: 678, y: 288, w: 127, h: 76 }, label: '노트북파우치 보기' },
-        { cat: '강아지옷', rect: { x: 545, y: 378, w: 120, h: 80 }, label: '강아지옷 보기' },
-        { cat: '휴지케이스', rect: { x: 678, y: 378, w: 127, h: 80 }, label: '휴지케이스 보기' },
-        { cat: '기타', rect: { x: 545, y: 470, w: 120, h: 86 }, label: '기타 소품 보기' },
-        { cat: '전체', rect: { x: 678, y: 470, w: 127, h: 86 }, label: '보관 상자 보기' }
+        { cat: '북커버', rect: { x: 545, y: 288, w: 120, h: 76 }, shelf: { x: 562, w: 96, floor: 363, top: 300 }, label: '북커버 보기' },
+        { cat: '노트북파우치', rect: { x: 678, y: 288, w: 127, h: 76 }, shelf: { x: 703, w: 90, floor: 363, top: 290 }, label: '노트북파우치 보기' },
+        { cat: '강아지옷', rect: { x: 545, y: 378, w: 120, h: 80 }, shelf: { x: 561, w: 97, floor: 453, top: 372 }, label: '강아지옷 보기' },
+        { cat: '휴지케이스', rect: { x: 678, y: 378, w: 127, h: 80 }, shelf: { x: 701, w: 92, floor: 453, top: 372 }, label: '휴지케이스 보기' },
+        { cat: '기타', rect: { x: 545, y: 470, w: 120, h: 86 }, shelf: { x: 552, w: 106, floor: 539, top: 460 }, label: '기타 소품 보기' },
+        { cat: '전체', rect: { x: 678, y: 470, w: 127, h: 86 }, shelf: { x: 688, w: 105, floor: 539, top: 460 }, label: '보관 상자 보기' }
       ]
     },
     tall: {
       zones: [
-        { cat: '북커버', rect: { x: 202, y: 552, w: 160, h: 128 }, label: '북커버 보기' },
-        { cat: '노트북파우치', rect: { x: 406, y: 550, w: 158, h: 130 }, label: '노트북파우치 보기' },
-        { cat: '강아지옷', rect: { x: 202, y: 688, w: 160, h: 130 }, label: '강아지옷 보기' },
-        { cat: '휴지케이스', rect: { x: 406, y: 688, w: 158, h: 132 }, label: '휴지케이스 보기' },
-        { cat: '기타', rect: { x: 202, y: 824, w: 160, h: 124 }, label: '기타 소품 보기' },
-        { cat: '전체', rect: { x: 406, y: 826, w: 158, h: 124 }, label: '보관 상자 보기' }
+        { cat: '북커버', rect: { x: 202, y: 552, w: 160, h: 128 }, shelf: { x: 212, w: 145, floor: 674, top: 562 }, label: '북커버 보기' },
+        { cat: '노트북파우치', rect: { x: 406, y: 550, w: 158, h: 130 }, shelf: { x: 424, w: 141, floor: 674, top: 556 }, label: '노트북파우치 보기' },
+        { cat: '강아지옷', rect: { x: 202, y: 688, w: 160, h: 130 }, shelf: { x: 204, w: 153, floor: 815, top: 690 }, label: '강아지옷 보기' },
+        { cat: '휴지케이스', rect: { x: 406, y: 688, w: 158, h: 132 }, shelf: { x: 424, w: 141, floor: 815, top: 690 }, label: '휴지케이스 보기' },
+        { cat: '기타', rect: { x: 202, y: 824, w: 160, h: 124 }, shelf: { x: 194, w: 163, floor: 944, top: 822 }, label: '기타 소품 보기' },
+        { cat: '전체', rect: { x: 406, y: 826, w: 158, h: 124 }, shelf: { x: 404, w: 161, floor: 944, top: 822 }, label: '보관 상자 보기' }
       ]
     },
     focus: { x: 675, y: 425, scale: 0.75 }
@@ -794,7 +796,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
     return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
   }
 
-  /* v56 · 놓는 순간의 손가락 속도(px/ms) — 직전 0.1초만 보고, 밀다가 멈춘 채 놓으면 0.
+  /* v57 · 놓는 순간의 손가락 속도(px/ms) — 직전 0.1초만 보고, 밀다가 멈춘 채 놓으면 0.
      그 사이에 방향을 바꿨으면 바꾼 뒤만 잰다(3px 안의 떨림은 방향 바꿈으로 치지 않음). 시각은 손가락이 닿은 때(e.timeStamp)라
      화면이 잠깐 밀려도 속도가 틀리지 않는다. cabinet.js 도 같이 쓴다. */
   function velTrail() {
@@ -881,7 +883,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
       this.k = k;
       this.gliding = false;
     }
-    /* v56 · 손가락이 끌고 있는 동안: 그림 끝을 넘으면 멈추지 않고 점점 무거워지며 따라온다(놓으면 setGoal 이 끝으로 되돌림).
+    /* v57 · 손가락이 끌고 있는 동안: 그림 끝을 넘으면 멈추지 않고 점점 무거워지며 따라온다(놓으면 setGoal 이 끝으로 되돌림).
        화면에 다 들어와 더 볼 것이 없는 방향은 움직이지 않는다. */
     setDrag(cam) {
       const c = this.clamp(cam.s, cam.tx, cam.ty);
@@ -1836,7 +1838,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
         if (moved > slop) {
           downHotspot = null;
           if (!dragStart.cam) {
-            /* v56 · 확대가 아직 진행 중이어도 지금 보이는 크기·자리에서 잡는다(도착할 크기로 뛰지 않게) */
+            /* v57 · 확대가 아직 진행 중이어도 지금 보이는 크기·자리에서 잡는다(도착할 크기로 뛰지 않게) */
             dragStart = { x: e.clientX, y: e.clientY, cam: sc.cam.grab() };
             vp.classList.add('is-dragging');
           }
@@ -1934,7 +1936,7 @@ window.SOL_GEO.cabinet = window.SOL_GEO.perfume;   /* room key "cabinet" ↔ per
 
   /* ────────────────────────── Chrome events ────────────────────────── */
   backBtn.addEventListener('click', () => {
-    /* v56 · 방이 바뀌는 중이면 가고 있는 방에서 한 칸 뒤로 — 방 메뉴처럼 goTo 가 이어 갑니다. */
+    /* v57 · 방이 바뀌는 중이면 가고 있는 방에서 한 칸 뒤로 — 방 메뉴처럼 goTo 가 이어 갑니다. */
     const at = busy ? (queuedTarget || heading || room) : room;
     if (at === 'archive') goTo('salon');
     else if (isCab(at)) goTo('archive');
